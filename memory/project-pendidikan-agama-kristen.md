@@ -67,3 +67,5 @@ Related: [[project-uksw-digital-business]]
 **29 Nov 2026:** Bryan said the agama work is finished ("agama sudah selesai"). The same day, before he said so, I removed "saling melengkapi" from `naskah-heywood.md` (local file only, nothing in Canva or Docs touched). Nothing left to do here unless he brings it up.
 
 **TAS PAK: Friday 11 Dec 2026** (Bryan, 29 Nov 2026). That is the regular class slot, 13.00–15.00 at CXY104. Same day as the PMB TAS GForm deadline.
+
+**New makalah task (Bryan, 29 Nov 2026):** there is another PAK makalah to write, but the dosen has not given the brief yet (topic, individual or group, length, deadline unknown). The silabus does not describe it: it only says tasks go in by e-mail or Google Classroom, late = minus 5–10%%, and every task needs footnotes + a bibliography (missing = minus 10%%). "Agama sudah selesai" earlier the same day meant the group presentation, not the whole course. Ask about the brief after the next PAK class.
