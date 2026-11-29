@@ -65,3 +65,5 @@ ada di folder yang sama.
 Related: [[project-uksw-digital-business]]
 
 **29 Nov 2026:** Bryan said the agama work is finished ("agama sudah selesai"). The same day, before he said so, I removed "saling melengkapi" from `naskah-heywood.md` (local file only, nothing in Canva or Docs touched). Nothing left to do here unless he brings it up.
+
+**TAS PAK: Friday 11 Dec 2026** (Bryan, 29 Nov 2026). That is the regular class slot, 13.00–15.00 at CXY104. Same day as the PMB TAS GForm deadline.
