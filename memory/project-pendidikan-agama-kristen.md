@@ -63,3 +63,5 @@ deadline dan bagian mana yang belum. File kelompok (`MAKALAH PAK kl.2` .docx + .
 ada di folder yang sama.
 
 Related: [[project-uksw-digital-business]]
+
+**29 Nov 2026:** Bryan said the agama work is finished ("agama sudah selesai"). The same day, before he said so, I removed "saling melengkapi" from `naskah-heywood.md` (local file only, nothing in Canva or Docs touched). Nothing left to do here unless he brings it up.
