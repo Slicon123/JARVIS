@@ -1,8 +1,11 @@
 ---
 name: project-pmb-tas-mini-riset
-description: TAS Pengantar Manajemen dan Bisnis = individual mini-research journal article on a digital UMKM/startup, real interview required, AI for grammar only, due Fri 11 Dec 2026 via GForm
+description: "TAS Pengantar Manajemen dan Bisnis = individual mini-research journal article on a digital UMKM/startup, real interview required, AI for grammar only, due Fri 11 Dec 2026 via GForm"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: faed030f-388f-4329-9880-6804d276ce9c
+  modified: 2026-11-30T05:43:27.722Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -35,8 +38,15 @@ He asked for questions that aren't complicated but still match the PDF, and aske
 the whole plan (23 Nov 2026). Keep anything else I make for this task (template, checklist) just
 as plain. 28 Nov 2026: cut to 7 questions (~10–15 min) because he worried the seller would mind a
 long interview; price, QRIS sticker, ratings/reviews moved to his own observation, plus 2 optional
-backup questions. Don't grow it back. Next step: he interviews the owner (suggested by Wed 2 Dec),
-sends me the recording, I turn it into a transcript. Interview not done yet (28 Nov).
+backup questions. Don't grow it back.
+
+**30 Nov 2026: subject changed** from D'Kriuk to his older sibling's website-development service:
+promotional website live, Meta Ads run before but rarely now, plus a 10% referral commission for
+friends who bring clients. Still Tema 2. Guide checked: family isn't banned; the Metode chapter must
+state the sibling relationship and cross-check answers against evidence (website, Ads Manager
+history). New 7-question guide in `Pedoman Wawancara.md/.docx`; D'Kriuk files kept as
+`Pedoman Wawancara - DKriuk (lama)`. Next step: he interviews his sibling, sends me the recording,
+I turn it into a transcript. Interview not done yet (30 Nov).
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
