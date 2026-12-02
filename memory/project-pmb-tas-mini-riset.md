@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-12-02T12:54:42.183Z
+  modified: 2026-12-02T13:01:37.592Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -49,9 +49,10 @@ history). New 7-question guide in `Pedoman Wawancara.md/.docx`; D'Kriuk files ke
 I turn it into a transcript. Interview not done yet (30 Nov).
 
 **2 Dec 2026: interview done** over WhatsApp as written answers to all 7 questions (business name:
-Rielcode). Saved verbatim as `TAS Mini Riset\Transkrip Wawancara.md`. The 4 consent questions
-(names, numbers, screenshots) were not answered yet; client names stay out until he confirms.
-Next: consent answers, screenshots (website, Ads Manager, chat), then Bryan writes the article.
+Rielcode). Saved as `TAS Mini Riset\Transkrip Wawancara.md`. Consent (2 Dec): client names disguised
+(Klien A–D, done in the transcript), numbers shown as-is. Website screenshots: I take them myself
+into `Lampiran\Website`. Bryan will send the interview photo and the Meta Ads screenshots himself.
+Then Bryan writes the article.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
