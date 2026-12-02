@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-11-30T05:43:27.722Z
+  modified: 2026-12-02T12:54:42.183Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -47,6 +47,11 @@ state the sibling relationship and cross-check answers against evidence (website
 history). New 7-question guide in `Pedoman Wawancara.md/.docx`; D'Kriuk files kept as
 `Pedoman Wawancara - DKriuk (lama)`. Next step: he interviews his sibling, sends me the recording,
 I turn it into a transcript. Interview not done yet (30 Nov).
+
+**2 Dec 2026: interview done** over WhatsApp as written answers to all 7 questions (business name:
+Rielcode). Saved verbatim as `TAS Mini Riset\Transkrip Wawancara.md`. The 4 consent questions
+(names, numbers, screenshots) were not answered yet; client names stay out until he confirms.
+Next: consent answers, screenshots (website, Ads Manager, chat), then Bryan writes the article.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
