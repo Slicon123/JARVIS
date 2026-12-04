@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 49cbfb8f-ef45-4ab4-a922-8beb9748d804
-  modified: 2026-12-04T12:03:14.424Z
+  modified: 2026-12-04T12:10:31.633Z
 ---
 
 Bryan wants film uploads done by a Python script so they cost no Claude usage. Tried 4 Dec 2026; work is in `C:\Bryan De Great\Animasi\unggah-otomatis\` (`upload.py` + draft `SKILL.md` adapted from a friend's `autopost` skill, whose script he does not have).
@@ -17,4 +17,4 @@ Bryan wants film uploads done by a Python script so they cost no Claude usage. T
 
 **Why:** most platforms can't be reached this way, so don't restart from zero or promise a full auto-upload.
 
-**How to apply:** do not disguise automation to get past a refused or stuck login. Open alternative offered: a helper that copies each text from upload.md to the clipboard and opens the page in his normal Chrome (not built, no yes yet). The working upload routes remain `unggah-sekitar` and manual, see [[feedback-bryan-uploads-films]] and [[reference-upload-route]].
+**How to apply:** do not disguise automation to get past a refused or stuck login. Built the same day at his yes: `bantu.py <slug>` in that folder (opens each page in his normal Chrome, copies each upload.md text to the clipboard, he clicks; `--cek`, `--mulai <platform>`). Parsing and clipboard tested on 136 films (28 with product); a full real run by him not yet seen. The working upload routes remain `unggah-sekitar` and manual, see [[feedback-bryan-uploads-films]] and [[reference-upload-route]].
