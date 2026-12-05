@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-12-05T13:39:42.693Z
+  modified: 2026-12-05T13:54:58.477Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -65,6 +65,9 @@ target; "Tanpa DP" and 30% DP are different periods; interview was Wed 2 Dec, 16
 interview screenshots: client names and contact header covered, saved in `Lampiran\Wawancara`
 (originals in `asli`), and added to the example. Still missing: ad period, whether referral videos
 disclose the commission, Meta Ads Manager screenshot.
+
+Then, on his request, the six covered screenshots also went into `Template TAS PMB.docx` Lampiran 1
+(website figures renumbered 7–10; nothing else changed).
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
