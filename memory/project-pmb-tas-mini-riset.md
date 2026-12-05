@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-12-05T13:12:15.360Z
+  modified: 2026-12-05T13:39:42.693Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -58,6 +58,13 @@ Then Bryan writes the article.
 (same folder; `Template TAS PMB.docx` untouched), with the AI rule stated once: not for submission.
 Missing data asked: class letter, business city, ad period, clients that came from ads, interview and
 Ads screenshots, "Tanpa DP" ad vs 30% DP, any numeric target, whether referral videos disclose the commission.
+
+**His answers, 5 Dec evening:** class DB102A; no physical location; ad period not yet asked; paying
+clients from ads: none (clashes with the interview's "very few pay", confirm with the sibling); no numeric
+target; "Tanpa DP" and 30% DP are different periods; interview was Wed 2 Dec, 16.50. He sent the WA
+interview screenshots: client names and contact header covered, saved in `Lampiran\Wawancara`
+(originals in `asli`), and added to the example. Still missing: ad period, whether referral videos
+disclose the commission, Meta Ads Manager screenshot.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
