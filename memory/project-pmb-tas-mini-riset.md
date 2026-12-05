@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-12-02T13:01:37.592Z
+  modified: 2026-12-05T13:12:15.360Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -53,6 +53,11 @@ Rielcode). Saved as `TAS Mini Riset\Transkrip Wawancara.md`. Consent (2 Dec): cl
 (Klien A–D, done in the transcript), numbers shown as-is. Website screenshots: I take them myself
 into `Lampiran\Website`. Bryan will send the interview photo and the Meta Ads screenshots himself.
 Then Bryan writes the article.
+
+**5 Dec 2026:** at his request I built a marked example, `CONTOH Jurnal TAS PMB (jangan dikumpulkan).docx`
+(same folder; `Template TAS PMB.docx` untouched), with the AI rule stated once: not for submission.
+Missing data asked: class letter, business city, ad period, clients that came from ads, interview and
+Ads screenshots, "Tanpa DP" ad vs 30% DP, any numeric target, whether referral videos disclose the commission.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
