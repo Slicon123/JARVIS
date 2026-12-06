@@ -11,7 +11,7 @@
   --line: #E8E7E5; --edge: #8A8A8A;
   --accent: #BF3F19; --on-accent: #FFFFFF; --btn: #171717; --on-btn: #FFFFFF;
   --out: #B42318; --in: #0B7A3B; --warn: #8A5A00;
-  --out-mark: #D03B3B; --in-mark: #0CA30C; --ok-mark: #0CA30C; --warn-mark: #FAB219; --crit-mark: #D03B3B;
+  --out-mark: #D03B3B; --in-mark: #0A8A3A; --ok-mark: #0A8A3A; --warn-mark: #A86B00; --crit-mark: #D03B3B;
   --hero-a: #C4441C; --hero-b: #A93816;
   --glass: rgba(0, 0, 0, .16);
   --scrim: rgba(12, 10, 9, .46);
@@ -26,7 +26,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #141415; --card: #1B1B1D; --card-2: #242426; --ink: #EDEDED; --ink-2: #A8A8AD; --muted: #8E8E93;
-    --line: #2A2A2D; --edge: #636368;
+    --line: #2A2A2D; --edge: #707075;
     --accent: #FF7D4F; --on-accent: #1A1918; --btn: #EDEDED; --on-btn: #171717;
     --out: #FF8B7E; --in: #5ED49A; --warn: #F5C04A;
     --out-mark: #E66767; --in-mark: #2DB82D; --ok-mark: #2DB82D; --warn-mark: #FAB219; --crit-mark: #E66767;
@@ -41,7 +41,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #141415; --card: #1B1B1D; --card-2: #242426; --ink: #EDEDED; --ink-2: #A8A8AD; --muted: #8E8E93;
-  --line: #2A2A2D; --edge: #636368;
+  --line: #2A2A2D; --edge: #707075;
   --accent: #FF7D4F; --on-accent: #1A1918; --btn: #EDEDED; --on-btn: #171717;
   --out: #FF8B7E; --in: #5ED49A; --warn: #F5C04A;
   --out-mark: #E66767; --in-mark: #2DB82D; --ok-mark: #2DB82D; --warn-mark: #FAB219; --crit-mark: #E66767;
@@ -107,7 +107,9 @@ p { margin: 0; }
 .hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 20px 20px 22px; color: #FFFFFF; background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); }
 .hero-top { display: flex; align-items: flex-start; gap: 12px; }
 .hero-hello { font-size: 16px; font-weight: 600; }
-.hero-label { font-size: 14px; font-weight: 400; opacity: .85; margin-top: 4px; }
+.hero-label { font-size: 14px; font-weight: 400; margin-top: 4px; }
+.hero .cur { opacity: .85; }
+.net-v .cur, .out-t .cur, .in-t .cur { opacity: .8; }
 .hero-amount { font-size: clamp(36px, 11vw, 48px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; margin-top: 4px; word-break: break-word; }
 .hero-month { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; position: relative; z-index: 1; background: var(--glass); border-radius: var(--r-md); }
 .hm-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; min-width: 0; }
