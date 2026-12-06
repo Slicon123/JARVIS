@@ -69,6 +69,12 @@ disclose the commission, Meta Ads Manager screenshot.
 Then, on his request, the six covered screenshots also went into `Template TAS PMB.docx` Lampiran 1
 (website figures renumbered 7–10; nothing else changed).
 
+**6 Dec 2026 corrections:** paying clients from ads DO exist (count still unknown; my 5 Dec
+"none" was wrong); ads ran 29 May–30 Aug (year not stated); each friend has their own referral video
+with their own code, made by the sibling (does it say the friend earns commission: still unknown);
+owner does NOT allow showing the Meta Ads Manager screenshot, so Lampiran 2 carries a note instead and
+Metode states the limit. Example and Template updated.
+
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
 transcription (see [[reference-local-transcription]]), rubric/format/APA/EYD checks, export. Never
