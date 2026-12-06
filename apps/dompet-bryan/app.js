@@ -667,10 +667,8 @@
     }
     var hero = '<header class="page-head home-head"><div class="grow"><h1>' + C.monthLabel(ym) + '</h1><p class="home-sub">' + C.dayLabel(td) + ' · ' + L('sisa ' + (dLeft - 1) + ' hari', (dLeft - 1) + (dLeft - 1 === 1 ? ' day left' : ' days left')) + '</p></div>' + eyeBtn(false) + '</header>' + heroCard;
 
-    // the two things he does most are one matched pair of big buttons; the rarer shortcuts stay as chips below
-    var quick = '<div class="qpair" role="group" aria-label="' + L('Catat cepat', 'Quick add') + '">' + qbig('out', L('Catat keluar', 'Add expense'), 'arrowup') + qbig('in', L('Catat masuk', 'Add income'), 'arrowdown') + '</div>' +
-      '<div class="quick" role="group" aria-label="' + L('Pintasan', 'Shortcuts') + '">' + qchip('add', 'transfer', 'Transfer', 'swap', 1) +
-      qchip('more', 'debts', L('Utang-piutang', 'Debts'), 'users', 7) + qchip('more', 'goals', L('Target', 'Goals'), 'target', 3) + '</div>';
+    // the two things he does most are one matched pair of big buttons; Transfer, Utang and Target live in the sheet and under Lainnya
+    var quick = '<div class="qpair" role="group" aria-label="' + L('Catat cepat', 'Quick add') + '">' + qbig('out', L('Catat keluar', 'Add expense'), 'arrowup') + qbig('in', L('Catat masuk', 'Add income'), 'arrowdown') + '</div>';
 
     // reminders, most urgent first; Home shows one and folds the rest into a single line
     var bl = [];
@@ -685,7 +683,7 @@
     ws.filter(function (w) { return (S.bal[w.id] || 0) < 0; }).forEach(function (w) {
       banner(1, '<div class="banner warn" role="group" aria-label="' + L('Saldo minus', 'Negative balance') + '">' + icon('alert') + '<div class="grow"><p><b>' + L('Saldo ' + esc(w.name) + ' minus ', esc(w.name) + ' is below zero: ') + '<span class="num">' + M(S.bal[w.id]) + '</span></b></p>' +
         '<p class="small ink2">' + L('Biasanya ada pemasukan yang lupa dicatat.', 'Usually some income was never recorded.') + '</p>' +
-        '<div class="acts"><button class="btn sm" data-act="neg-in" data-id="' + esc(w.id) + '">' + icon('arrowdown', 'sm') + L('Catat pemasukan', 'Add income') + '</button><button class="btn sm soft" data-act="wallet-edit" data-id="' + esc(w.id) + '">' + L('Sesuaikan saldo', 'Fix the balance') + '</button></div></div></div>');
+        '<div class="acts"><button class="btn sm" data-act="neg-in" data-id="' + esc(w.id) + '">' + icon('arrowdown', 'sm') + L('Catat pemasukan', 'Add income') + '</button><button class="link small-link" data-act="wallet-edit" data-id="' + esc(w.id) + '">' + L('Sesuaikan saldo', 'Fix the balance') + '</button></div></div></div>');
     });
     // backup nudge: the data lives on one Claude account
     var lastBk = S.meta.settings.lastBackup;
@@ -717,7 +715,7 @@
         var c = cat(f.category);
         return '<button class="qchip fav" data-act="fav-save" data-v="' + i + '" aria-label="' + L('Catat ', 'Record ') + esc(favLabel(f)) + ', ' + C.rp(f.amount) + L(' hari ini', ' for today') + '"><span class="dot" style="color:color-mix(in srgb, ' + cvar(c.color) + ' 65%, var(--ink));background:color-mix(in srgb, ' + cvar(c.color) + ' 16%, var(--card))">' + icon(c.icon, 'sm') + '</span>' +
           '<span class="fav-t"><span>' + esc(favLabel(f)) + '</span><small class="' + (f.type === 'out' ? 'out-t' : 'in-t') + '">' + (f.type === 'out' ? '−' : '+') + MC(f.amount) + '</small></span></button>';
-      }).join('') + '</div><p class="hint">' + L('Tap sekali langsung tercatat untuk hari ini. Ada tombol Batalkan kalau salah.', 'One tap records it for today. There’s an Undo if it was a mistake.') + '</p></section>' : '';
+      }).join('') + '</div></section>' : '';
 
     var cards = ws.map(function (w, i) {
       var b = S.bal[w.id] || 0;
@@ -728,7 +726,7 @@
     }).join('') + '<button class="wcard add" data-act="wallet-new">' + icon('plus') + '<span>' + L('Tambah wallet', 'Add wallet') + '</span></button>';
     var walletsSec = '<section class="section"><div class="section-head"><div><h2>' + L('Dompet', 'Wallets') + '</h2><p class="small ink2">Total <span class="num' + (S.hide ? ' hidden-amt' : '') + '" id="hero-total" data-v="' + total + '">' + RP(S.hide ? money(total) : M(shownTotal)) + '</span></p></div><button class="link" data-act="more" data-v="wallets">' + L('Lihat semua', 'See all') + '</button></div><div class="wallets" role="group" aria-label="' + L('Wallet, geser ke samping', 'Wallets, swipe sideways') + '">' + cards + '</div></section>';
 
-    var budgets = budgetRows(ms).sort(function (a, b) { return b.st.pct - a.st.pct; }).slice(0, 3);
+    var budgets = budgetRows(ms).sort(function (a, b) { return b.st.pct - a.st.pct; }).slice(0, 1);
     var budgetSec = budgets.length ? '<section class="section"><div class="section-head"><h2>' + L('Budget bulan ini', 'This month’s budget') + '</h2><button class="link" data-act="more" data-v="budgets">' + L('Atur', 'Edit') + '</button></div><div class="card stack">' + budgets.map(meterHtml).join('') + '</div></section>' : '';
 
     var last = S.txs.slice(0, 6);
@@ -758,10 +756,6 @@
   function favLabel(f) { return f.note || catName(f.category); }
   function qbig(v, label, ic) {
     return '<button class="qchip qbig ' + v + '" data-act="add" data-type="' + v + '">' + icon(ic) + '<span>' + label + '</span></button>';
-  }
-  function qchip(act, v, label, ic, slot) {
-    var attr = act === 'add' ? 'data-act="add" data-type="' + v + '"' : 'data-act="more" data-v="' + v + '"';
-    return '<button class="qchip" ' + attr + '><span class="dot">' + icon(ic, 'sm') + '</span>' + label + '</button>';
   }
   function budgetRows(ms) {
     var rows = [];
