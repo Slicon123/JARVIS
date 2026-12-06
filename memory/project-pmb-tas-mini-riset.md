@@ -79,6 +79,9 @@ Metode states the limit. Example and Template updated.
 30% DP dates, which packages those 2 bought, and whether referral videos mention the commission are
 still unknown (he will ask the sibling).
 
+**6 Dec 2026 (cost):** total cost of ALL ads Rp1.936.900 (main campaign alone ~Rp1,2 juta); 2 paying
+clients, so ~Rp968 ribu per client. Still unconfirmed: whether the 147 chats cover all ads.
+
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
 transcription (see [[reference-local-transcription]]), rubric/format/APA/EYD checks, export. Never
