@@ -120,17 +120,28 @@ p { margin: 0; }
 .quick::-webkit-scrollbar { display: none; }
 .qchip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 8px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); font-weight: 500; font-size: 15px; }
 .qchip .dot { width: 32px; height: 32px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--card-2); color: var(--ink-2); }
+/* Catat keluar / Catat masuk: one matched pair, same size, each with its arrow */
+.qpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qbig { justify-content: center; gap: 8px; min-height: 56px; padding: 0 12px; font-size: 16px; font-weight: 600; }
+.qbig .ic { width: 22px; height: 22px; stroke-width: 2.2; flex: none; }
+.qbig.out { background: var(--btn); color: var(--on-btn); border-color: var(--btn); }
+.qbig.in { background: var(--card); color: var(--ink); border-color: var(--edge); }
+.hero-note { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; font-weight: 500; }
+.hero-note .ic { width: 16px; height: 16px; flex: none; }
+.hero-note b { font-weight: 600; }
 
 /* ---------- wallet cards ---------- */
 /* a 2-column grid at every width: a sideways carousel hid every wallet past the second */
 .wallets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 /* quiet cards: the wallet's own color lives only in its icon tile, so the hero stays the one bright thing */
-.wcard { --wc: #C8441B; min-width: 0; min-height: 104px; border-radius: var(--r-lg); border: 1px solid var(--line); padding: 16px; text-align: left; background: var(--card); color: var(--ink); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-shadow: var(--shadow); }
-.wcard .wn { font-weight: 500; font-size: 15px; display: flex; gap: 8px; align-items: center; position: relative; min-width: 0; }
-.wcard .wn > .ic:first-child { width: 28px; height: 28px; padding: 6px; border-radius: var(--r-sm); background: var(--wc); color: #FFFFFF; stroke-width: 2; }
-.wcard .wn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wcard .wb { font-weight: 600; font-size: clamp(17px, 4.8vw, 20px); position: relative; overflow-wrap: anywhere; }
-.wcard .wk { font-size: 13px; font-weight: 400; color: var(--muted); position: relative; }
+.wcard { --wc: #C8441B; min-width: 0; min-height: 132px; border-radius: var(--r-lg); border: 1px solid var(--line); padding: 16px; text-align: left; background: var(--card); color: var(--ink); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; box-shadow: var(--shadow); }
+.wtop { display: flex; justify-content: space-between; align-items: flex-start; }
+.wtile { width: 44px; height: 44px; border-radius: 14px; background: var(--wc); color: #FFFFFF; display: grid; place-items: center; flex: none; }
+.wtile .ic { width: 24px; height: 24px; stroke-width: 2; }
+.wt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wnm { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wcard .wb { margin-top: auto; font-weight: 600; font-size: clamp(18px, 5vw, 21px); position: relative; overflow-wrap: anywhere; }
+.wcard .wk { font-size: 14px; font-weight: 400; color: var(--muted); position: relative; }
 .wcard.add { color: var(--ink-2); border: 1.5px dashed var(--edge); box-shadow: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; font-weight: 500; }
 /* after an even number of wallets, Add wallet becomes a slim full-width row instead of a lone tile */
 .wcard.add:nth-child(odd) { grid-column: 1 / -1; min-height: 56px; flex-direction: row; gap: 8px; }
@@ -153,7 +164,7 @@ p { margin: 0; }
 .tx-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
 .tx-wrap .tx + .tx { border-top: 1px solid var(--line); }
 .tx:active { background: var(--card-2); }
-.tx-ic { width: 40px; height: 40px; border-radius: var(--r-ctl); display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c, var(--s0)) 14%, var(--card)); color: color-mix(in srgb, var(--c, var(--s0)) 62%, var(--ink)); }
+.tx-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c, var(--s0)) 14%, var(--card)); color: color-mix(in srgb, var(--c, var(--s0)) 62%, var(--ink)); }
 .tx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tx-title { font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tx-sub { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -464,6 +475,18 @@ dialog.sheet.kp-off .keypad { display: none; }
 .bstroke { fill: none; stroke: var(--accent); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
 .bdot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card); pointer-events: none; }
 .bdot.on { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+/* spending pace: running total (solid), budget's even pace (dashed), projection (dotted) */
+.pline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.pline.cum { stroke: var(--accent); stroke-width: 3px; }
+.pline.lim { stroke: var(--edge); stroke-width: 2px; stroke-dasharray: 7 5; }
+.pline.proj { stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 2 5; }
+.dlabels { position: relative; height: 22px; margin-left: 40px; margin-top: 8px; }
+.dlabels span { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.dlabels span.first { transform: none; }
+.dlabels span.last { transform: translateX(-100%); }
+.tkey i.kl { width: 20px; height: 0; border-radius: 0; background: none; border-top: 3px solid var(--accent); vertical-align: 3px; }
+.tkey i.kl.lim { border-top: 2px dashed var(--edge); }
+.tkey i.kl.proj { border-top: 2px dotted var(--accent); }
 .bcursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--edge); pointer-events: none; }
 .tgrid.zero { background: var(--edge); }
 .tplot.bal .tcol.sel { background: transparent; }
