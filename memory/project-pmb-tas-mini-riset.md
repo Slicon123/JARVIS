@@ -75,6 +75,10 @@ with their own code, made by the sibling (does it say the friend earns commissio
 owner does NOT allow showing the Meta Ads Manager screenshot, so Lampiran 2 carries a note instead and
 Metode states the limit. Example and Template updated.
 
+**6 Dec 2026 (later):** 2 paying clients came from ads; ads ran 29 May–30 Aug 2026; "Tanpa DP" vs
+30% DP dates, which packages those 2 bought, and whether referral videos mention the commission are
+still unknown (he will ask the sibling).
+
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
 transcription (see [[reference-local-transcription]]), rubric/format/APA/EYD checks, export. Never
