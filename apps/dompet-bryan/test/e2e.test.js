@@ -167,7 +167,7 @@ const today = C.todayKey();
 
   // 9. reports: balance chart + changes; Lainnya: settings, theme, reorder
   tab('rep'); await tick();
-  assert.ok($('.bline') && $('.donut'), 'balance chart and donut');
+  assert.ok($('.bline') && !$('.donut') && $('.topcat'), 'one chart (spending pace) and the biggest categories');
   tab('more'); more('goals'); click($('[data-act="goal-new"]')); $('#g-name').value = 'Laptop'; type($('#g-target'), '8000000'); submit($('#sheet form')); await tick(60);
   back(); more('wallets');
   const firstName = $('.wrow .mrow-t').textContent;
@@ -183,7 +183,7 @@ const today = C.todayKey();
   tab('more'); pick($('input[name="lang"][value="en"]')); await tick(60);
   assert.strictEqual($('.tab[data-v="home"] span').textContent, 'Home');
   click($('.fab')); assert.ok($('#sheet').textContent.includes('Add transaction') && $('.key[aria-label="plus"]'), 'sheet and pad in English'); click($('[data-act="sheet-close"]'));
-  tab('rep'); await tick(); assert.ok($('#view').textContent.includes('Total balance month by month'), 'chart title in English');
+  tab('rep'); await tick(); assert.ok($('#view').textContent.includes('Spending pace'), 'chart title in English');
   tab('more'); pick($('input[name="lang"][value="id"]')); await tick(60);
   assert.deepStrictEqual(errors, [], 'no page errors');
   console.log('e2e: all checks passed;', Object.keys(store).length, 'docs,', txList().length, 'transactions,', writes.length, 'writes');

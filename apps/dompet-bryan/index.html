@@ -104,11 +104,11 @@ p { margin: 0; }
 
 /* ---------- hero (Beranda) ---------- */
 /* the one bright thing on the screen: solid ember with a slight tone shift inside the same hue, no washes, blobs or colored shadow */
-.hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 20px; color: #FFFFFF; background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); }
+.hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 20px 20px 22px; color: #FFFFFF; background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); }
 .hero-top { display: flex; align-items: flex-start; gap: 12px; }
 .hero-hello { font-size: 16px; font-weight: 600; }
 .hero-label { font-size: 14px; font-weight: 400; opacity: .85; margin-top: 4px; }
-.hero-amount { font-size: clamp(34px, 9.5vw, 44px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; margin-top: 4px; word-break: break-word; }
+.hero-amount { font-size: clamp(36px, 11vw, 48px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; margin-top: 4px; word-break: break-word; }
 .hero-month { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; position: relative; z-index: 1; background: var(--glass); border-radius: var(--r-md); }
 .hm-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; min-width: 0; }
 .hm-cell + .hm-cell { border-left: 1px solid rgba(255, 255, 255, .18); }
@@ -126,15 +126,22 @@ p { margin: 0; }
 .qbig .ic { width: 22px; height: 22px; stroke-width: 2.2; flex: none; }
 .qbig.out { background: var(--btn); color: var(--on-btn); border-color: var(--btn); }
 .qbig.in { background: var(--card); color: var(--ink); border-color: var(--edge); }
-.hero-note { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; font-weight: 500; }
+.home-head { align-items: flex-start; padding-top: 8px; }
+.home-head .icon-btn { background: transparent; border: 1px solid var(--edge); border-radius: 50%; }
+.home-sub { font-size: 16px; color: var(--ink-2); margin-top: 2px; }
+.hero-bar { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, .3); margin-top: 14px; overflow: hidden; }
+.hero-bar i { display: block; height: 100%; border-radius: 6px; background: #FFFFFF; min-width: 6px; }
+.hero-line { font-size: 16px; margin-top: 10px; }
+.hero-note { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 16px; font-weight: 500; }
 .hero-note .ic { width: 16px; height: 16px; flex: none; }
 .hero-note b { font-weight: 600; }
 
 /* ---------- wallet cards ---------- */
-/* a 2-column grid at every width: a sideways carousel hid every wallet past the second */
-.wallets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* a sideways row as in the approved design; the next card peeks in so it is clear there is more, and Lihat semua lists them all */
+.wallets { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
+.wallets::-webkit-scrollbar { display: none; }
 /* quiet cards: the wallet's own color lives only in its icon tile, so the hero stays the one bright thing */
-.wcard { --wc: #C8441B; min-width: 0; min-height: 132px; border-radius: var(--r-lg); border: 1px solid var(--line); padding: 16px; text-align: left; background: var(--card); color: var(--ink); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; box-shadow: var(--shadow); }
+.wcard { --wc: #C8441B; flex: 0 0 min(72%, 300px); scroll-snap-align: start; min-width: 0; min-height: 148px; border-radius: var(--r-lg); border: 1px solid var(--line); padding: 16px; text-align: left; background: var(--card); color: var(--ink); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; box-shadow: var(--shadow); }
 .wtop { display: flex; justify-content: space-between; align-items: flex-start; }
 .wtile { width: 44px; height: 44px; border-radius: 14px; background: var(--wc); color: #FFFFFF; display: grid; place-items: center; flex: none; }
 .wtile .ic { width: 24px; height: 24px; stroke-width: 2; }
@@ -143,8 +150,7 @@ p { margin: 0; }
 .wcard .wb { margin-top: auto; font-weight: 600; font-size: clamp(18px, 5vw, 21px); position: relative; overflow-wrap: anywhere; }
 .wcard .wk { font-size: 14px; font-weight: 400; color: var(--muted); position: relative; }
 .wcard.add { color: var(--ink-2); border: 1.5px dashed var(--edge); box-shadow: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; font-weight: 500; }
-/* after an even number of wallets, Add wallet becomes a slim full-width row instead of a lone tile */
-.wcard.add:nth-child(odd) { grid-column: 1 / -1; min-height: 56px; flex-direction: row; gap: 8px; }
+.wcard.add { flex-basis: min(46%, 180px); }
 .g-oranye { --wc: #C8441B; }
 .g-merah { --wc: #C8323F; }
 .g-biru { --wc: #2F67D8; }
@@ -417,6 +423,7 @@ body:has(#toast .toast-in) .sync { visibility: hidden; }
   .home-grid > .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .home-grid > .col:first-child { position: sticky; top: calc(12px + env(safe-area-inset-top, 0px)); }
   /* the column ends mid-screen, so rows that slide sideways on a phone would look cut off: wrap them */
+  .home-grid .wallets { margin-inline: 0; padding-inline: 0; }
   .home-grid .quick { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; }
 }
 @media (max-width: 879px) { .home-grid, .home-grid > .col { display: flex; flex-direction: column; gap: 20px; } }
@@ -489,6 +496,29 @@ dialog.sheet.kp-off .keypad { display: none; }
 .tkey i.kl.proj { border-top: 2px dotted var(--accent); }
 .bcursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--edge); pointer-events: none; }
 .tgrid.zero { background: var(--edge); }
+/* ---------- Laporan (approved design) ---------- */
+.net-card { gap: 4px; padding: 20px; }
+.net-k { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.net-v { font-size: clamp(32px, 9.5vw, 42px); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+.net-l { font-size: 16px; color: var(--ink-2); }
+.net-l .num { color: var(--ink); }
+.net-card .small { margin-top: 8px; }
+.card.trend .tplot.bal { height: 200px; }
+.rep-filter summary, .rep-more summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 500; }
+.rep-filter summary > span { flex: 1; }
+.rep-filter summary::-webkit-details-marker, .rep-more summary::-webkit-details-marker { display: none; }
+.rep-filter[open] summary { margin-bottom: 8px; }
+.rep-filter, .rep-more > summary { padding-block: 0; }
+.rep-filter { padding: 4px 16px; }
+.rep-more > summary { justify-content: center; border: 1px solid var(--edge); border-radius: var(--r-md); color: var(--accent); background: var(--card); padding: 0 16px; margin-bottom: 20px; }
+.rep-more[open] > summary .ic { transform: rotate(180deg); }
+.topcat { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 12px 16px 12px 12px; min-height: 64px; }
+.tc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tc-top { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
+.tc-top b { font-weight: 600; }
+.tc-p { font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.topcat .bar > i { background: var(--accent); }
+
 .tplot.bal .tcol.sel { background: transparent; }
 .lang-card .lbl { margin-top: 4px; }
 
