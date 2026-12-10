@@ -97,7 +97,10 @@ unchanged. Bryan confirmed (10 Dec) it came from the dosen, so it is the latest 
 `TAS Mini Riset\` as `PANDUAN TAS 2026 - versi 10 Des (dosen).pdf` (the 23 Nov copy is no longer
 in that folder; the original stays in Downloads). Still keep similarity low and write the content himself (safe either way).
 Same day Bryan decided: "for now" work from the CONTOH file (there is also a `-humanized.docx` copy
-made 10 Dec 09.47). Its 7 Dec data (147 chats = all ads, both clients bought Starter) is not in it yet.
+made 10 Dec 09.47). He chose the humanized one. It already holds the 7 Dec data. Checked 10 Dec: TNR 11, 1,15,
+A4, body+pustaka = 6 pages (minimum), judul 11 words; still to fix before submitting: abstract
+146 words (needs 150–250), two [bracket] notes (Tanpa DP periods; referral video mentions
+commission?), header "CONTOH — BUKAN UNTUK DIKUMPULKAN", file name.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
