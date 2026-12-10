@@ -98,9 +98,11 @@ unchanged. Bryan confirmed (10 Dec) it came from the dosen, so it is the latest 
 in that folder; the original stays in Downloads). Still keep similarity low and write the content himself (safe either way).
 Same day Bryan decided: "for now" work from the CONTOH file (there is also a `-humanized.docx` copy
 made 10 Dec 09.47). He chose the humanized one. It already holds the 7 Dec data. Checked 10 Dec: TNR 11, 1,15,
-A4, body+pustaka = 6 pages (minimum), judul 11 words; still to fix before submitting: abstract
-146 words (needs 150–250), two [bracket] notes (Tanpa DP periods; referral video mentions
-commission?), header "CONTOH — BUKAN UNTUK DIKUMPULKAN", file name.
+A4, body+pustaka = 6 pages (minimum), judul 11 words; On his yes, the final files
+were made the same day in `TAS Mini Riset\`: `TAS_PMB_DB102A_BryanTeofilusPutra_Pemasaran Digital Rielcode`
+.docx (9.2 MB) + .pdf (1 MB). Abstract 146→155 words (added 2 paying clients, ~Rp968 ribu per client); both
+[bracket] notes rewritten without the missing data; CONTOH header removed; title/author properties set.
+Body+pustaka still pages 1–6, Lampiran from p7, 14 pages total. Not yet submitted.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
