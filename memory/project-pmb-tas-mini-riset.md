@@ -93,7 +93,9 @@ browser 10 Dec 09.58 WIB). Same as the 23 Nov guide except: the Orisinalitas bul
 (Turnitin ≤25%, AI grammar-only) is gone; the last rubric row is "Etika Penulisan 15%" = academic
 language + on time (no plagiarism wording); example file name has spaces/underscore
 (`TAS_PMB_A_BudiSantoso_Analisis Strategi Pemasaran`). Deadline, format, structure, GForm link
-unchanged. Bryan got it from a classmate, not the dosen, so the 23 Nov guide stays the reference.
+unchanged. Bryan confirmed (10 Dec) it came from the dosen, so it is the latest official version; copied into
+`TAS Mini Riset\` as `PANDUAN TAS 2026 - versi 10 Des (dosen).pdf` (the 23 Nov copy is no longer
+in that folder; the original stays in Downloads). Still keep similarity low and write the content himself (safe either way).
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
