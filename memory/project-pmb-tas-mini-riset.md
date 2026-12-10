@@ -96,6 +96,8 @@ language + on time (no plagiarism wording); example file name has spaces/undersc
 unchanged. Bryan confirmed (10 Dec) it came from the dosen, so it is the latest official version; copied into
 `TAS Mini Riset\` as `PANDUAN TAS 2026 - versi 10 Des (dosen).pdf` (the 23 Nov copy is no longer
 in that folder; the original stays in Downloads). Still keep similarity low and write the content himself (safe either way).
+Same day Bryan decided: "for now" work from the CONTOH file (there is also a `-humanized.docx` copy
+made 10 Dec 09.47). Its 7 Dec data (147 chats = all ads, both clients bought Starter) is not in it yet.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
