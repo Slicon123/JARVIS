@@ -103,6 +103,10 @@ were made the same day in `TAS Mini Riset\`: `TAS_PMB_DB102A_BryanTeofilusPutra_
 .docx (9.2 MB) + .pdf (1 MB). Abstract 146→155 words (added 2 paying clients, ~Rp968 ribu per client); both
 [bracket] notes rewritten without the missing data; CONTOH header removed; title/author properties set.
 Body+pustaka still pages 1–6, Lampiran from p7, 14 pages total. Not yet submitted.
+Crosscheck 10 Dec (7 DOIs, Kominfo 26%, PMSE p8 = BPS 2024 share of PMSE businesses per channel, Table 1
+vs website screenshot all OK); on his yes fixed: klarifikasi dates (3, 5–6, 7 Des), "Dua hal" → four bullets,
+ads re-design is still in progress, PMSE % reworded as share of businesses, double "serta". Page 6 only
+~30% full (naskah ~5,3 pages, counts as 6). Left as is: which 2 of the 4 paying clients came from ads.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
