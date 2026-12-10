@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: faed030f-388f-4329-9880-6804d276ce9c
-  modified: 2026-12-05T13:54:58.477Z
+  modified: 2026-12-06T17:26:49.877Z
 ---
 
 Guide received 23 Nov 2026: `PANDUAN TES AKHIR SEMESTER 2026.pdf`, copied to
@@ -81,6 +81,19 @@ still unknown (he will ask the sibling).
 
 **6 Dec 2026 (cost):** total cost of ALL ads Rp1.936.900 (main campaign alone ~Rp1,2 juta); 2 paying
 clients, so ~Rp968 ribu per client. Still unconfirmed: whether the 147 chats cover all ads.
+
+**7 Dec 2026:** the 147 chats cover ALL ads; both paying clients bought the Starter package; each referrer
+gets their own video with their own code (whether it mentions the commission still unknown); "Tanpa DP"
+vs 30% DP dates still not asked; no interview photo exists, only the WhatsApp screenshots (guide allows
+"foto atau screenshot", so fine; Metode must say the interview was written, via WhatsApp). Example/Template
+not yet updated with these.
+
+**10 Dec 2026: second guide in Downloads**, `Panduan Tes Akhir Semester 2026 (1).pdf` (printed from a
+browser 10 Dec 09.58 WIB; source unknown). Same as the 23 Nov guide except: the Orisinalitas bullet
+(Turnitin ≤25%, AI grammar-only) is gone; the last rubric row is "Etika Penulisan 15%" = academic
+language + on time (no plagiarism wording); example file name has spaces/underscore
+(`TAS_PMB_A_BudiSantoso_Analisis Strategi Pemasaran`). Deadline, format, structure, GForm link
+unchanged. Which version is official was not confirmed; keep following the stricter 23 Nov rules.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
