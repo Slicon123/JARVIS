@@ -89,11 +89,11 @@ vs 30% DP dates still not asked; no interview photo exists, only the WhatsApp sc
 not yet updated with these.
 
 **10 Dec 2026: second guide in Downloads**, `Panduan Tes Akhir Semester 2026 (1).pdf` (printed from a
-browser 10 Dec 09.58 WIB; source unknown). Same as the 23 Nov guide except: the Orisinalitas bullet
+browser 10 Dec 09.58 WIB). Same as the 23 Nov guide except: the Orisinalitas bullet
 (Turnitin ≤25%, AI grammar-only) is gone; the last rubric row is "Etika Penulisan 15%" = academic
 language + on time (no plagiarism wording); example file name has spaces/underscore
 (`TAS_PMB_A_BudiSantoso_Analisis Strategi Pemasaran`). Deadline, format, structure, GForm link
-unchanged. Which version is official was not confirmed; keep following the stricter 23 Nov rules.
+unchanged. Bryan got it from a classmate, not the dosen, so the 23 Nov guide stays the reference.
 
 **How to apply:** Bryan does the interview and writes the content himself. My part: interview
 guide, observation sheet, Word template in the required format, verified references with DOI,
