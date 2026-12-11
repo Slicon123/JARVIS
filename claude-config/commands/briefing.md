@@ -8,9 +8,8 @@ Give Bryan a briefing. Window: $ARGUMENTS (default: the rest of today plus tomor
 
 Pull in parallel:
 
-- **Calendar** — via the Google Calendar tools, always with
-  `calendarId=bryanputra2710@gmail.com`. That is where his real schedule lives; the
-  connector's default/primary calendar is the wrong one and will look empty.
+- **Calendar** — via the Google Calendar tools, on the default calendar (the connector is
+  signed in to his personal account, so no `calendarId` is needed).
 - **Classes** — the fixed UKSW semester blocks in `memory/project-uksw-digital-business.md`.
 - **Outstanding work** — open tugas and deadlines across the `memory/project-*.md` files
   (Matematika Logika, Bahasa Inggris, Pengantar Teknologi Informasi, and any live project).
