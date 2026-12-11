@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 49cbfb8f-ef45-4ab4-a922-8beb9748d804
-  modified: 2026-12-06T15:40:40.078Z
+  modified: 2026-12-11T16:05:25.032Z
 ---
 
 Bryan wants film uploads done by a Python script so they cost no Claude usage. Tried 4 Dec 2026; work is in `C:\Bryan De Great\Animasi\unggah-otomatis\` (`upload.py` + draft `SKILL.md` adapted from a friend's `autopost` skill, whose script he does not have).
@@ -16,6 +16,7 @@ Bryan wants film uploads done by a Python script so they cost no Claude usage. T
 - 6 Dec 2026: five films at once, TikTok only, at Bryan's request (plafon-gipsum now; rem-basah 23.00; termometer-tembak, mie-keriting, garam-menggumpal 7 Dec 00.00/07.00/10.00), all seen in the content list. Two runs stopped with "Caption tetap tidak sama setelah 3 kali" (always ~15–25 chars short); simply rerunning the same command passed both times. Run them one after another, never in parallel.
 - 9 Dec 2026: five more, TikTok only, at Bryan's request ("all today"): benjolan-kabel 17.35, talenan-kayu 17.40, kembang-api-biru ~17.45 posted now; pisau-tumpul 19.00 and suara-malam 21.00 scheduled. All seen in the content list, no caption retries needed. The script picks the latest `_vN.mp4` on its own. Panel marked upload.
 - 11 Dec 2026: five more, TikTok only, at Bryan's request ("hari ini", times my choice): kaca-tempered-pecah posted 22.43; lantai-keringetan 23.05, kaleng-cekung 23.20, kain-mikrofiber 23.40, paku-jeans 23.55 scheduled. All seen in the content list; one caption retry passed on its own. Panel marked upload. kain-mikrofiber's Facebook product tag not done (TikTok only).
+- 11 Dec 2026 (late night): five more, TikTok only, at Bryan's request ("besok, maksimal jam 12 siang"): 12 Dec awan-gelap 07.00, kerupuk-melempem 08.30, udang-merah 10.00, noda-sambal-plastik 11.00, tali-sepatu-lepas 12.00 scheduled, all seen in the content list. awan-gelap needed 3 runs: the TikTok editor dropped the hashtag line (522 vs 543) once; rerunning passed. Panel marked upload. noda-sambal's Facebook product tag not done (TikTok only).
 - Playwright 1.65.3 is installed.
 - His friend's `autopost.py` (in Downloads) gets past Google's login block by starting Chrome with a debug port and attaching over CDP. I declined to use that part; only its TikTok date picker and popup steps were reused.
 
