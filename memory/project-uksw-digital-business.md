@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: deb3bab6-d52e-483f-85a1-ac04679b615d
-  modified: 2026-09-01T10:42:08.380Z
+  modified: 2026-12-15T05:31:13.671Z
 ---
 
 Bryan started semester 1 of Digital Business at Universitas Kristen Satya Wacana (UKSW) on 31 August 2026. Semester 1 is 13/14 SKS:
@@ -17,6 +17,10 @@ Bryan started semester 1 of Digital Business at Universitas Kristen Satya Wacana
 | Bahasa Inggris | Rabu | 13–15 |
 | Pengantar Teknologi Informasi (LAB) | Kamis | 09–12 |
 | Pendidikan Agama Kristen | Jumat | 13–15 |
+
+**Semester 1 classes are over** (Bryan, 15 Dec 2026). The table above is history: no class
+blocks to plan around and no after-class materials to ask for until he gives a semester 2
+schedule. The 15–18 Dec 2026 class events were deleted from his calendar; none remain after.
 
 **Files (since 6 Oct 2026):** all coursework lives in `C:\Bryan De Great\Kuliah\`:
 `Semester 1\<course>\Materi\` and `\Tugas\` (old drafts in `Tugas\_Arsip\`), `Administrasi\`

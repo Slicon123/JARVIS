@@ -9,7 +9,7 @@
 - [Sinergi Proposal Teknis](project-sinergi-proposal-teknis.md) — 11-chapter tender proposals for PT. Sinergi Sarana Solusi bidding to PLN Icon Plus
 - [KOM DC Gandul 2026–2027](project-kom-gandul-2026.md) — 26-slide KOM built 26 Oct 2026 from the Pusat "Lengkap" deck; schedule slides 16–19 filled 23 Nov 2026 from Mbak Didi's PDF; 20–26 unchanged; open points
 - [Calendar + Gmail connectors](reference-calendar-connector-timezone.md) — personal account since 11 Dec 2026, no calendarId needed; update_event defaults to UTC, always pass timeZone Asia/Jakarta and check +07:00
-- [UKSW Digital Business](project-uksw-digital-business.md) — semester 1 class schedule, university-life help; all coursework files in C:\Bryan De Great\Kuliah
+- [UKSW Digital Business](project-uksw-digital-business.md) — semester 1 classes ended (15 Dec 2026), university-life help; all coursework files in C:\Bryan De Great\Kuliah
 - [Content clipping automation](project-content-clipping-automation.md) — automated Shorts/TikTok clipping pipeline, Indonesian finance podcasts first
 - [Electronics course](project-electronics-course.md) — first-principles electronics in Bahasa Indonesia, currently on ground symbols
 - [Valeton GP-100 presets](project-guitar-presets-gp100.md) — tone matching with real block names; open Power LD noise issue; preset/installer paths; uninstall registry fix pending (admin)
