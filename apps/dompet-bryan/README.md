@@ -11,7 +11,7 @@ the artifact's database (see `memory/reference-expense-tracker.md`).
 | `index.html` | Page markup and all CSS (theme tokens, light and dark) |
 | `core.js` | Pure logic with no DOM or db: dates, rupiah, balances, reports, calculator |
 | `app.js` | UI, db reads and writes, Indonesian/English text via `L('id', 'en')` |
-| `test/` | `core.test.js` checks the logic; `e2e.test.js` drives the page in jsdom with a fake db; `offline.test.js` cuts that db's connection; `sheet.test.js` runs the sheet with Chrome's late close event; `touch.test.mjs` taps real headless Chrome with fingers (`npm run test:touch`, needs Chrome installed) |
+| `test/` | `core.test.js` checks the logic; `e2e.test.js` drives the page in jsdom with a fake db; `offline.test.js` cuts that db's connection; `sheet.test.js` runs the sheet with Chrome's late close event;  `property.test.js` (fast-check, thousands of random inputs) and `differential.test.js` (core.js vs an independent reference), `fuzz.test.js` (random taps and saves, then the page must still answer) and `touch-day.test.mjs` (a day of entries by finger in real Chrome); `touch.test.mjs` taps real headless Chrome with fingers (`npm run test:touch`, needs Chrome installed) |
 
 ## Bad signal
 

@@ -3,10 +3,11 @@
   "private": true,
   "description": "Source and tests for the Dompet Bryan expense tracker artifact",
   "scripts": {
-    "test": "node test/core.test.js && node test/e2e.test.js && node test/offline.test.js && node test/sheet.test.js",
-    "test:touch": "node test/touch.test.mjs"
+    "test": "node test/core.test.js && node test/e2e.test.js && node test/offline.test.js && node test/sheet.test.js && node test/property.test.js && node test/differential.test.js && node test/fuzz.test.js",
+    "test:touch": "node test/touch.test.mjs && node test/touch-day.test.mjs"
   },
   "devDependencies": {
+    "fast-check": "^4.11.0",
     "jsdom": "24.1.3"
   }
 }
