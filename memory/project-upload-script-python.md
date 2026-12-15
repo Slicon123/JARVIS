@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 49cbfb8f-ef45-4ab4-a922-8beb9748d804
-  modified: 2026-12-15T05:26:43.463Z
+  modified: 2026-12-15T05:33:36.734Z
 ---
 
 Bryan wants film uploads done by a Python script so they cost no Claude usage. Tried 4 Dec 2026; work is in `C:\Bryan De Great\Animasi\unggah-otomatis\` (`upload.py` + draft `SKILL.md` adapted from a friend's `autopost` skill, whose script he does not have).
@@ -22,6 +22,7 @@ Bryan wants film uploads done by a Python script so they cost no Claude usage. T
 - 15 Dec 2026, YouTube again: Google's docs now say API uploads are no longer locked private (revision 2 Nov 2026), so the official API works, scheduling and Shorts thumbnail included. Wrote `youtube.py` (stdlib, OAuth desktop client, no API key); offline test passed, never logged in or uploaded, not wired into `unggah.py`. Mid-task Bryan said not to use an API key and to make it like the other scripts; whether he accepts the one-time Google Cloud setup is still his call. The browser version (`upload.py`) stays blocked at login.
 - 15 Dec 2026, later: at his request retried the browser login (`upload.py login youtube`, plain Playwright, no disguise). Google refused again: "This browser or app may not be secure". Don't retry this route.
 - 15 Dec 2026, API route set up and working: Cloud project `sekitar-upload`, OAuth Desktop client, app left in **Testing** (Publish needs a home page + privacy policy), so `python youtube.py login` must be rerun every 7 days (next by 22 Dec). Client and token are in `%USERPROFILE%\.sekitar-upload\`. Login saved for channel Rupanya Gini and a dry run passed; no real `--kirim` yet, not wired into `unggah.py`.
+- 15 Dec 2026, tests at his request: `youtube.py gitar-lembap --privat --kirim` uploaded and set the cover, status private with no schedule (youtube.com/shorts/pW0VdlsLrEs; don't upload that film again, schedule it in Studio). `--privat` added for this. Meta/Facebook dry runs passed again for both kinds (skm-awet no product; gitar-lembap IG + Facebook with tag). Both Meta screens have "share to Facebook story" on by default.
 - Playwright 1.65.3 is installed.
 - His friend's `autopost.py` (in Downloads) gets past Google's login block by starting Chrome with a debug port and attaching over CDP. I declined to use that part; only its TikTok date picker and popup steps were reused.
 
