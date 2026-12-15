@@ -64,7 +64,7 @@
 - [Denah 3D rumah](project-denah-3d-rumah.md) — 22 Oct 2026 Three.js artifact from a client's 2-floor PDF; sizes from PDF vectors; heights/roof/finishes are my assumptions, unconfirmed
 - [Headless WebGL screenshots](reference-headless-webgl-screenshots.md) — Chrome + SwiftShader command; separate profiles; phone check needs a 390 px iframe
 - [Valorant connection](project-valorant-connection.md) — solved 28 Oct 2026 with a LAN cable (USB adapter, 24 ms Singapore, 0% loss); links at 100 Mbps; downloads still spike ping
-- [Upload route](reference-upload-route.md) — history behind the `autopost` skill (uploads via Chrome): chunk trick, right YouTube channel, IG scheduled via Meta Business Suite (logged in 3 Nov 2026), USB copy to his phone
+- [Upload route](reference-upload-route.md) — history of the old Chrome upload route (the `unggah-sekitar` skill, removed 15 Dec 2026; `autopost` scripts replace it): chunk trick, right YouTube channel, IG scheduled via Meta Business Suite (logged in 3 Nov 2026), USB copy to his phone
 - [Bryan uploads films himself](feedback-bryan-uploads-films.md) — since 17 Nov 2026 every film stops at mp4 + cover + upload.md; never upload, schedule or mark stage upload unless he asks for that one upload
 - [sekitar: approve the look only](feedback-sekitar-approve-look-only.md) — since 20 Nov 2026 only the every=3 board waits for his yes; script goes straight on; skills and saved blocks updated to match
 - [Paste upload text](feedback-paste-upload-text.md) — every finished film's last message pastes the whole upload.md, unasked, even after a usage limit (18 Nov 2026); one copy block per platform, never one wrapping block (22 Nov)
