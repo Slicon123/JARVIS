@@ -9,4 +9,6 @@ For every @rupanya.gini film that carries a Facebook product, I make the Shopee 
 
 **Why:** on 20 Nov 2026 the lem-korea film was delivered with a placeholder; Bryan: "biasanya juga kamu kasih ke aku, kok skrg tbtb engga? jangan diulangi lagi lain kali". He was already logged in, and making a link takes about a minute.
 
+**Link must match the film (Bryan, 15 Dec 2026):** after making the link, open it and confirm the product is the same thing the video shows and says (shape, colour, pack count, function). If it differs, pick another listing or make the 3D match before writing upload.md. He: "Jangan sampai berbeda."
+
 **How to apply:** do it during step 7 (Deliver) of `sekitar`, before pasting upload.md. Pick the product that matches the film's object over a slightly higher commission. Skip oil-based "lem korea" style traps: check the item is really the thing the film explains. If Shopee shows an anti-bot check or a login page, ask Bryan to clear it, then continue. See [[project-facebook-affiliate-shopee]] and [[feedback-paste-upload-text]].
