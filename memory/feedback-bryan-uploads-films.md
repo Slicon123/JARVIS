@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-15T04:29:48.904Z
 ---
 
-Every sekitar film for @rupanya.gini is uploaded by Bryan himself (his rule, 17 Nov 2026: "semua film aku yang upload"). A film session stops once the mp4, cover and `upload.md` are done and pass their checks, then reports their paths. It does not run `unggah-sekitar`, does not open YouTube, TikTok, Instagram, Facebook or Meta Business Suite to post or schedule, and does not call `pipeline_update` with stage `upload`.
+Every sekitar film for @rupanya.gini is uploaded by Bryan himself (his rule, 17 Nov 2026: "semua film aku yang upload"). A film session stops once the mp4, cover and `upload.md` are done and pass their checks, then reports their paths. It does not run `autopost`, does not open YouTube, TikTok, Instagram, Facebook or Meta Business Suite to post or schedule, and does not call `pipeline_update` with stage `upload`.
 
 **Why:** he wants control over what goes out on his account and when. It came up on 17 Nov 2026 while 5 film sessions were running in parallel.
 
