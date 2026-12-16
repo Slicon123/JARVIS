@@ -35,7 +35,7 @@ is served by claude.ai. For that case he was told to note it in Google Keep and 
 
 Related: [[reference-catering-tracker]], [[user-claude-account-context]]
 
-**Android app (16 December 2026).** `apps/dompet-bryan-app/` is the Capacitor rebuild: a Worthful-style UI with a motion
+**Android app (16 December 2026).** `apps/dompet-bryan-app/` is the Capacitor rebuild, branded **Montra** on the outside only (launcher name, icon, notification icon, splash; mark = one rounded-stroke M with a higher second peak, ink #0B0B0F tile, off-white mark). He asked that the screens inside stay as they are; the app ID stays `id.bryan.dompet` so his data survives reinstalls (USB `adb install -r`, since Play Protect blocks sideloading it): a Worthful-style UI with a motion
 layer in `web/motion.js`, and native auto-capture of payment notifications from GoPay, ShopeePay, BCA and bank SMS
 (an approval notification with Setujui / Tolak / Isi sendiri buttons). `NATIVE.md` has the native contract. Tests: `npm test`
 (web) and `gradlew testDebugUnitTest` (Java). The data is local-first and syncs to his own Supabase project
