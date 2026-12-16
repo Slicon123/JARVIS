@@ -46,7 +46,8 @@ def kitabedah():
         r = subprocess.run(
             [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--print", "title",
              "--no-warnings", "https://www.youtube.com/@Kitabedah/shorts"],
-            capture_output=True, text=True, encoding="utf-8", timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+            env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
         lines = [l.strip() for l in r.stdout.splitlines() if l.strip()]
         return lines, None if lines else (r.stderr.strip()[-200:] or "kosong")
     except Exception as e:  # noqa: BLE001
