@@ -1,0 +1,16 @@
+---
+name: project-gemini-handoff
+description: Gemini (Antigravity) researches sekitar ideas + affiliate links into JARVIS/handoff; Claude checks with /cek-inbox and builds with /build-approved; set up 16 Dec 2026
+metadata:
+  type: project
+---
+
+Set up 16 Dec 2026 to cut Claude usage on research. Gemini 4 Hydrogen in Google Antigravity (free tier, quota resets weekly, size unpublished; Bryan may subscribe to Google AI Pro, about Rp 309.000/bulan, 5-hour refresh) does the legwork; Claude checks; Bryan approves.
+
+- Flow: Gemini runs `handoff/GEMINI_RESEARCH.md` → files in `handoff/inbox/` → `/cek-inbox` moves them to `checked/` or `rejected/` → Gemini runs `GEMINI_AFFILIATE.md` on `checked/` → Bryan moves picks to `approved/` (or "approve <nama>") → `/build-approved` opens one film chat per idea (max 5) → film chat moves the file to `done/`.
+- Bryan's rules (16 Dec 2026): 10 ideas per run, at least 5 with a Shopee product; myth priority is motorbikes, engines, vehicles/transport (at least 4 of 10), first-aid myths second; affiliate run max 10 products. Every fact carries an exact quote from its source page, checked by a Sonnet subagent. Claude does open his affiliate links to confirm the same product (his explicit choice).
+- Antigravity: use its built-in browser (own profile; Bryan logs in to Shopee Affiliate there once himself), not `/browser`, which needs remote debugging on his everyday Chrome. Antigravity quota is separate from the Gemini TTS quota.
+- Work folders and `sudah-dibuat.md` are git-ignored (public repo); prompts, template, README and `buat_daftar.py` are tracked. Logged ideas get "(handoff)" in log.md so riset-sekitar sees them.
+- riset-sekitar, riset-produk, sekitar, hook-shorts, sosmed-audit unchanged and stay the fallback.
+
+**Why:** research was eating his Claude usage. **How to apply:** for idea work, prefer this flow; never build an unapproved file; never post. Related: [[project-konten-edukasi-sekitar]], [[feedback-web-work-cheaper-model]], [[feedback-make-affiliate-link]].

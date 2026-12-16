@@ -16,3 +16,12 @@ kuliah/
 # Installed dev tools for apps/*; reinstall with npm install.
 node_modules/
 package-lock.json
+
+# Handoff work between Gemini (Antigravity) and Claude: unreleased ideas and affiliate links.
+# The prompts, template and README in handoff/ stay public; the work folders do not.
+handoff/inbox/
+handoff/checked/
+handoff/approved/
+handoff/done/
+handoff/rejected/
+handoff/sudah-dibuat.md

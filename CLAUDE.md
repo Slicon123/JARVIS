@@ -18,6 +18,11 @@ the status line, which fails blank rather than loudly.
 [apps/dompet-bryan/](apps/dompet-bryan/) is the source and tests of Bryan's expense-tracker artifact; its
 README says how to test and republish it. His financial records live in the artifact, never in this repo.
 
+[handoff/](handoff/) is where Gemini (in Google Antigravity) drops film ideas for Claude to check:
+its README, template and the two Gemini prompts are tracked; the work folders (`inbox`, `checked`,
+`approved`, `done`, `rejected`) are git-ignored because they hold unreleased ideas and affiliate
+links. Claude's side is the `/cek-inbox` and `/build-approved` commands in `claude-config/commands/`.
+
 `retro-shooter.html` is an unrelated standalone browser game from an earlier session.
 Open it in a browser to run it; it needs no documentation here.
 
