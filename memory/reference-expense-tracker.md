@@ -1,6 +1,6 @@
 ---
 name: reference-expense-tracker
-description: Bryan's "Dompet Bryan" expense tracker — claude.ai artifact URL, db schema, and how to read his spending when he asks
+description: Bryan's "Dompet Bryan" expense tracker (artifact + Montra Android app with Supabase sync) — URLs, schema, how to read spending, 16 Dec 2026 cloud incident + phone install checks
 metadata:
   type: reference
 ---
@@ -43,3 +43,19 @@ layer in `web/motion.js`, and native auto-capture of payment notifications from 
 only lets in requests with the right `x-dompet-key` header; the database stores only its sha256. The URL, publishable key
 and sync key live only in the gitignored `web/config.local.js`. Schema: `supabase/schema.sql`. The artifact stays live
 until he restores its backup into the app.
+
+**Montra app: what went wrong on 16 December 2026, and the checks that came from it.**
+- *Demo data reached his real cloud.* A browser preview tab still held demo data from motion tests. Once `config.local.js` existed, that tab synced and wrote the demo data to Supabase. Sync is a blind upsert (`merge-duplicates`), so the server does not keep the newer row: the demo `meta` (wallets and categories) replaced his real `meta`, and 51 demo tx were added.
+  - The repair: tombstone the demo rows, then re-stamp every `meta` key on the phone with `putMeta` and sync.
+  - The phone is the source of truth. Real wallet IDs look like `wm…`; demo IDs are `wa`–`wd` and `t0`…
+  - Since then the built-in key only syncs inside the native app (`Capacitor.isNativePlatform()`).
+  - Never put test or demo data in a profile that has his real keys.
+- *Installing on his phone* (Samsung, Android 17): use `adb install -r` with the phone on USB.
+  - If Windows sees only "SAMSUNG Mobile USB Modem" and adb lists nothing, USB debugging went off, or Auto Blocker is on.
+  - Ask him to toggle USB debugging, pause Auto Blocker and replug, then check with `adb devices` before installing.
+- *The phone WebView can be checked live:* `adb forward tcp:9444 localabstract:webview_devtools_remote_<pid>`, then evaluate JS over CDP.
+- *Fixes he asked for that day:*
+  - History donut: small categories (under 5%) are grouped into "N lainnya", with a pill legend below (no floating labels).
+  - Sheets: `#sheet-form` is a flex column, so only `.sh-body` scrolls, and the page is locked while a sheet is open.
+
+Related: [[feedback-self-correct-and-verify]]
