@@ -34,3 +34,12 @@ terkirim" before assuming a mistake. When Chrome shows the offline dinosaur, the
 is served by claude.ai. For that case he was told to note it in Google Keep and enter it later.
 
 Related: [[reference-catering-tracker]], [[user-claude-account-context]]
+
+**Android app (16 December 2026).** `apps/dompet-bryan-app/` is the Capacitor rebuild: a Worthful-style UI with a motion
+layer in `web/motion.js`, and native auto-capture of payment notifications from GoPay, ShopeePay, BCA and bank SMS
+(an approval notification with Setujui / Tolak / Isi sendiri buttons). `NATIVE.md` has the native contract. Tests: `npm test`
+(web) and `gradlew testDebugUnitTest` (Java). The data is local-first and syncs to his own Supabase project
+"dompet-bryan" (org "Dompet Bryan", Singapore, ref `alweplypeodehjxxjeuq`), tables `tx` and `meta`. Row-level security
+only lets in requests with the right `x-dompet-key` header; the database stores only its sha256. The URL, publishable key
+and sync key live only in the gitignored `web/config.local.js`. Schema: `supabase/schema.sql`. The artifact stays live
+until he restores its backup into the app.
