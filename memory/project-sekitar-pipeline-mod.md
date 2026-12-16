@@ -1,8 +1,11 @@
 ---
 name: project-sekitar-pipeline-mod
-description: sekitar-pipeline mod (17 Nov 2026) — Claude Desktop panel showing each film's stage, session state and Gemini quota; installed locally (user scope) from ~/.claude/local-mods
+description: "sekitar-pipeline mod (17 Nov 2026) — Claude Desktop panel showing each film's stage, session state and Gemini quota; installed locally (user scope) from ~/.claude/local-mods"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 8a66ef1d-8c50-4048-a50e-576e1cf4fa15
+  modified: 2026-12-16T08:55:56.039Z
 ---
 
 Built 17 Nov 2026 as Bryan's first try of Claude Code mods: a pane listing each sekitar film with 4 stages (Naskah, Voice, Render, Upload), its session state (Claude kerja / nunggu kamu / sesi ditutup / belum dibuka), a [produk] tag, and the Gemini count from `~/.claude/sekitar-gemini-usage.json`. `/pipeline` opens it.
@@ -16,6 +19,7 @@ Built 17 Nov 2026 as Bryan's first try of Claude Code mods: a pane listing each 
   - An idea goes on the panel only when Bryan has its block pasted into its own film chat (or tells me to set up the film chats), never from `riset-sekitar`, the stock or a new suggestion. The tool description, `riset-sekitar` and `sekitar` say so.
   - A film with every stage ticked is never removed by itself: it stays, marked "selesai · tunggu kamu konfirmasi hapus", and I ask him first; `stage: "hapus"` only on his yes. The old end-of-day auto-hide was removed; `/pipeline` lists finished films awaiting his yes. Unfinished films still drop after 7 days without an update.
   - First run: he confirmed hiding lampu-sensor-gerak, telinga-pesawat, cacing-hujan, penyerap-lembap, tekanan-ban-dingin. `tes-panel` (test entry) is still there.
+- 16 Dec 2026: he asked to see all films without scrolling. Button `toggle` in the pane switches Ringkas (one line per film, the default) and Detail (full cards); the choice is kept in `$.store`. 9 tests pass.
 - `Progress` is not in this build's element table (2.1.325) despite the docs; the Gemini bar is drawn with text.
 
 **Why:** he wanted to learn mods and see the 5-film pipeline at a glance.
