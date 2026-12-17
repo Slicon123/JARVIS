@@ -59,3 +59,10 @@ until he restores its backup into the app.
   - Sheets: `#sheet-form` is a flex column, so only `.sh-body` scrolls, and the page is locked while a sheet is open.
 
 Related: [[feedback-self-correct-and-verify]]
+
+**17 December 2026 fixes and build notes.**
+- Building here: Java is not on PATH, set `JAVA_HOME=C:\Users\p\Android\jdk21`. adb is `C:\Users\p\Android\sdk\platform-tools\adb.exe`. `npx cap sync android` then `gradlew.bat assembleDebug`; gradle's daemon keeps the call hanging after the APK is written, so check the APK timestamp instead of waiting.
+- The ⋯ / page menu redraws only the dock (`D.renderDock`), never the whole page, and its pills and scrim have no blur: the old full re-render plus eight blurred layers made it stutter.
+- History day map: each month's name sits above its own 7-row grid (before, cells slipped into the header row and the weekdays shifted), and cell size is computed from screen width.
+- Category tiles: neutral raised surface, colour only on the icon.
+
