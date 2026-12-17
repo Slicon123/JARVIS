@@ -27,6 +27,8 @@ Look in the files in `approved/` first, then `checked/` (and `inbox/` if Bryan s
 
 ## Never
 
+Read `C:\Bryan De Great\JARVIS\handoff\aturan\browser.md` too; it applies in full.
+
 - Never log in, and never type a password, code or personal data. If you are logged out, or see a captcha or an "aktivitas tidak biasa" warning, stop and tell Bryan.
 - Never buy, add to cart, chat with a seller, follow, or change any setting.
 - Never open earnings, payout, bank or tax pages.
