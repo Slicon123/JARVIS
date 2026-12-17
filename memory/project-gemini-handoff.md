@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7c33f6d2-8b4f-4357-9a04-5d12177dcb4f
-  modified: 2026-12-17T12:46:18.239Z
+  modified: 2026-12-17T12:53:33.984Z
 ---
 
 Set up 16 Dec 2026 to cut Claude usage on research. Gemini 4 Hydrogen in Google Antigravity (free tier, quota resets weekly, size unpublished; Bryan may subscribe to Google AI Pro, about Rp 309.000/bulan, 5-hour refresh) does the legwork; Claude checks; Bryan approves.
@@ -15,6 +15,7 @@ Set up 16 Dec 2026 to cut Claude usage on research. Gemini 4 Hydrogen in Google 
 - Antigravity: use its built-in browser (own profile; Bryan logs in to Shopee Affiliate there once himself), not `/browser`, which needs remote debugging on his everyday Chrome. Antigravity quota is separate from the Gemini TTS quota.
 - Work folders and `sudah-dibuat.md` are git-ignored (public repo); prompts, template, README and `buat_daftar.py` are tracked. Logged ideas get "(handoff)" in log.md so riset-sekitar sees them.
 - 17 Dec 2026 integration upgrade: `handoff/GEMINI.md` (always-on rules) + `.agents/skills/riset-ide` and `buat-affiliate` (point to the two prompt files, no copies); `PELAJARAN.md` (git-ignored rejection patterns, Claude appends after /cek-inbox, Gemini reads before research); `periksa_inbox.py` (free form check, run by Gemini before finishing and by /cek-inbox first). I cannot type into Antigravity (IDE = click-only tier), so Bryan opens `JARVIS\handoff` as workspace and runs the prompt.
+- 17 Dec 2026 one-window route: `handoff/gemini.py` starts an Antigravity agent conversation from the terminal (`agentapi new-conversation`, address + CSRF token read from `~/.gemini/antigravity/daemon/hub_*.json` of the live `language_server.exe`; token never printed); `/gemini riset|affiliate` command drives it, waits in the background, then runs periksa + /cek-inbox. Tested with a tiny prompt (flash_lite, ~21k input tokens, answered). API conversations have NO workspace, so GEMINI.md and `.agents/skills` do not autoload there: prompts use full paths. Antigravity must stay open. Full research run not yet tested (quota).
 - riset-sekitar, riset-produk, sekitar, hook-shorts, sosmed-audit unchanged and stay the fallback.
 
 **Why:** research was eating his Claude usage. **How to apply:** for idea work, prefer this flow; never build an unapproved file; never post. Related: [[project-konten-edukasi-sekitar]], [[feedback-web-work-cheaper-model]], [[feedback-make-affiliate-link]].

@@ -1,0 +1,38 @@
+---
+description: Jalankan riset atau link affiliate di Antigravity dari sini, lalu cek hasilnya (satu jendela saja)
+argument-hint: riset | affiliate
+disable-model-invocation: true
+---
+
+Bryan typed `/gemini $ARGUMENTS`. The point: he stays in this one window; Antigravity (Gemini) does
+the legwork in the background through `handoff/gemini.py`, and Claude checks the result. Don't ask
+him to confirm the steps. Read `handoff/README.md` only if something below is unclear.
+
+1. **Pick the task** from the argument: `riset` (10 new ideas into `handoff/inbox/`) or `affiliate`
+   (Shopee links for `checked/` and `approved/`). No argument: ask which in one line.
+2. **Say the time first**, in one line: a research run takes about 10-25 minutes, an affiliate run
+   about 10-20 (internet on). It uses Bryan's Gemini quota, which is separate from Claude's.
+3. **Start it:** `python handoff/gemini.py <riset|affiliate>` (add `--model pro` only if he asks).
+   Antigravity must be open. If the script says it isn't, tell him to open it once and stop. The
+   output has a `conversationId`: keep it.
+   For `affiliate`, if `handoff/checked/` and `approved/` have no empty `Affiliate link:` line, say
+   so and stop.
+4. **Wait in the background:** run `python handoff/gemini.py tunggu <conversationId>` with
+   `run_in_background: true`. Never poll it yourself. Tell Bryan he can keep working or close
+   nothing; Antigravity must stay open.
+5. **When it returns,** read the last steps it printed.
+   - Agent reports a login page, captcha, or "aktivitas tidak biasa": tell Bryan plainly; for
+     Shopee he logs in himself in the Antigravity browser, then re-run. Stop.
+   - `riset`: run `python handoff/periksa_inbox.py`. Clean → run the `/cek-inbox` steps right away.
+     Problems left → send them back with one fix pass: re-run `python handoff/gemini.py riset`
+     is NOT the fix (it would add 10 more); instead repair small format slips yourself, and reject
+     what can't be fixed, then continue with `/cek-inbox`.
+   - `affiliate`: run `python handoff/periksa_inbox.py --folder checked`, then open each new
+     affiliate link through the Sonnet web-check pattern in `/cek-inbox` step 3 and confirm it is
+     the same product. Report which links passed.
+6. **Report** in casual Indonesian, short: how many ideas or links, what passed, what's rejected and
+   why, and the next move (approve names, or run `/gemini affiliate`).
+
+Never build a film here, never post, never read or print the Antigravity token. `gemini.py` handles
+it internally. Conversation transcripts live in `~/.gemini/antigravity/brain/<id>/` if you need to
+see exactly what Gemini did: `python handoff/gemini.py lihat <id> 10`.
