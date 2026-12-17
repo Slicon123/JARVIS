@@ -21,6 +21,12 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
    `run_in_background: true`. Never poll it yourself. Tell Bryan he can keep working or close
    nothing; Antigravity must stay open.
 5. **When it returns,** read the last steps it printed.
+   - Affiliate run failed with "conversation is not open in any Hub window" (or `visited_origins: none`):
+     a conversation started through the API can only drive the Antigravity browser while it is shown
+     in the Antigravity window, which only Bryan can open. Don't retry the same chat. Make the links
+     myself instead: one Sonnet subagent with Claude in Chrome (custom link page
+     `affiliate.shopee.co.id/offer/custom_link`, Produk 1 only, open each result once to confirm the
+     same product), then write the links into the files. Research runs don't need the browser window.
    - Agent reports a login page, captcha, or "aktivitas tidak biasa": tell Bryan plainly; for
      Shopee he logs in himself in the Antigravity browser, then re-run. Stop.
    - `riset`: run `python handoff/periksa_inbox.py`. Clean → run the `/cek-inbox` steps right away.
