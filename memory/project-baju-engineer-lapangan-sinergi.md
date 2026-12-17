@@ -29,6 +29,11 @@ Bryan asked for more detail on design 1 (17 Dec 2026), so it has its own 3-page 
 measured from the shoulder seam and centre front; drawing ≈ size L: half chest ± 53, body ± 77, sleeve ± 60 cm) and a page
 of 6 close-ups (collar, front yoke piping, pockets + chest logo, forearm tape, cuff, back yoke embroidery) with a spec list
 for the konveksi. Not confirmed yet whether he has picked design 1 or only wanted to see it in more detail.
+Bryan then clarified (17 Dec 2026): "lebih detail" meant **draw the jacket itself more correctly**, not explain it more.
+He was confused by the collar (grey showed behind the blue collar points, reading as a two-colour collar). Fixed in
+`collar()`: whole collar blue (grey inside removed, also on design 2), sharper straight collar points, back collar lies on
+the neckline instead of floating; design 1 also got 7 visible front buttons. Lesson: in these flat sketches, never let an
+"inside" colour show where it reads as part of the outside.
 Fixed the same day: the back logo+website on designs 1 and 2 was labelled ± 10 cm but drawn at ± 17 cm; now 6,5 cm logo +
 17 cm text everywhere.
 
