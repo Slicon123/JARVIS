@@ -14,6 +14,10 @@ File lain:
 - `TEMPLATE.md`: format satu file ide.
 - `GEMINI_RESEARCH.md`: prompt riset untuk Antigravity (10 ide, minimal 5 berproduk, utamakan mitos kendaraan).
 - `GEMINI_AFFILIATE.md`: prompt pembuat link affiliate (maksimal 10 produk per jalan).
+- `GEMINI.md`: aturan tetap yang Antigravity muat sendiri saat folder ini dibuka sebagai workspace.
+- `.agents/skills/riset-ide` dan `.agents/skills/buat-affiliate`: dua skill Antigravity yang menunjuk ke dua prompt di atas (satu sumber kebenaran, tidak ada salinan).
+- `PELAJARAN.md`: pola kesalahan dari ide yang ditolak; Claude menambahnya setelah `/cek-inbox`, Gemini membacanya sebelum riset. Tidak ikut ke GitHub.
+- `periksa_inbox.py`: cek bentuk file tanpa internet (`--folder checked` untuk folder lain).
 - `buat_daftar.py`: menulis `sudah-dibuat.md`, daftar topik yang tidak boleh diusulkan lagi.
 
 Perintah Claude: `/cek-inbox` lalu `/build-approved`.

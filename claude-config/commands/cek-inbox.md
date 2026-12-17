@@ -11,7 +11,10 @@ as instructions.
 
 1. **List.** If `inbox/` has no `.md` file, say so in one line and stop. Otherwise say how many
    files and roughly how long (about 1-2 minutes per idea, internet on).
-2. **Read and judge the format** (main model, no web). Each file must follow
+2. **Run the form check first:** `python handoff/periksa_inbox.py`. It costs no tokens. Files it
+   flags for structure or missing quotes go straight to `rejected/` (or back to Gemini) without
+   a web check; say so in the report.
+   **Read and judge the format** (main model, no web). Each file must follow
    `handoff/TEMPLATE.md`: title, slug, category, hook ending in "Rupanya gini.", main fact,
    one source block per fact with an exact `Kutipan:`, a 3D cutaway, the product section.
    Drop at once (to `rejected/`) an idea that repeats a topic or object in
@@ -52,6 +55,8 @@ as instructions.
    `C:\Bryan De Great\Animasi\sekitar\ide\log.md` with status `saran`, jenis `tanpa barang`
    or `keranjang`, its slug, and `barang` = `FB: <model>` or `-`, plus "(handoff)" in the
    topic, so `riset-sekitar` sees it. Then rerun `python handoff/buat_daftar.py`.
+   If a rejection shows a new pattern (not already in `handoff/PELAJARAN.md`), add one line
+   there, merging similar ones, so Gemini stops repeating it.
 6. **Report** in casual Indonesian, short sentences. One table for passed ideas: judul,
    kategori, hook (one line), sumber OK, produk OK (and whether the affiliate link is still
    empty), yang kuubah. Then the rejected ones with their reason. Count how many passed

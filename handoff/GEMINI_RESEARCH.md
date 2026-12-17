@@ -12,11 +12,14 @@ You are the research assistant for "Rupanya Gini", an Indonesian education chann
 - Copy the exact structure of `TEMPLATE.md` in this folder. Write all idea content in Bahasa Indonesia.
 - At least 5 of the 10 ideas must carry a Shopee product (`Cocok: ya`). The other ideas may be `Cocok: tidak`.
 - At least 4 of the 10 must be myth-reversals about motorbikes, car engines, or vehicles and transport (category `mitos kendaraan`). Shape: what people believe, what the official source says instead, and why. Examples of the kind (do not reuse these): warming up a motorbike for a long time, filling fuel to the brim, engine oil colour. First-aid and safety myths (category `mitos P3K/keselamatan`) are welcome too, but vehicle myths come first.
+- Before you finish, run `python periksa_inbox.py` in this folder. It checks structure, quotes, hook ending and forbidden words without internet. Fix everything it lists and run it again until it reports no problems.
 - When done, write a short summary in the chat: the 10 file names, the category of each, and which carry a product.
 
 ## Before choosing ideas
 
 Read `sudah-dibuat.md` in this folder. It lists topics already filmed, already planned, and the titles of a similar channel (Kitabedah). Do not suggest any topic or object on that list. Do not use the same object twice in this batch, and do not give two ideas the same opening.
+
+Then read `PELAJARAN.md` (why earlier ideas were rejected) and skim the `## Catatan status` of every file in `rejected/`. Do not repeat a rejected idea's topic, and do not repeat its mistake.
 
 ## Every idea must pass all of these
 
