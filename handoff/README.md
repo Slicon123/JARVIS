@@ -14,7 +14,8 @@ File lain:
 - `TEMPLATE.md`: format satu file ide.
 - `GEMINI_RESEARCH.md`: prompt riset untuk Antigravity (10 ide, minimal 5 berproduk, utamakan mitos kendaraan).
 - `GEMINI_AFFILIATE.md`: prompt pembuat link affiliate (maksimal 10 produk per jalan).
-- `GEMINI_KOMENTAR.md`: prompt tambang komentar (bibit topik dari komentar YouTube Shorts publik, maks 10, hasil di `komentar/`). Bibitnya belum ide: `GEMINI_RESEARCH.md` memakainya sebagai titik mulai.
+- `ambil_komentar.py`: mengambil komentar publik YouTube Shorts (kanal sendiri + kitabedah.idn) lewat yt-dlp ke `komentar-mentah/`, tanpa browser dan tanpa login. Wajib dijalankan sebelum tugas `komentar`.
+- `GEMINI_KOMENTAR.md`: prompt tambang komentar (Gemini membaca file mentah itu, bukan browser; maks 10 bibit, hasil di `komentar/`). Bibitnya belum ide: `GEMINI_RESEARCH.md` memakainya sebagai titik mulai.
 - `GEMINI_PERFORMA.md`: prompt pelacak performa (angka Studio film berumur 1 dan 7 hari ke `performa/data.csv`; angka publik sudah dikerjakan skrip `sosmed-audit`). Butuh browser Antigravity yang sudah login oleh Bryan.
 - `aturan/`: aturan kecil yang dibaca per langkah (`browser`, `sumber`, `kanal`, `produk`), supaya Gemini tidak memuat semuanya sekaligus. Prompt `GEMINI_*.md` tinggal langkah dan menunjuk file mana dibaca kapan.
 - `global-skill/rupanya-gini/`: skill penunjuk jalan yang disalin ke `~/.gemini/skills/rupanya-gini` (skill global Antigravity, jalan di chat tanpa workspace). Sumbernya di sini; ubah di sini lalu salin ulang.

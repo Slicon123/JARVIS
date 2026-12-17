@@ -14,7 +14,8 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
    `handoff/performa/data.csv`). No argument: ask which in one line.
 2. **Say the time first**, in one line: a research run takes about 10-25 minutes, an affiliate run
    about 10-20 (internet on). It uses Bryan's Gemini quota, which is separate from Claude's.
-3. **Start it:** `python handoff/gemini.py <riset|affiliate>` (add `--model pro` only if he asks).
+3. **For `komentar` first run** `python handoff/ambil_komentar.py` (about 5 minutes, yt-dlp, no browser, run in background); Gemini then reads that raw file. Quotes are verified by `periksa_hasil.py` against the raw file, so no web check.
+   **Start it:** `python handoff/gemini.py <riset|affiliate>` (add `--model pro` only if he asks).
    Antigravity must be open. If the script says it isn't, tell him to open it once and stop. The
    output has a `conversationId`: keep it.
    For `affiliate`, if `handoff/checked/` and `approved/` have no empty `Affiliate link:` line, say
@@ -35,9 +36,8 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
      Problems left → send them back with one fix pass: re-run `python handoff/gemini.py riset`
      is NOT the fix (it would add 10 more); instead repair small format slips yourself, and reject
      what can't be fixed, then continue with `/cek-inbox`.
-   - `komentar`: run `python handoff/periksa_hasil.py --komentar`. Then check every seed: open each
-     film URL (Sonnet subagent, web pattern from `/cek-inbox` step 3) and confirm each quoted comment
-     is on the page. Drop seeds whose quote is not found. Report the surviving seeds and tell Bryan the
+   - `komentar`: run `python handoff/periksa_hasil.py --komentar`. It already confirms every quoted comment exists in the raw file;
+     drop seeds it flags. Report the surviving seeds and tell Bryan the
      next `riset` run will use them. Never build a film from a seed.
    - `performa`: run `python handoff/periksa_hasil.py --performa`. Then compare 5 rows against the live
      pages or the public snapshot; a Studio view count far below the public one is a wrong-account or

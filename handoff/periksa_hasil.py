@@ -27,6 +27,10 @@ def cek_komentar():
         return ["komentar/: belum ada file"]
     f = files[-1]
     teks = f.read_text(encoding="utf-8")
+    mentah = sorted((HERE / "komentar-mentah").glob("*.md"))
+    raw = " ".join(mentah[-1].read_text(encoding="utf-8").split()) if mentah else None
+    if raw is None:
+        masalah.append("komentar-mentah/: kosong, jalankan python ambil_komentar.py")
     biji = re.split(r"(?m)^## (?=\d+\. )", teks)[1:]
     if not biji:
         return [f"{f.name}: tidak ada bagian '## <n>. <topik>'"]
@@ -47,6 +51,13 @@ def cek_komentar():
             masalah.append(f"'{judul}': tidak ada baris '- Film: <URL Shorts lengkap>'")
         if not komen:
             masalah.append(f"'{judul}': tidak ada baris Komentar dalam tanda kutip dengan '(<n> like)'")
+        if raw is not None:
+            for u in film:
+                if u.rstrip(").,") not in raw:
+                    masalah.append(f"'{judul}': URL {u} tidak ada di komentar-mentah")
+            for q in komen:
+                if " ".join(q.split()) not in raw:
+                    masalah.append(f"'{judul}': komentar tidak ada persis di komentar-mentah: \"{q[:60]}\"")
         if len(film) != len(komen):
             masalah.append(f"'{judul}': jumlah Film ({len(film)}) dan Komentar ({len(komen)}) tidak sama")
     for m in re.finditer(r"(?<!\w)@[\w.]{3,}", teks):
