@@ -18,7 +18,7 @@ Workspace folder: `C:\Bryan De Great\JARVIS\handoff`. Always use full paths; thi
 | Mine viewer comments | `GEMINI_KOMENTAR.md` | `komentar\` |
 | Record Studio numbers | `GEMINI_PERFORMA.md` | `performa\data.csv` |
 
-Always, before starting: `GEMINI.md` (scope, learning rule), `PROFIL_RINGKAS.md` (short private background on Bryan, never copy it into results; the long `PROFIL_BRYAN.md` only if the task involves his classes or he asks) and `CATATAN_GEMINI.md` (your own past mistakes).
+Always, before starting: `GEMINI.md` (scope, learning rule), the short profile of Bryan is already loaded from `~/.gemini/GEMINI.md` (private, never copy it into results; open the long `PROFIL_BRYAN.md` only if the task involves his classes or he asks) and `CATATAN_GEMINI.md` (your own past mistakes).
 Rule files in `aturan\`: `browser.md` (any web page), `sumber.md` (facts, quotes, hook), `kanal.md` (forbidden words and visuals), `produk.md` (only when filling a product).
 
 Never edit these files, `.agents`, scripts, or this skill; suggest changes in chat. Append only to `CATATAN_GEMINI.md`, `inbox\`, `komentar\`, `performa\data.csv`, and the `Affiliate link:` lines.
