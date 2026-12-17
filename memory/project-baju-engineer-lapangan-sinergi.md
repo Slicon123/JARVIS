@@ -34,6 +34,14 @@ He was confused by the collar (grey showed behind the blue collar points, readin
 `collar()`: whole collar blue (grey inside removed, also on design 2), sharper straight collar points, back collar lies on
 the neckline instead of floating; design 1 also got 7 visible front buttons. Lesson: in these flat sketches, never let an
 "inside" colour show where it reads as part of the outside.
+Then (17 Dec 2026) Bryan asked for two packs of design 1, replacing the earlier "(detail)" PDF (archived):
+- `Baju Engineer Lapangan\Untuk Mbak Didi\` — one simple page (big front/back without markers + 4 short cards: warna,
+  logo, lengan, keamanan); he thinks she wants it simple.
+- `Baju Engineer Lapangan\Untuk Vendor\` — `Tech Pack Baju Engineer SSS.pdf` (4 pages: drawing with callouts, measurements
+  A–M, construction close-ups, BOM + size table + pre-production checklist) + `Artwork Bordir 1-1 (A4).pdf` (chest 9,1 × 2,2,
+  back 17 × 9,4 cm, flag, K3 at true size). BOM counts: 7 front buttons Ø14 + 9 small Ø11–12 + 1 spare, FR piping ± 1,2 m,
+  FR tape ± 0,7 m, fabric ± 1,6 m blue + 0,3 m grey (estimates). Size table: only L filled (from the drawing), other sizes
+  left for the konveksi; order quantities left blank for SSS.
 Fixed the same day: the back logo+website on designs 1 and 2 was labelled ± 10 cm but drawn at ± 17 cm; now 6,5 cm logo +
 17 cm text everywhere.
 
@@ -43,6 +51,6 @@ Files in `Laporan Sinergi\Seragam\Baju Engineer Lapangan\`: `Usulan Baju Enginee
 **Why:** after the pick come revisions on that design and a konveksi vector file.
 
 **How to apply:** `python buat_baju_engineer.py` in `Seragam\_Sumber\` rebuilds the 3-option set and the design 1 detail PDF
-(`--hanya-detail` = detail only) (overwrites; move old to
+(`--hanya-paket` = only the Mbak Didi page + vendor pack) (overwrites; move old to
 `_Arsip\` first). Colours, yoke curves (`YOKE_F`/`YOKE_B`), raglan split and texts are constants/`DESIGNS` in the script; it
 imports `buat_seragam.py` and swaps its `insets`/`KICK`/`DESIGNS`, so don't break that file's helpers.
