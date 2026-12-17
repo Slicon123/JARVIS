@@ -24,13 +24,20 @@ all blue `#1E56A8` + grey `#8C929B`, FR reflective, flag right / K3 left, SSS lo
 2. **Bahu Raglan**: grey raglan shoulders + upper sleeves, FR piping in the raglan seams, FR tape at the grey/blue split on
    the sleeve; patches sit on grey; back = icon + website on blue.
 3. **Biru Polos**: plain blue, grey only on collar, cuffs and pocket flaps; forearm FR tape; back = big logo + PT name (28 cm) + pleat.
-Waiting for Bryan's pick (as of 17 Dec 2026).
+Bryan asked for more detail on design 1 (17 Dec 2026), so it has its own 3-page PDF `Desain 1 - Yoke Lengkung (detail).pdf`
+(+ JPGs `1a ... ukuran & posisi`, `1b ... detail jahitan`): the design page, a measurement sheet (letters A–M on the drawing,
+measured from the shoulder seam and centre front; drawing ≈ size L: half chest ± 53, body ± 77, sleeve ± 60 cm) and a page
+of 6 close-ups (collar, front yoke piping, pockets + chest logo, forearm tape, cuff, back yoke embroidery) with a spec list
+for the konveksi. Not confirmed yet whether he has picked design 1 or only wanted to see it in more detail.
+Fixed the same day: the back logo+website on designs 1 and 2 was labelled ± 10 cm but drawn at ± 17 cm; now 6,5 cm logo +
+17 cm text everywhere.
 
 Files in `Laporan Sinergi\Seragam\Baju Engineer Lapangan\`: `Usulan Baju Engineer Lapangan SSS - 3 Desain.pdf`,
 `0 - Ringkasan 3 Desain.jpg`, `1 - Yoke Lengkung.jpg`, `2 - Bahu Raglan.jpg`, `3 - Biru Polos.jpg`.
 
 **Why:** after the pick come revisions on that design and a konveksi vector file.
 
-**How to apply:** `python buat_baju_engineer.py` in `Seragam\_Sumber\` rebuilds all 4 pages + PDF (overwrites; move old to
+**How to apply:** `python buat_baju_engineer.py` in `Seragam\_Sumber\` rebuilds the 3-option set and the design 1 detail PDF
+(`--hanya-detail` = detail only) (overwrites; move old to
 `_Arsip\` first). Colours, yoke curves (`YOKE_F`/`YOKE_B`), raglan split and texts are constants/`DESIGNS` in the script; it
 imports `buat_seragam.py` and swaps its `insets`/`KICK`/`DESIGNS`, so don't break that file's helpers.
