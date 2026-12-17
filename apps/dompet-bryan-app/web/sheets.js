@@ -49,7 +49,7 @@
   }
   function catChips(type, cats, cur, shown) {
     return '<div class="chips scroll" data-cats="' + type + '"' + (shown ? '' : ' hidden') + ' role="radiogroup">' + cats.map(function (c) {
-      return '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(c.id) + '"' + (cur === c.id ? ' checked' : '') + '><span><span class="dot" style="--c:' + D.cvar(c.color) + '">' + D.catIcon(c.icon) + '</span>' + esc(D.catName(c.id, c)) + '</span></label>';
+      return '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(c.id) + '"' + (cur === c.id ? ' checked' : '') + '><span><span class="dot" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span>' + esc(D.catName(c.id, c)) + '</span></label>';
     }).join('') + '<button type="button" class="chip-add" data-act="cat-new" data-v="' + type + '" data-inline="1">' + icon('plus', 'sm') + L('Baru', 'New') + '</button></div>';
   }
   function catsByUse(type) {
@@ -216,12 +216,11 @@
   function openCat(id, type, inline) {
     var c = id ? S.meta.categories[id] : null;
     type = c ? c.type : (type || 'out');
-    var color = c ? c.color : ((D.catsList(type, true).length % 8) + 1), ic = c ? c.icon : 'tag';
+    var ic = c ? c.icon : 'tag';
     var prev = inline ? { expr: ctx && ctx.expr, form: sheet.querySelector('form') ? new FormData(sheet.querySelector('form')) : null } : null;
     var body = (c ? '' : D.segHtml('ctype', [['out', L('Pengeluaran', 'Expense')], ['in', L('Pemasukan', 'Income')]], type, L('Jenis', 'Type'))) +
       '<div class="field"><label for="c-name">' + L('Nama kategori', 'Category name') + '</label><input class="input" id="c-name" name="name" maxlength="30" autocomplete="off" value="' + esc(c ? D.catName(id, c) : '') + '" placeholder="' + L('Misal: Catering', 'For example: Catering') + '"' + (c ? '' : ' data-autofocus') + '>' + D.errEl('c-name') + '</div>' +
       '<div class="field"><span class="lbl">' + L('Ikon', 'Icon') + '</span><div class="iconpick">' + D.CAT_ICONS.map(function (n) { return '<label><input type="radio" name="icon" value="' + n + '" aria-label="' + n + '"' + (ic === n ? ' checked' : '') + '><span>' + D.catIcon(n) + '</span></label>'; }).join('') + '</div></div>' +
-      '<div class="field"><span class="lbl">' + L('Warna', 'Colour') + '</span><div class="colorpick">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (s) { return '<label><input type="radio" name="color" value="' + s + '" aria-label="' + L(D.SLOTS[s][0], D.SLOTS[s][1]) + '"' + (color === s ? ' checked' : '') + '><span style="background:' + D.SLOT_HEX[s] + '">' + icon('check') + '</span></label>'; }).join('') + '</div></div>' +
       (c ? '<div style="margin-top:18px"><button type="button" class="btn danger full" data-act="c-archive">' + (c.archived ? L('Pulihkan kategori', 'Restore category') : L('Arsipkan kategori', 'Archive category')) + '</button></div>' : '');
     openSheet({ title: c ? L('Ubah kategori', 'Edit category') : L('Kategori baru', 'New category'), body: body, submit: submitCat, ctx: { id: id, type: type, back: prev && prev.form ? prev : null } });
   }
@@ -230,7 +229,7 @@
     clearErrs(form);
     if (!name) { setErr(form, 'c-name', L('Kasih nama dulu.', 'Give it a name.')); return; }
     if (D.catsList(type).some(function (c) { return c.id !== id && D.catName(c.id, c).toLowerCase() === name.toLowerCase(); })) { setErr(form, 'c-name', L('Nama ini sudah dipakai.', 'That name is taken.')); return; }
-    var data = { icon: radioVal(form, 'icon') || 'tag', color: +radioVal(form, 'color') || 1 };
+    var data = { icon: radioVal(form, 'icon') || 'tag' };
     if (!id || name !== D.catName(id)) data.name = name;
     var nid = id;
     if (!id) { data.type = type; data.order = Date.now(); data.archived = false; nid = 'c' + C.uid(); D.saveMeta('categories', nid, data, true); }
@@ -375,7 +374,7 @@
   }
   function openBudget(id) {
     var c = D.cat(id), lim = S.meta.budgets[id];
-    var body = '<div class="row"><span class="tile" style="--c:' + D.cvar(c.color) + '">' + D.catIcon(c.icon) + '</span><b style="font-size:19px">' + esc(D.catName(id, c)) + '</b></div>' + moneyField('b-limit', 'limit', L('Batas per bulan', 'Monthly limit'), lim, L('Kosongkan untuk menghapus budget.', 'Leave empty to remove the budget.'));
+    var body = '<div class="row"><span class="tile" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span><b style="font-size:19px">' + esc(D.catName(id, c)) + '</b></div>' + moneyField('b-limit', 'limit', L('Batas per bulan', 'Monthly limit'), lim, L('Kosongkan untuk menghapus budget.', 'Leave empty to remove the budget.'));
     openSheet({ title: 'Budget', body: body, submit: function (form) {
       var v = C.parseAmount(form.elements.limit.value);
       closeSheet();
@@ -410,7 +409,7 @@
     var favs = C.favorites(S.txs, D.today(), 8).filter(function (f) { var w = S.meta.wallets[f.wallet], c = S.meta.categories[f.category]; return w && !w.archived && c && !c.archived; });
     var body = favs.length ? '<p class="hint">' + L('Tap sekali untuk mencatat hari ini.', 'One tap records it for today.') + '</p><div class="rows" style="margin-top:10px;box-shadow:none;border:1px solid var(--line)">' + favs.map(function (f, i) {
       var c = D.cat(f.category);
-      return '<button type="button" class="li" data-act="fav-save" data-v="' + i + '"><span class="tile" style="--c:' + D.cvar(c.color) + '">' + D.catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(f.note || D.catName(f.category)) + '</div><div class="li-s">' + esc(D.wname(f.wallet)) + ' · ' + L(f.count + '× dalam 90 hari', f.count + '× in 90 days') + '</div></div><span class="num ' + (f.type === 'out' ? 'out-t' : 'in-t') + '" style="font-weight:600">' + (f.type === 'out' ? '-' : '+') + D.rp(f.amount) + '</span></button>';
+      return '<button type="button" class="li" data-act="fav-save" data-v="' + i + '"><span class="tile" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(f.note || D.catName(f.category)) + '</div><div class="li-s">' + esc(D.wname(f.wallet)) + ' · ' + L(f.count + '× dalam 90 hari', f.count + '× in 90 days') + '</div></div><span class="num ' + (f.type === 'out' ? 'out-t' : 'in-t') + '" style="font-weight:600">' + (f.type === 'out' ? '-' : '+') + D.rp(f.amount) + '</span></button>';
     }).join('') + '</div>' : '<p class="hint">' + L('Belum ada. Transaksi yang kamu catat 2× atau lebih dengan jumlah sama muncul di sini.', 'Nothing yet. Anything you record twice with the same amount shows up here.') + '</p>';
     openSheet({ title: L('Sering dicatat', 'Frequent'), body: body, ctx: { favs: favs } });
   }
@@ -595,7 +594,7 @@
           vals.forEach(function (v) { var i = v[0] && document.getElementById(v[0]); if (i) i.value = v[1]; });
           var grp = sheet.querySelector('[data-cats="' + type + '"]'), cobj = S.meta.categories[nid];
           if (grp && cobj) {
-            grp.querySelector('.chip-add').insertAdjacentHTML('beforebegin', '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(nid) + '" checked><span><span class="dot" style="--c:' + D.cvar(cobj.color) + '">' + D.catIcon(cobj.icon) + '</span>' + esc(cobj.name) + '</span></label>');
+            grp.querySelector('.chip-add').insertAdjacentHTML('beforebegin', '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(nid) + '" checked><span><span class="dot" style="--c:' + D.cvar(0) + '">' + D.catIcon(cobj.icon) + '</span>' + esc(cobj.name) + '</span></label>');
           }
           updateAmt();
         };
@@ -686,7 +685,7 @@
     },
     'fresh-start': function () {
       var cats = {}, i = 0;
-      Object.keys(D.DEF_CATS).forEach(function (id) { var d = D.DEF_CATS[id]; cats[id] = { name: d[0], type: d[2], icon: d[3], color: d[4], order: ++i, archived: false }; });
+      Object.keys(D.DEF_CATS).forEach(function (id) { var d = D.DEF_CATS[id]; cats[id] = { name: d[0], type: d[2], icon: d[3], order: ++i, archived: false }; });
       store.putMeta('categories', cats);
       openWallet(null);
     }

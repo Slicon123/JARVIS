@@ -114,7 +114,6 @@
   function L(id, en) { return S.lang === 'en' ? en : id; }
   var WK = { cash: [['Cash', 'Cash'], 'banknote'], bank: [['Bank', 'Bank'], 'landmark'], ewallet: [['E-wallet', 'E-wallet'], 'smartphone'], tabungan: [['Tabungan', 'Savings'], 'piggy'], lainnya: [['Lainnya', 'Other'], 'wallet'] };
   var WC = [['merah', 'Hitam api', 'Ember black'], ['biru', 'Biru malam', 'Night blue'], ['oranye', 'Kuning', 'Yellow'], ['grafit', 'Platinum', 'Platinum'], ['hijau', 'Hijau', 'Green'], ['teal', 'Tosca', 'Teal'], ['ungu', 'Pelangi', 'Prism'], ['pink', 'Pink', 'Pink']];
-  var SLOTS = [['Abu-abu', 'Grey'], ['Biru', 'Blue'], ['Oranye', 'Orange'], ['Tosca', 'Teal'], ['Kuning', 'Yellow'], ['Pink', 'Pink'], ['Hijau', 'Green'], ['Ungu', 'Purple'], ['Merah', 'Red']];
   var SLOT_HEX = ['#8E8E96', '#3D74D4', '#E07043', '#3AA58F', '#E2A232', '#DB7EA2', '#3A8A2C', '#5A47C8', '#D2504C'];
   var BILL_HEX = ['#3FA27A', '#D73E3E', '#4CB463', '#2F5FC7', '#1C2A8C', '#E23B46', '#3B6EA8', '#4AA3DE', '#2D4B9A', '#D27C5E', '#3349C8', '#8E5BD0', '#E08A2E', '#2E2E33'];
   var CAT_ICONS = ['utensils', 'coffee', 'bus', 'car', 'home', 'zap', 'wifi', 'book', 'bag', 'shirt', 'heart', 'dumbbell', 'film', 'receipt', 'gift', 'plane', 'coins', 'briefcase', 'laptop', 'piggy', 'smartphone', 'wallet', 'tag', 'dots'];
@@ -148,6 +147,8 @@
   function today() { return C.todayKey(); }
   function thisYM() { return C.ymOf(today()); }
   function cvar(slot) { return 'var(--s' + (slot || 0) + ')'; }
+  // categories have no colour of their own: charts colour them by rank (biggest first), grey for the rest
+  function rankHex(i) { return SLOT_HEX[1 + (i % 8)]; }
   function errEl(id) { return '<p class="err" id="' + id + '-err" role="alert">' + icon('alert', 'sm') + '<span></span></p>'; }
   function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(label) + '</option>'; }
   function selectHtml(id, label, options, attrs) { return '<div class="select"><label class="sr" for="' + id + '">' + esc(label) + '</label><select id="' + id + '" class="input"' + (attrs || '') + '>' + options + '</select>' + icon('chevd') + '</div>'; }
@@ -206,8 +207,8 @@
   function cat(id) {
     var c = S.meta.categories[id];
     if (c) return c;
-    if (id === 'admin') return { name: 'Biaya Admin', icon: 'receipt', color: 4, type: 'out' };
-    return { name: L('Tanpa kategori', 'No category'), icon: 'tag', color: 0 };
+    if (id === 'admin') return { name: 'Biaya Admin', icon: 'receipt', type: 'out' };
+    return { name: L('Tanpa kategori', 'No category'), icon: 'tag' };
   }
   function catName(id, c) { c = c || cat(id); var d = DEF_CATS[id]; if (d && S.lang === 'en' && c.name === d[0]) return d[1]; return c.name; }
   function wname(id) { var w = S.meta.wallets[id]; return w ? w.name : L('Wallet terhapus', 'Deleted wallet'); }
@@ -335,7 +336,7 @@
       m.title = t.debtRole === 'pay' ? (lent ? L(p + ' bayar utang', p + ' paid back') : L('Bayar utang ke ' + p, 'Paid back ' + p)) : (lent ? L('Pinjamkan ke ' + p, 'Lent to ' + p) : L('Pinjam dari ' + p, 'Borrowed from ' + p));
       m.ic = 'users'; m.slot = 7; m.tag = L('Utang', 'Debt');
     } else {
-      c = cat(t.category); m.ic = c.icon; m.slot = c.color; m.cg = true;
+      c = cat(t.category); m.ic = c.icon; m.cg = true;
       m.title = t.note || catName(t.category, c);
       if (t.recurring) m.tag = L('Rutin', 'Bill');
     }
@@ -508,7 +509,7 @@
     var catId = h.cat && h.cat.charAt(0) !== '_' ? h.cat : topCat(sm.byCat[kind]);
     if (catId) {
       var c = cat(catId);
-      html += '<button class="catline mt" data-act="hcat" data-v="' + esc(catId) + '" aria-pressed="' + (h.cat === catId) + '"><span style="color:' + cvar(c.color) + '">' + catIcon(c.icon) + '</span><span>' + esc(catName(catId, c)) + '</span><span class="amt num">' + M(sm.byCat[kind][catId] || 0) + '</span></button>';
+      html += '<button class="catline mt" data-act="hcat" data-v="' + esc(catId) + '" aria-pressed="' + (h.cat === catId) + '"><span style="color:' + cvar(0) + '">' + catIcon(c.icon) + '</span><span>' + esc(catName(catId, c)) + '</span><span class="amt num">' + M(sm.byCat[kind][catId] || 0) + '</span></button>';
     }
     html += '<div class="card split mt"><div><div class="cell-l">' + icon('up') + L('Total keluar', 'Total expenses') + '</div><div class="cell-v">' + M(sm.out) + '</div></div><i></i><div><div class="cell-l">' + icon('down') + L('Total masuk', 'Total income') + '</div><div class="cell-v in-t">' + MS(sm.in) + '</div></div></div>';
     var todayFl = S.flows.filter(function (f) { return f.date === td && f.type === kind && flowOk(f); });
@@ -554,7 +555,7 @@
     if (restN === 1 && items.length < 7) { var lone = ids[items.length]; items.push({ id: lone, v: byCat[lone], c: cat(lone) }); restN = 0; }
     if (restN) items.push({ id: '_rest', v: restV, n: restN });
     var n = items.length, gap = n > 1 ? 0.07 : 0, full = Math.PI * 2 - gap * n, minSw = SW / R + 0.05;
-    items.forEach(function (it) { it.col = it.id === '_rest' ? SLOT_HEX[0] : SLOT_HEX[it.c.color || 0]; });
+    items.forEach(function (it, i) { it.col = it.id === '_rest' ? SLOT_HEX[0] : rankHex(i); });
     var small = items.filter(function (it) { return full * it.v / total < minSw; });
     var spare = full - small.length * minSw, bigV = 0;
     items.forEach(function (it) { if (small.indexOf(it) < 0) bigV += it.v; });
@@ -606,7 +607,7 @@
   }
 
   // ================= Tagihan =================
-  function billColor(r) { if (r.bc != null && BILL_HEX[r.bc]) return BILL_HEX[r.bc]; return SLOT_HEX[cat(r.category).color || 1]; }
+  function billColor(r) { if (r.bc != null && BILL_HEX[r.bc]) return BILL_HEX[r.bc]; var h = 0, id = String(r.id || r.note || ''); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return BILL_HEX[h % BILL_HEX.length]; } // no card colour picked: a steady one from the bill's id, not its category
   function monogram(s) { var w = String(s || '?').trim().split(/\s+/); return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : String(s || '?').slice(0, 2)).toUpperCase(); }
   // every bill's due date(s) inside month ym, and whether each was paid
   function billsIn(ym) {
@@ -695,14 +696,14 @@
     var cur = sums[5], prevYM = C.addMonths(ym, -1);
     html += '<div class="card split mt"><div><div class="cell-l">' + L('Masuk bulan ini', 'In this month') + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div>';
     var top = Object.keys(cur.byCat.out).sort(function (a, b) { return cur.byCat.out[b] - cur.byCat.out[a]; }).slice(0, 6);
-    if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(ym) + '</span></div><div class="rows">' + top.map(function (id) {
+    if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(ym) + '</span></div><div class="rows">' + top.map(function (id, i) {
       var c = cat(id), v = cur.byCat.out[id];
-      return '<div class="li"><span class="tile" style="--c:' + cvar(c.color) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(id, c)) + '</div><div class="bar" style="margin:8px 0 0"><i style="width:' + (v / cur.out * 100).toFixed(1) + '%;background:' + SLOT_HEX[c.color || 0] + '"></i></div></div><div style="text-align:right"><div class="num" style="font-weight:600">' + M(v) + '</div><div class="li-s">' + pctTxt(v, cur.out) + '</div></div></div>';
+      return '<div class="li"><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(id, c)) + '</div><div class="bar" style="margin:8px 0 0"><i style="width:' + (v / cur.out * 100).toFixed(1) + '%;background:' + rankHex(i) + '"></i></div></div><div style="text-align:right"><div class="num" style="font-weight:600">' + M(v) + '</div><div class="li-s">' + pctTxt(v, cur.out) + '</div></div></div>';
     }).join('') + '</div>';
     var ch = C.categoryChanges(S.flows, function (f) { return f.date.slice(0, 7) === ym && +f.date.slice(8, 10) <= +td.slice(8, 10); }, function (f) { return f.date.slice(0, 7) === prevYM && +f.date.slice(8, 10) <= +td.slice(8, 10); }, 'out').slice(0, 5);
     if (ch.length) html += '<div class="sec-h"><b>' + L('Berubah dari ', 'Change vs ') + C.monthName(prevYM, true) + '</b><span>' + L('tgl 1–' + (+td.slice(8, 10)), 'days 1–' + (+td.slice(8, 10))) + '</span></div><div class="rows">' + ch.map(function (r) {
       var c = cat(r.id);
-      return '<div class="li"><span class="tile" style="--c:' + cvar(c.color) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(r.id, c)) + '</div><div class="li-s num">' + M(r.prev) + ' → ' + M(r.now) + '</div></div><span class="delta ' + (r.diff > 0 ? 'up' : 'down') + '" style="margin:0">' + icon(r.diff > 0 ? 'up' : 'down') + (S.hide ? '••' : C.compact(Math.abs(r.diff))) + '</span></div>';
+      return '<div class="li"><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(r.id, c)) + '</div><div class="li-s num">' + M(r.prev) + ' → ' + M(r.now) + '</div></div><span class="delta ' + (r.diff > 0 ? 'up' : 'down') + '" style="margin:0">' + icon(r.diff > 0 ? 'up' : 'down') + (S.hide ? '••' : C.compact(Math.abs(r.diff))) + '</span></div>';
     }).join('') + '</div>';
     html += '<div class="sec-h"><b>' + L('Export', 'Export') + '</b></div><div class="rows"><button class="li" data-act="export-csv">' + icon('sheet') + '<div class="grow"><div class="li-t">' + L('Semua transaksi (CSV)', 'All transactions (CSV)') + '</div><div class="li-s">' + L('Bisa dibuka di Excel / Google Sheets', 'Opens in Excel / Google Sheets') + '</div></div>' + icon('chevr') + '</button></div>';
     return html;
@@ -712,7 +713,7 @@
     var html = header(L('Budget', 'Budgets'), { back: true });
     var rows = catsList('out').map(function (c) {
       var lim = S.meta.budgets[c.id], st = lim > 0 ? C.budgetStatus(ms.byCat.out[c.id] || 0, lim) : null;
-      return '<button class="meter" style="display:block;width:100%" data-act="budget-edit" data-id="' + esc(c.id) + '"><div class="row"><span class="tile" style="--c:' + cvar(c.color) + ';width:40px;height:40px;border-radius:12px">' + catIcon(c.icon, 'sm') + '</span><b class="grow" style="font-size:17px">' + esc(catName(c.id, c)) + '</b><span class="num ink2">' + (st ? M(st.spent) + ' / ' + M(st.limit) : L('Atur', 'Set')) + '</span></div>' +
+      return '<button class="meter" style="display:block;width:100%" data-act="budget-edit" data-id="' + esc(c.id) + '"><div class="row"><span class="tile" style="--c:' + cvar(0) + ';width:40px;height:40px;border-radius:12px">' + catIcon(c.icon, 'sm') + '</span><b class="grow" style="font-size:17px">' + esc(catName(c.id, c)) + '</b><span class="num ink2">' + (st ? M(st.spent) + ' / ' + M(st.limit) : L('Atur', 'Set')) + '</span></div>' +
         (st ? '<div class="bar ' + st.level + '"><i style="width:' + Math.min(100, Math.round(st.pct * 100)) + '%"></i></div><div class="li-s">' + (st.level === 'over' ? L('Lewat ', 'Over by ') + M(-st.left) : L('Sisa ', '') + M(st.left) + L('', ' left')) + ' · ' + Math.round(st.pct * 100) + '%</div>' : '') + '</button>';
     }).join('');
     return html + '<p class="hint" style="margin:0 6px 12px">' + L('Batas per kategori untuk ' + C.monthLabel(ym) + '. Tap kategori untuk mengatur.', 'Limits per category for ' + C.monthLabel(ym) + '. Tap a category to set one.') + '</p><div class="rows">' + rows + '</div>';
@@ -743,7 +744,7 @@
     function block(type, title) {
       var all = catsList(type, true);
       return '<div class="sec-h"><b>' + title + '</b><button class="link" data-act="cat-new" data-v="' + type + '">' + L('+ Tambah', '+ Add') + '</button></div><div class="rows">' + all.map(function (c) {
-        return '<button class="li" data-act="cat-edit" data-id="' + esc(c.id) + '"' + (c.archived ? ' style="opacity:.5"' : '') + '><span class="tile" style="--c:' + cvar(c.color) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(c.id, c)) + '</div>' + (c.archived ? '<div class="li-s">' + L('Diarsipkan', 'Archived') + '</div>' : '') + '</div>' + icon('chevr') + '</button>';
+        return '<button class="li" data-act="cat-edit" data-id="' + esc(c.id) + '"' + (c.archived ? ' style="opacity:.5"' : '') + '><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(c.id, c)) + '</div>' + (c.archived ? '<div class="li-s">' + L('Diarsipkan', 'Archived') + '</div>' : '') + '</div>' + icon('chevr') + '</button>';
       }).join('') + '</div>';
     }
     return header(L('Kategori', 'Categories'), { back: true }) + block('out', L('Pengeluaran', 'Expenses')) + block('in', L('Pemasukan', 'Income'));
@@ -804,7 +805,7 @@
 
     var rules = autoCfg().rules || [];
     html += '<div class="sec-h"><b>' + L('Kategori yang diingat', 'Remembered categories') + '</b><span>' + rules.length + '</span></div>';
-    html += rules.length ? '<div class="rows">' + rules.map(function (r, i) { var c = cat(r.c); return '<div class="li"><span class="tile" style="--c:' + cvar(c.color) + ';width:40px;height:40px">' + catIcon(c.icon, 'sm') + '</span><div class="grow"><div class="li-t">' + esc(r.m) + '</div><div class="li-s">→ ' + esc(catName(r.c, c)) + '</div></div><button class="cap-btn" data-act="rule-del" data-v="' + i + '" aria-label="' + L('Lupakan', 'Forget') + '">' + icon('trash', 'sm') + '</button></div>'; }).join('') + '</div>'
+    html += rules.length ? '<div class="rows">' + rules.map(function (r, i) { var c = cat(r.c); return '<div class="li"><span class="tile" style="--c:' + cvar(0) + ';width:40px;height:40px">' + catIcon(c.icon, 'sm') + '</span><div class="grow"><div class="li-t">' + esc(r.m) + '</div><div class="li-s">→ ' + esc(catName(r.c, c)) + '</div></div><button class="cap-btn" data-act="rule-del" data-v="' + i + '" aria-label="' + L('Lupakan', 'Forget') + '">' + icon('trash', 'sm') + '</button></div>'; }).join('') + '</div>'
       : '<p class="hint" style="margin:0 8px">' + L('Waktu kamu ganti kategori transaksi otomatis, merchant-nya diingat di sini.', 'When you change the category of an auto-captured transaction, the merchant is remembered here.') + '</p>';
 
     var log = S.caps.filter(function (c) { return c.status !== 'pending' && c.status !== 'manual'; }).slice(0, 25);
@@ -866,7 +867,7 @@
   window.DB = {
     C: C, PC: PC, S: S, LS: LS, store: store, NATIVE: NATIVE, Plugins: Plugins,
     icon: icon, catIcon: catIcon, L: L, esc: esc, today: today, thisYM: thisYM, cvar: cvar, errEl: errEl, opt: opt, selectHtml: selectHtml, segHtml: segHtml, optional: optional,
-    rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOTS: SLOTS, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
+    rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
     rebuild: rebuild, render: render, renderDock: renderDock, go: go, applyTheme: applyTheme, walletsList: walletsList, catsList: catsList, liveList: liveList, cat: cat, catName: catName, wname: wname, kindLabel: kindLabel,
     settings: settings, autoCfg: autoCfg, saveTx: saveTx, patchTx: patchTx, saveMeta: saveMeta, saveSettings: saveSettings, saveAuto: saveAuto,
     txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, billColor: billColor, monogram: monogram, budgetRows: budgetRows
