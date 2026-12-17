@@ -36,3 +36,5 @@ old→new paths are in `Kuliah\_Catatan pindah 2026-10-06.csv`.
 **How to apply:** Treat these class blocks as fixed when planning anything time-bound (his gym split in [[project-gym-hypertrophy]] is already built around them). Assume coursework help may be wanted in Bahasa Indonesia.
 
 Related: [[user-bryan-profile]]
+
+**17 Dec 2026:** Bryan says all semester 1 tugas are done (TAS PMB and the PAK makalah included). Only grades and the Semester Antara SIASAT dates (7, 11, 14–16 Jan 2027; classes from 18 Jan) are pending.
