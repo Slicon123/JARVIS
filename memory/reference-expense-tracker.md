@@ -66,3 +66,17 @@ Related: [[feedback-self-correct-and-verify]]
 - History day map: each month's name sits above its own 7-row grid (before, cells slipped into the header row and the weekdays shifted), and cell size is computed from screen width.
 - Category tiles: neutral raised surface, colour only on the icon.
 
+
+**Montra → Dompet Bryan mirror (17 December 2026).** Bryan wants spending questions answered from Dompet Bryan, while he records in Montra.
+- The artifact page has no network access, so the page can't pull from Supabase by itself. Claude does the mirroring.
+- Before answering a spending question:
+  1. Read `meta/mirror` in the artifact. It holds `through`, the ms timestamp of the last mirrored change.
+  2. Run `node apps/dompet-bryan-app/tools/mirror.js <scratchpad>/delta.json --since <through>`. It only sends GETs to Supabase, and it refuses to write inside the repo.
+  3. If it reports `tx: 0`, the artifact is already current. Otherwise `db_write` `merge` each `months/<ym>` and `meta/<key>` doc from the file (a phone deletion arrives as `{"__delete__": true}`), then set `meta/mirror.through` to the new value.
+  4. Then read `months/<ym>` as described above.
+- Without `--since`, the script prints the whole live history for a `set` rebuild. Tombstones are left out, and meta is wrapped in `{list: …}` the way the artifact stores it.
+- The first run on 17 December found both sides identical: 107 live transactions, last phone change 16 December 2026 23:42 WIB. Only `meta/mirror` was written.
+- Dompet Bryan ignores unknown meta docs, so `meta/mirror` is safe there.
+- If the phone shows changes not yet sent, Supabase (and so the mirror) won't have them yet.
+
+**Montra category icons (17 December 2026).** At his request, Montra's categories now use their own duotone glyphs (`CAT_GLYPH` + `catIcon()` in `web/app.js`, `.ic.cg` in `styles.css`): a tinted body plus solid details. Some shapes changed: a scooter for `bus`, a bowl for `utensils`, a mortarboard for `book`, signal bars for `wifi`, a ticket for `film`. Stored icon names didn't change. They must never go back to the plain lucide lines Dompet Bryan uses. The UI icons (dock, buttons) are still lucide.
