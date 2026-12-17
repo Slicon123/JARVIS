@@ -19,8 +19,8 @@ Current design (v3, 17 Dec 2026, one board): blue `#1E56A8` + grey `#8C929B`, sa
 moves from the yoke to side panels on the body that run down the underarm to the cuff, with 3 mm FR reflective piping in
 those seams; 2.5 cm segmented FR tape on the forearms; grey pocket flaps and inner collar; SSS lockup white on the left
 chest (9 cm); flag right, K3 left; back = SSS icon + www.3s-tech.co.id in white (± 20 cm) under the collar, on blue; no
-wide back band. Choices made without asking: no name embroidery (not in her brief, though the old jacket has a name patch),
-no back reflective band.
+wide back band. No name embroidery: confirmed by Bryan 17 Dec 2026 ("nggak usah"), even though the old jacket has a name patch.
+Made without asking: no back reflective band.
 
 Earlier versions are in `Baju Engineer Lapangan\_Arsip\`: "(biru abu 17 Des)" and "(biru, tiru foto lain 17 Des)", both
 copying the other company's photo, so they are dead.
