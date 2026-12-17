@@ -31,21 +31,23 @@ TUGAS = {
         "Riset ide Rupanya Gini",
         "Folder kerjamu adalah {dir}. Percakapan ini tidak punya workspace, jadi buka semua file dengan "
         "path lengkap dan jalankan setiap perintah dengan folder itu sebagai direktori kerja. "
-        "Baca {dir}\\GEMINI.md, {dir}\\PELAJARAN.md dan {dir}\\sudah-dibuat.md dulu. Lalu baca "
+        "Baca {dir}\\GEMINI.md, {dir}\\PELAJARAN.md, {dir}\\CATATAN_GEMINI.md dan {dir}\\sudah-dibuat.md dulu. Lalu baca "
         "{dir}\\GEMINI_RESEARCH.md dan ikuti persis: 10 ide di {dir}\\inbox\\, minimal 5 dengan produk "
         "Shopee, minimal 4 mitos kendaraan, setiap fakta dengan kutipan persis dari halaman sumber resmi. "
         "Sebelum selesai, jalankan `python periksa_inbox.py` di folder itu dan perbaiki semua masalah sampai bersih. "
         "Jangan login atau mengetik sandi; kalau ada login atau captcha, berhenti dan lapor. "
-        "Tutup dengan ringkasan: 10 nama file, kategori tiap ide, dan mana yang berproduk.",
+        "Sebelum selesai, tambahkan kesalahan run ini ke {dir}\\CATATAN_GEMINI.md (format di file itu). "
+        "Tutup dengan ringkasan: 10 nama file, kategori tiap ide, mana yang berproduk, dan satu kalimat soal catatan kesalahan.",
     ),
     "affiliate": (
         "Link affiliate Rupanya Gini",
         "Folder kerjamu adalah {dir}. Percakapan ini tidak punya workspace, jadi buka semua file dengan "
         "path lengkap dan jalankan setiap perintah dengan folder itu sebagai direktori kerja. "
-        "Baca {dir}\\GEMINI.md, lalu {dir}\\GEMINI_AFFILIATE.md dan ikuti persis: satu link per ide (Produk 1 saja), maksimal 10 produk, "
+        "Baca {dir}\\GEMINI.md, {dir}\\CATATAN_GEMINI.md, lalu {dir}\\GEMINI_AFFILIATE.md dan ikuti persis: satu link per ide (Produk 1 saja), maksimal 10 produk, "
         "hanya di browser tempat Bryan sudah login Shopee Affiliate. Kalau ketemu login, captcha, atau "
         "peringatan aktivitas tidak biasa, berhenti dan lapor. Setelah selesai, jalankan "
-        "`python periksa_inbox.py --folder checked` di folder itu.",
+        "`python periksa_inbox.py --folder checked` di folder itu. Sebelum selesai, tambahkan kesalahan run ini ke "
+        "{dir}\\CATATAN_GEMINI.md (format di file itu) dan sebut satu kalimat soal itu di ringkasan.",
     ),
     "tes": (
         "Tes jalur Claude ke Antigravity",

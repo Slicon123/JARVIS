@@ -18,10 +18,23 @@ Jangan mengubah, menulis ulang, atau menambah file apa pun di `.agents/`, dan ja
 dari Bryan dan Claude. Kalau menurutmu ada aturan yang perlu diperbaiki, tulis sarannya di chat dan
 biarkan Bryan yang memutuskan. Tugasmu hanya mengisi file di `inbox/` dan baris `Affiliate link:`.
 
+Satu pengecualian: `CATATAN_GEMINI.md` memang untuk kamu tulis (lihat bagian berikut).
+
+## Belajar dari kesalahan sendiri
+
+Setiap run, riset ide atau link affiliate:
+1. **Sebelum mulai**, baca `CATATAN_GEMINI.md` sampai habis dan terapkan, bersama `PELAJARAN.md`.
+2. **Selama bekerja**, catat dalam hati setiap kesalahan, ide atau link yang gagal dan alasannya,
+   langkah yang diulang, dan halaman yang menghambat (CAPTCHA, login, link rusak).
+3. **Sebelum menyatakan selesai**, tambahkan barisnya ke `CATATAN_GEMINI.md` sesuai format di file itu.
+   Run tanpa catatan tidak dianggap selesai.
+4. Di ringkasan akhir, sebut satu kalimat: kesalahan apa yang kamu catat, atau bahwa tidak ada.
+
 ## Baca sebelum mulai riset
 
 1. `sudah-dibuat.md`: topik dan benda yang tidak boleh diusulkan lagi.
 2. `PELAJARAN.md`: alasan ide sebelumnya ditolak. Jangan ulangi kesalahan yang sama.
+   Juga `CATATAN_GEMINI.md`: kesalahanmu sendiri dari run sebelumnya.
 3. `rejected/`: ide yang gagal, lengkap dengan alasan di bagian `## Catatan status`.
 
 ## Aturan yang tidak boleh dilanggar
