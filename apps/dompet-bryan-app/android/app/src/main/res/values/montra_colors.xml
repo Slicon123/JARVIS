@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- splash = the app's own background, so opening it has no colour jump -->
+    <color name="splash_bg">#F2F2F7</color>
+    <color name="splash_mark">#0B0B0F</color>
+</resources>

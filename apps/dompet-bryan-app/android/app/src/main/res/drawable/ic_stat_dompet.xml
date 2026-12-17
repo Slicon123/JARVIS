@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Montra mark: one rounded stroke, an M whose second peak rises higher (track, plan, grow). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- scaled for a circular crop: farthest stroke edge sits at 0.82 of the radius -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.12" android:scaleY="1.12" android:translateY="-4.5">
+        <path android:pathData="M26,75 L40,44 L54,63 L70,32 L83,75" android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="13"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

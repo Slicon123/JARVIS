@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2F2F7">
+  <title>Dompet Bryan</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="view" aria-live="polite"></main>
+  <div id="scrim"></div>
+  <div id="menu" hidden role="menu"></div>
+  <nav id="dock" aria-label="Menu utama"></nav>
+  <div id="sheet-scrim"></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="config.local.js" onerror="window.DOMPET_CONFIG = window.DOMPET_CONFIG || null"></script>
+  <script src="core.js"></script>
+  <script src="store.js"></script>
+  <script src="capture.js"></script>
+  <script src="app.js"></script>
+  <script src="sheets.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "appId": "id.bryan.dompet",
+  "appName": "Montra",
+  "webDir": "web",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F2F2F7"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DEFAULT"
+    }
+  }
+}
