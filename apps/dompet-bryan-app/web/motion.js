@@ -134,6 +134,30 @@
       });
     }
   };
+  // ================= Overview: picking a month on the bar chart =================
+  // before(): where the amount label and the selected bar were; after(): the label glides to the new bar,
+  // the new bar springs up, the old one dims, and the month's lists below rise in one after another.
+  Motion.ovBefore = function () {
+    var em = document.querySelector('.bars .b.cur em'), b = document.querySelector('.bars .b.cur');
+    return { em: em ? em.getBoundingClientRect() : null, v: b ? b.dataset.v : '' };
+  };
+  Motion.ovAfter = function (o) {
+    if (!o || RM || !canAnimate) return;
+    var b = document.querySelector('.bars .b.cur'); if (!b || b.dataset.v === o.v) return;
+    var em = b.querySelector('em'), bar = b.querySelector('i'), sp = ease('spring'), bo = ease('bounce');
+    if (em && o.em) {
+      var r = em.getBoundingClientRect(), dx = o.em.left + o.em.width / 2 - (r.left + r.width / 2), dy = o.em.bottom - r.bottom;
+      anim(em, [{ transform: 'translate(calc(-50% + ' + dx + 'px),' + dy + 'px) scale(.9)', opacity: .6 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }], { duration: 520, easing: sp });
+    }
+    if (bar) anim(bar, [{ transform: 'scaleY(.82)', transformOrigin: 'bottom' }, { transform: 'scaleY(1)', transformOrigin: 'bottom' }], { duration: 560, easing: bo });
+    var old = o.v && document.querySelector('.bars .b[data-v="' + o.v + '"] i');
+    if (old) anim(old, [{ backgroundColor: getComputedStyle(bar).backgroundColor }, { backgroundColor: getComputedStyle(old).backgroundColor }], { duration: 420, easing: 'ease-out' });
+    var rows = document.querySelectorAll('#view .rows > .li, #view .sec-h');
+    Array.prototype.forEach.call(rows, function (el, i) {
+      if (i > 14) return;
+      anim(el, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: sp, delay: 60 + i * 35, fill: 'backwards' });
+    });
+  };
   window.Motion = Motion;
   Motion._placeThumb = function (seg) { placeThumb(seg, true); };
 

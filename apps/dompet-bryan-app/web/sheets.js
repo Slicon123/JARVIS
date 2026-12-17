@@ -609,7 +609,11 @@
     bperiod: function () { openPeriod('bills'); },
     'pick-month': function (el) { if (el.dataset.k === 'bills') { S.bills.ym = el.dataset.v; S.bills.day = ''; } else { S.hist.ym = el.dataset.v; S.hist.day = ''; S.hist.limit = 120; } closeSheet(); D.render(); },
     hfilter: openFilter,
-    'ov-month': function (el) { S.ovYM = el.dataset.v === D.thisYM() ? '' : el.dataset.v; D.render(); },
+    'ov-month': function (el) {
+      var M = window.Motion, o = M && M.ovBefore ? M.ovBefore() : null;
+      S.ovYM = el.dataset.v === D.thisYM() ? '' : el.dataset.v; D.render();
+      if (o) M.ovAfter(o);
+    },
     hview: function () { S.hist.view = S.hist.view === 'donut' ? 'heat' : 'donut'; D.LS.set('hview', S.hist.view); D.render(); },
     hcat: function (el) { S.hist.cat = S.hist.cat === el.dataset.v ? '' : el.dataset.v; S.hist.limit = 120; D.render(); },
     hday: function (el) { S.hist.day = S.hist.day === el.dataset.v ? '' : el.dataset.v; D.render(); },

@@ -473,6 +473,7 @@ select.input { appearance: none; padding-right: 40px; background-image: none; }
 .bars .b.cur i { background: var(--blue); }
 .bars .b span { font-size: 12px; color: var(--muted); }
 .bars .b.cur span { color: var(--ink); font-weight: 700; }
+.bars .b span { transition: color .3s ease; }
 
 /* ---------- toast + sync pill ---------- */
 #toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--sa-b) + 104px); z-index: 50; display: flex; justify-content: center; pointer-events: none; }
