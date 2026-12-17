@@ -80,3 +80,10 @@ Related: [[feedback-self-correct-and-verify]]
 - If the phone shows changes not yet sent, Supabase (and so the mirror) won't have them yet.
 
 **Montra category icons (17 December 2026).** At his request, Montra's categories now use their own duotone glyphs (`CAT_GLYPH` + `catIcon()` in `web/app.js`, `.ic.cg` in `styles.css`): a tinted body plus solid details. Some shapes changed: a scooter for `bus`, a bowl for `utensils`, a mortarboard for `book`, signal bars for `wifi`, a ticket for `film`. Stored icon names didn't change. They must never go back to the plain lucide lines Dompet Bryan uses. Same day he asked for no colour accents ("gamau aksen warna neon, maunya yang clean"): the glyphs are always `--ink` on a plain `--card-2` tile, in both themes. Then he had the category colour feature removed: there is no colour picker, and new categories store no `color`. Charts colour categories by rank instead (`rankHex`: biggest first, grey for "N lainnya"). A bill with no card colour picked gets a steady colour from its id, no longer from its category. Old `color` fields in the data are simply ignored. The UI icons (dock, buttons) are still lucide.
+
+**Montra over-the-air updates (17 December 2026).** Bryan wanted updates without plugging in the cable.
+- Changes to `web/` ship with `python apps/dompet-bryan-app/tools/release_web.py`, then commit and push `web/version.js` and `release/manifest.json`.
+- He then taps Lainnya → Pengaturan → **Cek pembaruan** on the phone.
+- How it works and its limits are in NATIVE.md, "Over-the-air web updates" (Capgo updater with every server URL blanked).
+- APK changes still go over USB; he chose to keep the cable for those (no wireless debugging).
+- After any Montra web change, release it OTA rather than reinstalling over USB, unless native code changed too.

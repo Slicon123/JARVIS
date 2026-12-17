@@ -185,7 +185,10 @@
   // the built-in key (config.local.js) only syncs from the real Android app: a browser preview full of
   // demo data once pushed that demo data over the real cloud copy (16 Dec 2026)
   var IS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  var CLOUD = (IS_APP && window.DOMPET_CONFIG && window.DOMPET_CONFIG.supabase) || LS.get('cloud', null);
+  var BUILT = IS_APP && window.DOMPET_CONFIG && window.DOMPET_CONFIG.supabase;
+  // keep the APK's built-in key on the phone: an over-the-air web update (update.js) never carries config.local.js
+  if (BUILT && BUILT.url && BUILT.anon && BUILT.key) LS.set('cloud', BUILT);
+  var CLOUD = BUILT || LS.get('cloud', null);
   store.configure(CLOUD);
 
   function rebuild() {
@@ -857,6 +860,7 @@
     html += '<div class="sec-h"><b>' + L('Backup', 'Backup') + '</b></div><div class="rows"><button class="li" data-act="backup">' + icon('download') + '<div class="grow"><div class="li-t">' + L('Simpan file backup', 'Save a backup file') + '</div><div class="li-s">' + (settings().lastBackup ? L('Terakhir ', 'Last ') + C.dayLabel(settings().lastBackup, true) : L('Belum pernah', 'Never')) + '</div></div>' + icon('chevr') + '</button>' +
       '<label class="li" style="cursor:pointer">' + icon('upload') + '<div class="grow"><div class="li-t">' + L('Pulihkan dari file', 'Restore from a file') + '</div><div class="li-s">' + L('Mengganti semua data di HP ini', 'Replaces all data on this phone') + '</div></div>' + icon('chevr') + '<input type="file" accept=".json,application/json" data-change="restore-file" class="sr"></label>' +
       '<button class="li" data-act="export-csv">' + icon('sheet') + '<div class="grow"><div class="li-t">' + L('Export transaksi (CSV)', 'Export transactions (CSV)') + '</div></div>' + icon('chevr') + '</button></div>';
+    html += '<div class="sec-h"><b>' + L('Aplikasi', 'App') + '</b></div><div class="rows"><button class="li" data-act="app-update">' + icon('download') + '<div class="grow"><div class="li-t">' + L('Cek pembaruan', 'Check for updates') + '</div><div class="li-s">' + L('Versi tampilan ', 'Screens version ') + esc(window.MONTRA_WEB || '—') + '</div></div>' + icon('chevr') + '</button></div>';
     html += '<p class="hint" style="margin:18px 8px;text-align:center">Dompet Bryan · ' + (NATIVE ? 'Android' : 'web') + ' · ' + L(S.txs.length + ' transaksi', S.txs.length + ' transactions') + '</p>';
     return html;
   }

@@ -138,3 +138,22 @@ Details the contract above left open, as the Java code does them:
   (with `decidedAt`) and its notification is cancelled. If the web side has an `openCapture` listener it gets
   the event, otherwise the id waits for `takeLaunchCapture` (never both). Tolak still works on a `manual` one.
 - **`getCaptures({ since })`:** captures with `postedAt >= since` or `decidedAt >= since`.
+
+## Over-the-air web updates (17 Dec 2026)
+
+The web layer (`web/`) can reach the phone without a cable. Lainnya → Pengaturan → **Cek pembaruan**
+(`web/update.js`) reads `release/manifest.json` from GitHub's raw URL. If the version there is newer than
+`web/version.js`, it downloads the zip, checks its SHA-256, switches to it and reloads.
+
+- **Library:** [`@capgo/capacitor-updater`](https://github.com/Cap-go/capacitor-updater) 9.1.4, MPL-2.0, pinned
+  exactly. It was audited before installing. Used in manual mode only: `capacitor.config.json` blanks
+  `statsUrl`, `updateUrl` and `channelUrl` and sets `autoUpdate: false`, so it never contacts Capgo's servers.
+- **Rollback:** `notifyAppReady()` runs on start. A bundle that doesn't call it within 10 s is rolled back.
+  `resetWhenUpdate` returns to the built-in bundle whenever a new APK is installed.
+- **Keys:** the zip never carries `config.local.js`. On its first run, the APK copies its built-in Supabase
+  config into localStorage (`dompet:ui:cloud`), and downloaded bundles read it from there.
+- **Release:** run `python tools/release_web.py`, then commit and push `web/version.js` and `release/manifest.json`.
+  The zips are assets of the GitHub release `montra-web`.
+- **Native changes:** Java, permissions or plugins still need an APK over USB. When a web change depends on
+  new native code, raise `MIN_NATIVE` in the script. Older APKs are then told to update over the cable.
+- **Timing:** raw.githubusercontent.com can cache the manifest for up to ~5 minutes after a push.

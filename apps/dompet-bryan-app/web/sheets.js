@@ -609,6 +609,17 @@
     bperiod: function () { openPeriod('bills'); },
     'pick-month': function (el) { if (el.dataset.k === 'bills') { S.bills.ym = el.dataset.v; S.bills.day = ''; } else { S.hist.ym = el.dataset.v; S.hist.day = ''; S.hist.limit = 120; } closeSheet(); D.render(); },
     hfilter: openFilter,
+    'app-update': function (el) {
+      var U = window.MontraUpdate; if (!U || el.disabled) return;
+      el.disabled = true; toast(L('Mengecek pembaruan…', 'Checking for updates…'));
+      U.check().then(function (r) {
+        el.disabled = false;
+        if (r.state === 'latest') toast(L('Sudah versi terbaru.', 'Already up to date.'));
+        else if (r.state === 'native') toast(L('Pembaruan ini perlu APK baru: colok kabel ke laptop.', 'This update needs a new APK: plug the phone into the laptop.'));
+        else if (r.state === 'web-only') toast(L('Pembaruan cuma jalan di aplikasi HP.', 'Updates only work in the phone app.'));
+        else if (r.state === 'applied') toast(L('Memasang versi ' + r.version + '…', 'Installing version ' + r.version + '…'));
+      }, function () { el.disabled = false; toast(L('Gagal cek pembaruan. Cek sinyal lalu coba lagi.', 'Could not check for updates. Check your signal and try again.'), null, 'error'); });
+    },
     'ov-month': function (el) {
       var M = window.Motion, o = M && M.ovBefore ? M.ovBefore() : null;
       S.ovYM = el.dataset.v === D.thisYM() ? '' : el.dataset.v; D.render();
