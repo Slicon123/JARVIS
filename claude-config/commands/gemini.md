@@ -1,6 +1,6 @@
 ---
 description: Jalankan riset atau link affiliate di Antigravity dari sini, lalu cek hasilnya (satu jendela saja)
-argument-hint: riset | affiliate
+argument-hint: riset | affiliate | komentar | performa
 disable-model-invocation: true
 ---
 
@@ -8,8 +8,10 @@ Bryan typed `/gemini $ARGUMENTS`. The point: he stays in this one window; Antigr
 the legwork in the background through `handoff/gemini.py`, and Claude checks the result. Don't ask
 him to confirm the steps. Read `handoff/README.md` only if something below is unclear.
 
-1. **Pick the task** from the argument: `riset` (10 new ideas into `handoff/inbox/`) or `affiliate`
-   (Shopee links for `checked/` and `approved/`). No argument: ask which in one line.
+1. **Pick the task** from the argument: `riset` (10 new ideas into `handoff/inbox/`) `affiliate`
+   (Shopee links for `checked/` and `approved/`), `komentar` (topic seeds from public YouTube Shorts
+   comments into `handoff/komentar/`) or `performa` (1-day and 7-day Studio numbers into
+   `handoff/performa/data.csv`). No argument: ask which in one line.
 2. **Say the time first**, in one line: a research run takes about 10-25 minutes, an affiliate run
    about 10-20 (internet on). It uses Bryan's Gemini quota, which is separate from Claude's.
 3. **Start it:** `python handoff/gemini.py <riset|affiliate>` (add `--model pro` only if he asks).
@@ -33,6 +35,14 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
      Problems left → send them back with one fix pass: re-run `python handoff/gemini.py riset`
      is NOT the fix (it would add 10 more); instead repair small format slips yourself, and reject
      what can't be fixed, then continue with `/cek-inbox`.
+   - `komentar`: run `python handoff/periksa_hasil.py --komentar`. Then check every seed: open each
+     film URL (Sonnet subagent, web pattern from `/cek-inbox` step 3) and confirm each quoted comment
+     is on the page. Drop seeds whose quote is not found. Report the surviving seeds and tell Bryan the
+     next `riset` run will use them. Never build a film from a seed.
+   - `performa`: run `python handoff/periksa_hasil.py --performa`. Then compare 5 rows against the live
+     pages or the public snapshot; a Studio view count far below the public one is a wrong-account or
+     wrong-film read. Report numbers only, no strategy unless Bryan asks. `performa` needs Studio logins
+     in the Antigravity browser that only Bryan can do; if Gemini stops at a login, tell him.
    - `affiliate`: run `python handoff/periksa_inbox.py --folder checked`, then open each new
      affiliate link through the Sonnet web-check pattern in `/cek-inbox` step 3 and confirm it is
      the same product. Report which links passed.

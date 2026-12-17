@@ -19,6 +19,8 @@ You are the research assistant for "Rupanya Gini", an Indonesian education chann
 
 Read `sudah-dibuat.md` in this folder. It lists topics already filmed, already planned, and the titles of a similar channel (Kitabedah). Do not suggest any topic or object on that list. Do not use the same object twice in this batch, and do not give two ideas the same opening.
 
+If `komentar/` exists, read its newest file: those are topics real viewers asked for. Use up to 4 of them (not marked `Sudah ada di sudah-dibuat.md: ya`) as starting points, in the same way as any other idea: every rule below still applies in full, and a seed without an official source is dropped. Mention in the file's `## Catatan status` that the idea came from `komentar/<file>`.
+
 Then read `PELAJARAN.md` (why earlier ideas were rejected) and skim the `## Catatan status` of every file in `rejected/`. Do not repeat a rejected idea's topic, and do not repeat its mistake.
 
 ## Every idea must pass all of these

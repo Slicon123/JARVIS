@@ -8,16 +8,19 @@
 | `done/` | Film sudah jadi |
 | `rejected/` | Gagal cek, ada alasan di catatan status |
 
-Kelima folder itu dan `sudah-dibuat.md` tidak ikut ke GitHub (lihat `.gitignore`), karena isinya ide yang belum tayang dan link affiliate.
+`komentar/` dan `performa/` sama. Kelima folder alur, keduanya, dan `sudah-dibuat.md` tidak ikut ke GitHub (lihat `.gitignore`), karena isinya ide yang belum tayang dan link affiliate.
 
 File lain:
 - `TEMPLATE.md`: format satu file ide.
 - `GEMINI_RESEARCH.md`: prompt riset untuk Antigravity (10 ide, minimal 5 berproduk, utamakan mitos kendaraan).
 - `GEMINI_AFFILIATE.md`: prompt pembuat link affiliate (maksimal 10 produk per jalan).
+- `GEMINI_KOMENTAR.md`: prompt tambang komentar (bibit topik dari komentar YouTube Shorts publik, maks 10, hasil di `komentar/`). Bibitnya belum ide: `GEMINI_RESEARCH.md` memakainya sebagai titik mulai.
+- `GEMINI_PERFORMA.md`: prompt pelacak performa (angka Studio film berumur 1 dan 7 hari ke `performa/data.csv`; angka publik sudah dikerjakan skrip `sosmed-audit`). Butuh browser Antigravity yang sudah login oleh Bryan.
+- `periksa_hasil.py`: cek bentuk keluaran dua tugas itu tanpa internet.
 - `GEMINI.md`: aturan tetap yang Antigravity muat sendiri saat folder ini dibuka sebagai workspace.
-- `.agents/skills/riset-ide` dan `.agents/skills/buat-affiliate`: dua skill Antigravity yang menunjuk ke dua prompt di atas (satu sumber kebenaran, tidak ada salinan).
+- `.agents/skills/riset-ide`, `buat-affiliate`, `tambang-komentar` dan `lacak-performa`: empat skill Antigravity yang menunjuk ke prompt masing-masing (satu sumber kebenaran, tidak ada salinan).
 - `PELAJARAN.md`: pola kesalahan dari ide yang ditolak; Claude menambahnya setelah `/cek-inbox`, Gemini membacanya sebelum riset. Tidak ikut ke GitHub.
-- `gemini.py`: memulai tugas di Antigravity dari terminal lewat server lokalnya (`riset`, `affiliate`, `lihat`, `tunggu`). Antigravity harus terbuka. Dipakai oleh perintah Claude `/gemini`, jadi Bryan cukup satu jendela. Percakapannya tidak punya workspace, jadi prompt memakai path lengkap.
+- `gemini.py`: memulai tugas di Antigravity dari terminal lewat server lokalnya (`riset`, `affiliate`, `komentar`, `performa`, `lihat`, `tunggu`). Antigravity harus terbuka. Dipakai oleh perintah Claude `/gemini`, jadi Bryan cukup satu jendela. Percakapannya tidak punya workspace, jadi prompt memakai path lengkap.
 - `periksa_inbox.py`: cek bentuk file tanpa internet (`--folder checked` untuk folder lain).
 - `buat_daftar.py`: menulis `sudah-dibuat.md`, daftar topik yang tidak boleh diusulkan lagi.
 
