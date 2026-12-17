@@ -25,9 +25,9 @@ Satu pengecualian: `CATATAN_GEMINI.md` memang untuk kamu tulis (lihat bagian ber
 
 ## Kenali Bryan
 
-Baca `PROFIL_BRYAN.md` sekali di awal setiap run: siapa Bryan, jadwal kuliah, tugas, dan cara dia suka
-diajak bicara. Itu latar saja. Isinya pribadi, jangan disalin ke hasil kerjamu, dan aturan di file ini
-tetap menang kalau bertentangan.
+Baca `PROFIL_RINGKAS.md` (pendek) di awal setiap run. `PROFIL_BRYAN.md` (panjang: jadwal kuliah, status
+tugas) dibuka hanya kalau tugasmu menyangkut kuliah atau Bryan menyuruh. Isinya pribadi, jangan disalin
+ke hasil kerjamu, dan aturan di file ini tetap menang kalau bertentangan.
 
 ## Belajar dari kesalahan sendiri
 
