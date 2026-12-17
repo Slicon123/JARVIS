@@ -212,7 +212,7 @@ input, select, textarea { font: inherit; color: inherit; }
 #view.enter .dlabel { animation: rise .5s var(--spring) both; animation-delay: .45s; }
 .donut-wrap.has-sel .donut-seg:not(.on) { opacity: .28; }
 .donut-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
-.donut-mid span { font-size: 18px; color: var(--ink-2); }
+.donut-mid > span { font-size: 18px; color: var(--ink-2); } /* only the "Total" label: a rolled digit is a span inside <b> too */
 .donut-mid b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin-top: 2px; }
 .dlegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 4px 18px; }
 .dlabel { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 11px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; max-width: 100%; transition: opacity .3s ease; }
@@ -465,11 +465,14 @@ select.input { appearance: none; padding-right: 40px; background-image: none; }
 .sw input:checked + span { background: var(--green); }
 .sw input:checked + span::after { transform: translateX(20px); }
 .sw input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); }
-.bars { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding: 10px 4px 0; }
-.bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bars { display: flex; align-items: flex-end; gap: 10px; height: 172px; padding: 28px 4px 0; } /* top room for the selected month's amount */
+.bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; position: relative; min-width: 0; padding: 0; border-radius: 12px; }
+.bars .b:active i { transform: scaleY(.96); transform-origin: bottom; }
+.bars .b em { position: absolute; bottom: calc(var(--h) + 25px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 700; color: var(--ink); pointer-events: none; }
 .bars .b i { width: 100%; max-width: 34px; border-radius: 10px 10px 6px 6px; background: color-mix(in srgb, var(--blue) 30%, var(--card-2)); min-height: 4px; }
 .bars .b.cur i { background: var(--blue); }
 .bars .b span { font-size: 12px; color: var(--muted); }
+.bars .b.cur span { color: var(--ink); font-weight: 700; }
 
 /* ---------- toast + sync pill ---------- */
 #toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--sa-b) + 104px); z-index: 50; display: flex; justify-content: center; pointer-events: none; }
@@ -516,7 +519,7 @@ select.input { appearance: none; padding-right: 40px; background-image: none; }
 .toast { animation: toastIn .6s var(--bounce) both; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(28px) scale(.88); } }
 /* rolling digits */
-.rl { display: inline-block; animation: rollIn .55s var(--bounce) both; }
+.rl { display: inline-block; animation: rollIn .55s var(--bounce) both; font-size: inherit !important; font-weight: inherit !important; color: inherit !important; } /* a rolled digit always matches its number */
 @keyframes rollIn { from { opacity: 0; transform: translateY(.6em); filter: blur(3px); } }
 /* content fades under the status bar instead of cutting off */
 body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 22px); z-index: 20; pointer-events: none;

@@ -175,7 +175,7 @@
     meta: emptyMeta(), months: {}, txs: [], flows: [], bal: {}, txIndex: {},
     hist: { ym: thisYM(), kind: 'out', view: LS.get('hview', 'donut'), cat: '', wallet: '', q: '', day: '', limit: 120 },
     bills: { ym: thisYM(), view: LS.get('bview', 'list'), open: '', day: '', sort: 'due' },
-    wsel: LS.get('wsel', ''), sumOpen: false, menu: null, debtTab: 'lent',
+    wsel: LS.get('wsel', ''), sumOpen: false, ovYM: '', menu: null, debtTab: 'lent',
     caps: [], capStatus: null, flashId: null, enter: true, booting: true
   };
   if (PAGES.indexOf(S.page) < 0) S.page = 'wallet';
@@ -688,20 +688,24 @@
   // ================= menu pages =================
   function viewOverview() {
     var td = today(), ym = thisYM(), html = header(L('Ringkasan', 'Overview'), { back: true });
+    // a tapped bar picks the month the rest of the page shows; this month by default
     var months = []; for (var i = 5; i >= 0; i--) months.push(C.addMonths(ym, -i));
+    var sel = months.indexOf(S.ovYM) >= 0 ? S.ovYM : ym, isNow = sel === ym;
     var sums = months.map(function (m) { return C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === m; }); });
     var max = C.niceMax(Math.max.apply(null, sums.map(function (s) { return s.out; }).concat([1])));
     html += '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b><span class="muted num">' + L('rata-rata ', 'avg ') + M(Math.round(sums.slice(0, 5).reduce(function (s, x) { return s + x.out; }, 0) / 5)) + '</span></div>' +
-      '<div class="bars">' + months.map(function (m, j) { return '<div class="b' + (m === ym ? ' cur' : '') + '"><i style="height:' + Math.max(2, sums[j].out / max * 100) + '%" title="' + (S.hide ? '' : rp(sums[j].out)) + '"></i><span>' + C.monthName(m, true) + '</span></div>'; }).join('') + '</div></div>';
-    var cur = sums[5], prevYM = C.addMonths(ym, -1);
-    html += '<div class="card split mt"><div><div class="cell-l">' + L('Masuk bulan ini', 'In this month') + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div>';
+      '<div class="bars" role="group" aria-label="' + L('Pilih bulan', 'Pick a month') + '">' + months.map(function (m, j) { return '<button type="button" class="b' + (m === sel ? ' cur' : '') + '" data-act="ov-month" data-v="' + m + '" aria-pressed="' + (m === sel) + '" aria-label="' + C.monthLabel(m) + (S.hide ? '' : ', ' + rp(sums[j].out)) + '">' + (m === sel ? '<em class="num" style="--h:' + Math.max(2, sums[j].out / max * 100) + '%">' + MC(sums[j].out) + '</em>' : '') + '<i style="height:' + Math.max(2, sums[j].out / max * 100) + '%"></i><span>' + C.monthName(m, true) + '</span></button>'; }).join('') + '</div></div>';
+    var cur = sums[months.indexOf(sel)], prevYM = C.addMonths(sel, -1);
+    html += '<div class="card split mt"><div><div class="cell-l">' + (isNow ? L('Masuk bulan ini', 'In this month') : L('Masuk ', 'In ') + C.monthName(sel, true)) + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div>';
     var top = Object.keys(cur.byCat.out).sort(function (a, b) { return cur.byCat.out[b] - cur.byCat.out[a]; }).slice(0, 6);
-    if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(ym) + '</span></div><div class="rows">' + top.map(function (id, i) {
+    if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(sel) + '</span></div><div class="rows">' + top.map(function (id, i) {
       var c = cat(id), v = cur.byCat.out[id];
       return '<div class="li"><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(id, c)) + '</div><div class="bar" style="margin:8px 0 0"><i style="width:' + (v / cur.out * 100).toFixed(1) + '%;background:' + rankHex(i) + '"></i></div></div><div style="text-align:right"><div class="num" style="font-weight:600">' + M(v) + '</div><div class="li-s">' + pctTxt(v, cur.out) + '</div></div></div>';
     }).join('') + '</div>';
-    var ch = C.categoryChanges(S.flows, function (f) { return f.date.slice(0, 7) === ym && +f.date.slice(8, 10) <= +td.slice(8, 10); }, function (f) { return f.date.slice(0, 7) === prevYM && +f.date.slice(8, 10) <= +td.slice(8, 10); }, 'out').slice(0, 5);
-    if (ch.length) html += '<div class="sec-h"><b>' + L('Berubah dari ', 'Change vs ') + C.monthName(prevYM, true) + '</b><span>' + L('tgl 1–' + (+td.slice(8, 10)), 'days 1–' + (+td.slice(8, 10))) + '</span></div><div class="rows">' + ch.map(function (r) {
+    // this month compares days 1..today with the same days last month; a past month compares whole months
+    var cut = isNow ? +td.slice(8, 10) : 31;
+    var ch = C.categoryChanges(S.flows, function (f) { return f.date.slice(0, 7) === sel && +f.date.slice(8, 10) <= cut; }, function (f) { return f.date.slice(0, 7) === prevYM && +f.date.slice(8, 10) <= cut; }, 'out').slice(0, 5);
+    if (ch.length) html += '<div class="sec-h"><b>' + L('Berubah dari ', 'Change vs ') + C.monthName(prevYM, true) + '</b><span>' + (isNow ? L('tgl 1–' + cut, 'days 1–' + cut) : L('sebulan penuh', 'whole month')) + '</span></div><div class="rows">' + ch.map(function (r) {
       var c = cat(r.id);
       return '<div class="li"><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(r.id, c)) + '</div><div class="li-s num">' + M(r.prev) + ' → ' + M(r.now) + '</div></div><span class="delta ' + (r.diff > 0 ? 'up' : 'down') + '" style="margin:0">' + icon(r.diff > 0 ? 'up' : 'down') + (S.hide ? '••' : C.compact(Math.abs(r.diff))) + '</span></div>';
     }).join('') + '</div>';
