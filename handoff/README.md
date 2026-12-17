@@ -22,6 +22,7 @@ File lain:
 - `periksa_hasil.py`: cek bentuk keluaran dua tugas itu tanpa internet.
 - `GEMINI.md`: aturan tetap yang Antigravity muat sendiri saat folder ini dibuka sebagai workspace.
 - `.agents/skills/riset-ide`, `buat-affiliate`, `tambang-komentar` dan `lacak-performa`: empat skill Antigravity yang menunjuk ke prompt masing-masing (satu sumber kebenaran, tidak ada salinan).
+- `PROFIL_BRYAN.md`: siapa Bryan, harinya, jadwal kuliah dan status tugas, untuk konteks Gemini. Pribadi, jadi tidak ikut ke GitHub. Perbarui kalau jadwal atau tugas berubah (terakhir 17 Des 2026).
 - `PELAJARAN.md`: pola kesalahan dari ide yang ditolak; Claude menambahnya setelah `/cek-inbox`, Gemini membacanya sebelum riset. Tidak ikut ke GitHub.
 - `gemini.py`: memulai tugas di Antigravity dari terminal lewat server lokalnya (`riset`, `affiliate`, `komentar`, `performa`, `lihat`, `tunggu`). Antigravity harus terbuka. Dipakai oleh perintah Claude `/gemini`, jadi Bryan cukup satu jendela. Percakapannya tidak punya workspace, jadi prompt memakai path lengkap.
 - `periksa_inbox.py`: cek bentuk file tanpa internet (`--folder checked` untuk folder lain).

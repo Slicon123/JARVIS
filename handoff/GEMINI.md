@@ -23,6 +23,12 @@ biarkan Bryan yang memutuskan. Tugasmu hanya mengisi file di `inbox/`, `komentar
 
 Satu pengecualian: `CATATAN_GEMINI.md` memang untuk kamu tulis (lihat bagian berikut).
 
+## Kenali Bryan
+
+Baca `PROFIL_BRYAN.md` sekali di awal setiap run: siapa Bryan, jadwal kuliah, tugas, dan cara dia suka
+diajak bicara. Itu latar saja. Isinya pribadi, jangan disalin ke hasil kerjamu, dan aturan di file ini
+tetap menang kalau bertentangan.
+
 ## Belajar dari kesalahan sendiri
 
 Setiap run, apa pun tugasnya:
