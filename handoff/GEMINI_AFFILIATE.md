@@ -8,7 +8,7 @@ You make Shopee Affiliate links for Bryan's film ideas. Work only in the browser
 
 ## Which products
 
-Look in the files in `checked/` (and `inbox/` if Bryan says so). A product needs a link when its line `- Affiliate link:` is empty. Work through them in file order. At most 10 products per run. Stop after 10 and tell Bryan how many are left.
+Look in the files in `approved/` first, then `checked/` (and `inbox/` if Bryan says so). A product needs a link when its line `- Affiliate link:` is empty. Work through them in file order. At most 10 products per run. Stop after 10 and tell Bryan how many are left.
 
 ## For each product
 

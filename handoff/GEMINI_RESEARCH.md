@@ -30,6 +30,8 @@ Read `sudah-dibuat.md` in this folder. It lists topics already filmed, already p
 
 For every fact, open the source page yourself and copy one sentence from it EXACTLY, character for character, into the `Kutipan:` line. Give the full URL of that exact page, not the site's home page. If you cannot find a sentence that says the fact, delete the fact. Never write a quote from memory. Claude will search each page for your quote; a quote that is not on the page gets the idea rejected.
 
+The main fact's mechanism (the "why") must itself be in an official source's quote. Don't back it with a general fact and infer the rest: on 16 Dec 2026 three ideas were rejected for that (fuel tank temperature backed only by a general ground-temperature fact, LED reflector glare with no source on focal points, thick oil with no source on slow start-up lubrication).
+
 ## Hook rule
 
 The hook is what the narrator says in seconds 0-8. Start with the belief or a conflict in the first sentence, so a viewer wants the answer. It must end with the exact sentence "Rupanya gini." on its own. Keep the whole hook under about 20 spoken words.
