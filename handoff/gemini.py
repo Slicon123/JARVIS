@@ -4,7 +4,7 @@
     python gemini.py affiliate             # link affiliate untuk checked/ dan approved/
     python gemini.py tes                   # prompt kecil, murah, untuk cek jalurnya
     python gemini.py lihat <conversation_id> [N]   # N langkah terakhir dari transkrip (bawaan 6)
-    python gemini.py tunggu <conversation_id>      # diam sampai transkrip tidak berubah 3 menit (maks 45 menit)
+    python gemini.py tunggu <conversation_id>      # diam sampai semua transkrip Antigravity tidak berubah 3 menit (maks 45 menit)
     python gemini.py status <conversation_id>
     python gemini.py riset --model pro     # flash_lite | flash | pro (bawaan: flash)
 
@@ -42,7 +42,7 @@ TUGAS = {
         "Link affiliate Rupanya Gini",
         "Folder kerjamu adalah {dir}. Percakapan ini tidak punya workspace, jadi buka semua file dengan "
         "path lengkap dan jalankan setiap perintah dengan folder itu sebagai direktori kerja. "
-        "Baca {dir}\\GEMINI.md, lalu {dir}\\GEMINI_AFFILIATE.md dan ikuti persis: maksimal 10 produk, "
+        "Baca {dir}\\GEMINI.md, lalu {dir}\\GEMINI_AFFILIATE.md dan ikuti persis: satu link per ide (Produk 1 saja), maksimal 10 produk, "
         "hanya di browser tempat Bryan sudah login Shopee Affiliate. Kalau ketemu login, captcha, atau "
         "peringatan aktivitas tidak biasa, berhenti dan lapor. Setelah selesai, jalankan "
         "`python periksa_inbox.py --folder checked` di folder itu.",
@@ -116,8 +116,14 @@ def tunggu(cid, diam=180, maks=45 * 60):
     import time
     f = GEMINI / "brain" / cid / ".system_generated" / "logs" / "transcript.jsonl"
     mulai = time.time()
+
+    def terakhir():
+        # Agent sering menyerahkan kerja ke sub-agent (percakapan lain); pantau semuanya.
+        ts = [x.stat().st_mtime for x in (GEMINI / "brain").glob("*/.system_generated/logs/transcript.jsonl")]
+        return max(ts) if ts else 0
+
     while time.time() - mulai < maks:
-        if f.is_file() and time.time() - f.stat().st_mtime >= diam:
+        if f.is_file() and time.time() - terakhir() >= diam:
             print("transkrip diam, agent selesai atau menunggu jawaban Bryan")
             return lihat(cid, 3)
         time.sleep(15)
