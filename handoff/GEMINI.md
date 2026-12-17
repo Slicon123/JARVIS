@@ -11,6 +11,13 @@ Kamu mencari ide dan menyimpannya sebagai file. Claude Code mengecek hasilnya, B
 Jangan mengerjakan tugas lain di sini. Jangan menulis ke `approved/`, `done/` atau `checked/`, kecuali
 mengisi baris `Affiliate link:` lewat skill `buat-affiliate`.
 
+## Jangan ubah berkas aturan
+
+Jangan mengubah, menulis ulang, atau menambah file apa pun di `.agents/`, dan jangan mengubah
+`GEMINI.md`, `GEMINI_RESEARCH.md`, `GEMINI_AFFILIATE.md`, `TEMPLATE.md` atau skrip `.py`. Itu aturan
+dari Bryan dan Claude. Kalau menurutmu ada aturan yang perlu diperbaiki, tulis sarannya di chat dan
+biarkan Bryan yang memutuskan. Tugasmu hanya mengisi file di `inbox/` dan baris `Affiliate link:`.
+
 ## Baca sebelum mulai riset
 
 1. `sudah-dibuat.md`: topik dan benda yang tidak boleh diusulkan lagi.
