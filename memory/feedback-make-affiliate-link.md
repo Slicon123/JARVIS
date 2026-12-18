@@ -11,4 +11,6 @@ For every @rupanya.gini film that carries a Facebook product, I make the Shopee 
 
 **Link must match the film (Bryan, 15 Dec 2026):** after making the link, open it and confirm the product is the same thing the video shows and says (shape, colour, pack count, function). If it differs, pick another listing or make the 3D match before writing upload.md. He: "Jangan sampai berbeda."
 
+**Gemini trial (Bryan, 18 Dec 2026):** Gemini's affiliate run makes the link and `/build-approved` confirms it (correcting a wrong one); the film chat still opens it once more at step 7 and makes one only if it is empty.
+
 **How to apply:** do it during step 7 (Deliver) of `sekitar`, before pasting upload.md. Pick the product that matches the film's object over a slightly higher commission. Skip oil-based "lem korea" style traps: check the item is really the thing the film explains. If Shopee shows an anti-bot check or a login page, ask Bryan to clear it, then continue. See [[project-facebook-affiliate-shopee]] and [[feedback-paste-upload-text]].

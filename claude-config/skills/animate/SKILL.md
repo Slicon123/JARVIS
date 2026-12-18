@@ -1,6 +1,6 @@
 ---
 name: animate
-description: Make a short procedural animation in any style — an explainer, a history, a little story — as a single-file canvas video with a synthesized score, rendered to MP4. Ships with styles (cut paper, crosshatch ink, riso print, sketchbook, manim-style math, pixel art, isometric line art) and makes new ones from the user's references. Walks the user through intake, then three check-ins (story, look, storyboard) before animating, and proves the result with measured review checks. Use when the user asks for an animated video, short, explainer or reel made in code, or wants a look matched from references.
+description: Make a short procedural animation in any style — an explainer, a history, a little story — as a single-file canvas video with a synthesized score, rendered to MP4. Ships with styles (cut paper, crosshatch ink, riso print, sketchbook, manim-style math, pixel art, isometric line art) and makes new ones from the user's references. Walks the user through intake, then three check-ins (story, look, storyboard) before animating, and proves the result with measured review checks. Use when the user asks for an animated video, short, explainer or reel made in code, or wants a look matched from references. Not for Bryan's @rupanya.gini 3D explainers: those use sekitar.
 argument-hint: "[what the video is about] [style or reference]"
 ---
 
@@ -18,7 +18,7 @@ All paths below are relative to this skill's base directory. Pieces live in the 
 
 1. **No animating before the storyboard is approved.** The check-ins exist because a wrong story or look costs a full build.
 2. **Look at references before drawing anything** — the user's, or the style's `sample.png` and demo. Then check every key frame against [grammar/FRAME.md](grammar/FRAME.md) and the style's own checklist in its `STYLE.md`.
-3. **Every factual claim on screen is checked with a web search** and listed with its source in the brief. Never claim "first" without a source.
+3. **Every factual claim on screen is checked with a web search** and listed with its source in the brief. For Bryan the searching runs in one `Agent` call with `model: "sonnet"` that returns only facts, URLs and dates; you judge them. Never claim "first" without a source.
 4. **Single file, all code:** one `index.html`; everything is drawn and synthesized in code — no image/audio/video files, no `data:` URIs, no URLs, no web fonts in the code. `tools/build.mjs` enforces it. Two opt-in exceptions, both the user's own: **assets** (screenshots and logos in `<piece>/assets/`, embedded by the build) and **a music track** (joined at export). See Assets and Music below.
 5. **Deterministic:** seeded randomness only (`RNG(...)`), the boil index `B` for per-step variation. Never `Math.random()` or wall-clock time.
 6. **Reference media stays local.** Never commit it, copy its code, or name its artist in published output unless the user asks to credit them.
@@ -87,6 +87,8 @@ Ask at intake (question 6). Without a track the score is composed in code on a 1
 3. The build injects it as `BEATS`; the starter head reads `BPM` and `GRID0` from it, and `onBeat(t)` snaps a time to the song's 8th grid. Put cuts, morphs and cues on `onBeat(...)`. **The song decides the arc:** put the turn on a drop (`BEATS.quiet`) and the payoff on its loudest hit (`BEATS.loudest`, `BEATS.hits`), not where a composed score would have put them.
 4. The score (`src/score.js`) keeps only sound effects (`to = 's'`): export replaces the music bus with the track, mixes the sfx stem on top and normalises to −14 LUFS. Review's grid uses `TIMELINE.gridOffset`; its SOUND section says whether the loudest moment lands in the payoff act.
 5. The browser preview still plays the composed score (no audio files in the page); the export has the track.
+
+**No track of his own, and he asks for real music** (never by default; the composed score needs no licence): `python tools/openverse.py search "<mood keywords>" --min 60 --max 240` lists free instrumental tracks; `python tools/openverse.py get <id> pieces/<name>` saves `audio/track.mp3` and `audio/credit.txt`. Only CC BY, CC0 and public-domain tracks are offered (no ShareAlike, which may bind the whole video). Play him two or three candidates first. Paste `credit.txt` into the description (CC BY requires it), and use it on one film at a time until `memory/project-openverse-music-test.md` says a test cleared (Bryan films in parallel chats, so a claim would hit every film that used it); check Studio's copyright result after the upload and update that file. The mp3 is loud (about −10 dB mean), so keep `gain` negative under a voice.
 
 ## Assets: real screenshots and logos (optional)
 

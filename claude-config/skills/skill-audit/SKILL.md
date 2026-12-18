@@ -71,7 +71,7 @@ Cut:
 
 Keep:
 - Bryan's preferences and conventions.
-- Measured facts and gotchas from real failures. The site table in `chords` is the model.
+- Measured facts and gotchas from real failures. The measured-site table in `sekitar`'s `STYLE.md` is the model.
 - Exact commands, formats, limits, budgets, stop conditions.
 - A short *why*, when it lets Claude handle cases the rule doesn't name.
 
@@ -90,7 +90,11 @@ Keep:
   are loaded via ToolSearch first. Scripts actually run; dependencies are stated.
 - A dated fact the skill leans on, more than about three months old: look it up again.
 - Nothing contradicts CLAUDE.md, the JARVIS output style, or feedback memories such as
-  plain language and mirroring his language.
+  plain language and mirroring his language. Web work (search, page reads, Chrome) goes to
+  a Sonnet subagent, per `feedback-web-work-cheaper-model`.
+- Shared numbers and hand-offs agree with the sibling skills and commands in the same
+  workflow (daily film target, slots, who writes which file, who approves). Grep the others
+  for the same number before changing one.
 - `claude-config/` is a public repo: no credentials, ID numbers, or client material.
 
 **Gaps**, only where one of the step 3 requests would actually hit them: no output format,
@@ -102,7 +106,7 @@ can't), no rule for Indonesian requests.
 In Bryan's language, plain words. First line is the verdict with numbers:
 
 ```
-chords: body ~1.360 tok, description ~76 tok. Bisa jadi ~950 tok. 1 bug.
+kom: body ~1.360 tok, description ~76 tok. Bisa jadi ~950 tok. 1 bug.
 ```
 
 Then the findings, most valuable first, at most ten:

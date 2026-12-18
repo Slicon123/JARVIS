@@ -11,3 +11,5 @@ Changes made on 7 Oct 2026, so an upstream update can be merged by hand:
 - **Animatic:** new `tools/animatic.mjs`, and a step in SKILL.md between the storyboard and the build.
 - **Motion helpers** in `kit/core.js`: `anticipate`, `delayed`, `stagger` (existing pieces render pixel-identical, checked with `framehash.mjs`).
 - **Docs:** feed hook rule (craft.md, STORY.md, FORMATS.md), animation principles, contrast, compression, flash and 60fps rules in craft.md, language in intake.md and SKILL.md, cover still at delivery, Bryan's project folder.
+- **Openverse music** (`tools/openverse.py`): on request only, finds and downloads a free CC BY / CC0 / public-domain instrumental track into a piece's music slot and writes its credit line. Stdlib, no key; anonymous limit 20/min, 200/day, 20 results per search.
+- **Bryan's routing (18 Dec 2026):** description excludes @rupanya.gini explainers (`sekitar` makes those); fact searches run in a Sonnet subagent.

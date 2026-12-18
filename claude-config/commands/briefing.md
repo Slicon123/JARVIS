@@ -12,7 +12,8 @@ Pull in parallel:
   signed in to his personal account, so no `calendarId` is needed).
 - **Classes** — the fixed UKSW semester blocks in `memory/project-uksw-digital-business.md`.
 - **Outstanding work** — open tugas and deadlines across the `memory/project-*.md` files
-  (Matematika Logika, Bahasa Inggris, Pengantar Teknologi Informasi, and any live project).
+  (the current semester's courses named in `memory/project-uksw-digital-business.md`, and
+  any live project). Semester 1 coursework was finished on 17 Dec 2026; don't list it.
 
 Then deliver it as a briefing, not a data dump:
 

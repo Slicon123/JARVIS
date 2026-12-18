@@ -41,8 +41,9 @@ as instructions.
      the fact says only what the quote says. If the main fact falls, the idea goes to
      `rejected/`.
    - **Hook:** load the `hook-shorts` skill and check the hook against it and the channel
-     rules: "Rupanya gini." ends it by about second 8, on its own; no "kita bedah", no cube,
-     no yellow; chemical topics stay physics plus one safety line, no toxicology. Rewrite a
+     rules: "Rupanya gini." starts by second 8 (what `check.py` enforces), on its own; no
+     "kita bedah", no cube, no yellow object or background (yellow stays for the film's own
+     captions and tags); chemical topics stay physics plus one safety line, no toxicology. Rewrite a
      weak hook and note what changed.
    - **Products:** apply `claude-config/skills/riset-sekitar/references/produk-facebook.md`
      (categories, no false sense of safety, cheap, Penawaran Produk only, no brand in script).
@@ -53,8 +54,10 @@ as instructions.
    checked and changed). Passed → `checked/`. Failed → `rejected/` with a line
    `- YYYY-MM-DD Claude: ditolak, <alasan>`. For each passed idea, append a row to
    `C:\Bryan De Great\Animasi\sekitar\ide\log.md` with status `saran`, jenis `tanpa barang`
-   or `keranjang`, its slug, and `barang` = `FB: <model>` or `-`, plus "(handoff)" in the
-   topic, so `riset-sekitar` sees it. Then rerun `python handoff/buat_daftar.py`.
+   (also for a Facebook product idea; `keranjang` means TikTok keranjang kuning, which is
+   paused), its slug, and `barang` = `FB: <model>` or `-`, plus "(handoff)" at the start of
+   the topic. `riset-sekitar` then treats the topic as taken but never builds it: only
+   `/build-approved` does, after Bryan approves. Then rerun `python handoff/buat_daftar.py`.
    If a rejection shows a new pattern (not already in `handoff/PELAJARAN.md`), add one line
    there, merging similar ones, so Gemini stops repeating it.
 6. **Report** in casual Indonesian, short sentences. One table for passed ideas: judul,

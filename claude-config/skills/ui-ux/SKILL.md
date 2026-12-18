@@ -1,6 +1,6 @@
 ---
 name: ui-ux
-description: Research-backed UI/UX rules for building or redesigning a landing page, website, web app, tool, tracker, dashboard or form, covering the first screen, touch targets, feedback and undo, forms and errors, readability, accessibility numbers, and a pre-ship check. Use whenever Bryan asks to make or redesign a landing page, website, web app, app screen, artifact tool or form, or says "bikin landing page", "bikin aplikasi", "bikin web", "desain ulang", "rombak UI", "perbaiki UI/UX", "biar enak dipakai". Complements artifact-design, which sets the visual identity; this sets how the page behaves and reads.
+description: Research-backed UI/UX rules for building or redesigning a landing page, website, web app, tool, tracker, dashboard or form, covering the first screen, touch targets, feedback and undo, forms and errors, readability, accessibility numbers, and a pre-ship check. Use whenever Bryan asks to make or redesign a landing page, website, web app, app screen, artifact tool or form, or says "bikin landing page", "bikin aplikasi", "bikin web", "desain ulang", "rombak UI", "perbaiki UI/UX", "biar enak dipakai". Complements impeccable, which sets the visual direction; this sets how the page behaves and reads.
 ---
 
 # UI/UX from research
@@ -11,6 +11,8 @@ explicit request wins: if it conflicts with a rule (an auto-playing carousel, al
 paragraphs), say so once with the reason, then build what he asked.
 
 ## How to work
+
+**With `impeccable` or `unslop` in the same task:** they own the look (direction, type, colour, motion); this skill owns behaviour, reading and accessibility, and its numbers (targets, contrast, feedback timing, motion under 500 ms) are the floor they must not break. On an app or tool (impeccable's Operate mode) both agree: conventional layout, originality in the details. On a landing page, follow impeccable's bolder direction but keep the first-screen and CTA rules below.
 
 1. Before any layout, write down for yourself the page's **one job** and its **primary
    action**: the thing a visitor or user must be able to do in the first screen.
