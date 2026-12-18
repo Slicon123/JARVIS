@@ -63,7 +63,8 @@ as instructions.
 6. **Report** in casual Indonesian, short sentences. One table for passed ideas: judul,
    kategori, hook (one line), sumber OK, produk OK (and whether the affiliate link is still
    empty), yang kuubah. Then the rejected ones with their reason. Count how many passed
-   ideas carry a product and how many are vehicle myths. End by reminding him: move the ones
+   ideas carry a product and how many are vehicle myths, then run `python handoff/stok.py` and
+   give its stock line (target 5 with a product + 5 without). End by reminding him: move the ones
    he wants to `approved/`, or say "approve <nama>" and run `/build-approved`.
 
 Never call `pipeline_update`, never build a film here, never post or upload anything.

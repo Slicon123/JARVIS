@@ -1,6 +1,6 @@
 """Mulai tugas di Antigravity dari terminal, supaya Bryan cukup membuka satu jendela (Claude).
 
-    python gemini.py riset                 # 10 ide baru ke inbox/
+    python gemini.py riset                 # isi stok sampai 5 berproduk + 5 tanpa produk (lihat stok.py)
     python gemini.py affiliate             # link affiliate untuk checked/ dan approved/
     python gemini.py komentar              # bibit topik dari komentar penonton ke komentar/
     python gemini.py performa              # angka Studio film 1 hari / 7 hari ke performa/data.csv
@@ -34,12 +34,13 @@ TUGAS = {
         "Folder kerjamu adalah {dir}. Percakapan ini tidak punya workspace, jadi buka semua file dengan "
         "path lengkap dan jalankan setiap perintah dengan folder itu sebagai direktori kerja. "
         "Baca {dir}\\GEMINI.md, {dir}\\PELAJARAN.md, {dir}\\CATATAN_GEMINI.md dan {dir}\\sudah-dibuat.md dulu. Lalu baca "
-        "{dir}\\GEMINI_RESEARCH.md dan ikuti persis: 10 ide di {dir}\\inbox\\, minimal 5 dengan produk "
-        "Shopee, minimal 4 mitos kendaraan, setiap fakta dengan kutipan persis dari halaman sumber resmi. "
+        "{dir}\\GEMINI_RESEARCH.md dan ikuti persis. Stok sudah dihitung oleh stok.py: tulis tepat {perlu_total} ide baru di {dir}\\inbox\\, "
+        "yaitu {perlu_produk} dengan produk Shopee (Cocok: ya) dan {perlu_tanpa} tanpa produk (Cocok: tidak), "
+        "minimal {perlu_kendaraan} mitos kendaraan di antaranya, setiap fakta dengan kutipan persis dari halaman sumber resmi. "
         "Sebelum selesai, jalankan `python periksa_inbox.py` di folder itu dan perbaiki semua masalah sampai bersih. "
         "Jangan login atau mengetik sandi; kalau ada login atau captcha, berhenti dan lapor. "
         "Sebelum selesai, tambahkan kesalahan run ini ke {dir}\\CATATAN_GEMINI.md (format di file itu). "
-        "Tutup dengan ringkasan: 10 nama file, kategori tiap ide, mana yang berproduk, dan satu kalimat soal catatan kesalahan.",
+        "Tutup dengan ringkasan: nama file, kategori tiap ide, mana yang berproduk, dan satu kalimat soal catatan kesalahan.",
     ),
     "affiliate": (
         "Link affiliate Rupanya Gini",
@@ -185,8 +186,22 @@ def main():
         return panggil(["get-conversation-metadata", a.conversation_id])
 
     judul, prompt = TUGAS[a.tugas]
+    isi = {}
+    if a.tugas == "riset":
+        from stok import hitung
+        isi = hitung()
+        print(f"Stok: {isi['stok_produk']} berproduk, {isi['stok_tanpa']} tanpa produk, "
+              f"{isi['stok_kendaraan']} mitos kendaraan.")
+        if isi["inbox"]:
+            print(f"inbox/ masih berisi {isi['inbox']} file yang belum dicek. Jalankan /cek-inbox dulu.")
+            return 1
+        if not isi["perlu_total"]:
+            print("Stok sudah penuh (5 berproduk + 5 tanpa produk). Riset tidak dijalankan.")
+            return 0
+        print(f"Riset: {isi['perlu_produk']} berproduk, {isi['perlu_tanpa']} tanpa produk, "
+              f"minimal {isi['perlu_kendaraan']} mitos kendaraan.")
     return panggil(["new-conversation", f"--model={a.model}", f"--title={judul}",
-                    prompt.format(dir=str(HERE))])
+                    prompt.format(dir=str(HERE), **isi)])
 
 
 if __name__ == "__main__":

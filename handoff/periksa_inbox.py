@@ -145,13 +145,18 @@ def main():
             print(f"  - {x}")
 
     if args.folder == "inbox":
+        # target dari stok (checked/ + approved/ yang belum dibuat), aturan Bryan 18 Des 2026
+        from stok import hitung
+        h = hitung()
         batch = []
-        if len(files) != 10:
-            batch.append(f"jumlah ide {len(files)}, targetnya 10")
-        if produk < 5:
-            batch.append(f"hanya {produk} ide berproduk, minimal 5")
-        if kendaraan < 4:
-            batch.append(f"hanya {kendaraan} mitos kendaraan, minimal 4")
+        if len(files) != h["perlu_total"]:
+            batch.append(f"jumlah ide {len(files)}, stok butuh {h['perlu_total']}")
+        if produk != h["perlu_produk"]:
+            batch.append(f"{produk} ide berproduk, stok butuh tepat {h['perlu_produk']}")
+        if len(files) - produk != h["perlu_tanpa"]:
+            batch.append(f"{len(files) - produk} ide tanpa produk, stok butuh tepat {h['perlu_tanpa']}")
+        if kendaraan < h["perlu_kendaraan"]:
+            batch.append(f"hanya {kendaraan} mitos kendaraan, minimal {h['perlu_kendaraan']}")
         if batch:
             print("\nBatch:")
             for x in batch:

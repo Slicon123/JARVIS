@@ -12,7 +12,8 @@
 
 File lain:
 - `TEMPLATE.md`: format satu file ide.
-- `GEMINI_RESEARCH.md`: prompt riset untuk Antigravity (10 ide, minimal 5 berproduk, utamakan mitos kendaraan).
+- `GEMINI_RESEARCH.md`: prompt riset untuk Antigravity (mengisi stok sampai 10 ide: 5 berproduk + 5 tanpa produk, hanya jenis yang kurang; utamakan mitos kendaraan).
+- `stok.py`: menghitung stok ide yang belum dibuat (`checked/` + `approved/`) dan berapa ide baru yang perlu dicari per jenis. Dipakai `gemini.py riset` dan `periksa_inbox.py`.
 - `GEMINI_AFFILIATE.md`: prompt pembuat link affiliate (maksimal 10 produk per jalan).
 - `ambil_komentar.py`: mengambil komentar publik YouTube Shorts (kanal sendiri + kitabedah.idn) lewat yt-dlp ke `komentar-mentah/`, tanpa browser dan tanpa login. Wajib dijalankan sebelum tugas `komentar`.
 - `GEMINI_KOMENTAR.md`: prompt tambang komentar (Gemini membaca file mentah itu, bukan browser; maks 10 bibit, hasil di `komentar/`). Bibitnya belum ide: `GEMINI_RESEARCH.md` memakainya sebagai titik mulai.

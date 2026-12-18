@@ -8,7 +8,7 @@ Bryan typed `/gemini $ARGUMENTS`. The point: he stays in this one window; Antigr
 the legwork in the background through `handoff/gemini.py`, and Claude checks the result. Don't ask
 him to confirm the steps. Read `handoff/README.md` only if something below is unclear.
 
-1. **Pick the task** from the argument: `riset` (10 new ideas into `handoff/inbox/`) `affiliate`
+1. **Pick the task** from the argument: `riset` (tops the unbuilt stock up to 5 ideas with a product and 5 without, only the missing kind, into `handoff/inbox/`; `gemini.py` runs `stok.py` first, stops when the stock is full or `inbox/` still holds unchecked files, and says the numbers: tell Bryan them) `affiliate`
    (Shopee links for `checked/` and `approved/`), `komentar` (topic seeds from public YouTube Shorts
    comments into `handoff/komentar/`) or `performa` (1-day and 7-day Studio numbers into
    `handoff/performa/data.csv`). No argument: ask which in one line.
@@ -34,7 +34,7 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
      Shopee he logs in himself in the Antigravity browser, then re-run. Stop.
    - `riset`: run `python handoff/periksa_inbox.py`. Clean → run the `/cek-inbox` steps right away.
      Problems left → send them back with one fix pass: re-run `python handoff/gemini.py riset`
-     is NOT the fix (it would add 10 more); instead repair small format slips yourself, and reject
+     is NOT the fix (it would start a fresh batch); instead repair small format slips yourself, and reject
      what can't be fixed, then continue with `/cek-inbox`.
    - `komentar`: run `python handoff/periksa_hasil.py --komentar`. It already confirms every quoted comment exists in the raw file;
      drop seeds it flags. Report the surviving seeds and tell Bryan the
