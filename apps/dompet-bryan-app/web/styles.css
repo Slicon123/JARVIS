@@ -66,6 +66,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .num { font-variant-numeric: tabular-nums; }
 .out-t { color: var(--red); }
 .in-t { color: var(--blue); }
+/* red means "watch out": an ordinary expense row keeps the ink colour, the minus sign already says it went out */
+.tx-a.out-t { color: var(--ink); }
 .grow { flex: 1 1 auto; min-width: 0; }
 .row { display: flex; align-items: center; gap: 12px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
