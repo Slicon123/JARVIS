@@ -423,15 +423,16 @@
 
     var total = ws.reduce(function (s, w) { return s + (S.bal[w.id] || 0); }, 0);
     var ms = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym; });
-    html += '<button class="pill-row' + (S.sumOpen ? ' open' : '') + '" data-act="sum" aria-expanded="' + S.sumOpen + '">' + icon('eye') + '<span>' + (S.sumOpen ? L('Sembunyikan ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '</span>' + icon('chevd') + '</button>';
+    // the wallet cards come first; the summary and Transfer rows sit under the selected wallet
+    var tools = '<button class="pill-row' + (S.sumOpen ? ' open' : '') + '" data-act="sum" aria-expanded="' + S.sumOpen + '">' + icon('eye') + '<span>' + (S.sumOpen ? L('Sembunyikan ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '</span>' + icon('chevd') + '</button>';
     if (S.sumOpen) {
       var bRows = budgetRows(ms), dLeft = C.daysInMonth(ym) - (+td.slice(8, 10)) + 1, bl = 0, bs = 0;
       bRows.forEach(function (x) { bl += x.st.limit; bs += x.st.spent; });
-      html += '<div class="summary stack"><div class="card" style="text-align:center;padding:20px"><div class="cell-l">' + L('Total saldo semua wallet', 'Total across wallets') + '</div><div class="cell-v" style="font-size:34px">' + M(total) + '</div></div>' +
+      tools += '<div class="summary stack"><div class="card" style="text-align:center;padding:20px"><div class="cell-l">' + L('Total saldo semua wallet', 'Total across wallets') + '</div><div class="cell-v" style="font-size:34px">' + M(total) + '</div></div>' +
         '<div class="card split"><div><div class="cell-l">' + icon('up') + L('Keluar ', 'Spent ') + C.monthName(ym, true) + '</div><div class="cell-v md">' + M(ms.out) + '</div></div><i></i><div><div class="cell-l">' + icon('down') + L('Masuk ', 'Income ') + C.monthName(ym, true) + '</div><div class="cell-v md in-t">' + MS(ms.in) + '</div></div></div>' +
         (bRows.length ? '<div class="card split"><div><div class="cell-l">' + L('Sisa budget', 'Budget left') + '</div><div class="cell-v md' + (bl - bs < 0 ? ' out-t' : '') + '">' + M(bl - bs) + '</div></div><i></i><div><div class="cell-l">' + L('Boleh per hari', 'Per day') + '</div><div class="cell-v md">' + M(Math.max(0, Math.floor((bl - bs) / dLeft))) + '</div><div class="cell-s">' + L('sisa ' + dLeft + ' hari', dLeft + ' days left') + '</div></div></div>' : '') + '</div>';
     }
-    html += '<button class="pill-row" data-act="add" data-type="transfer">' + icon('swap') + '<span>Transfer</span>' + icon('chevr') + '</button>';
+    tools += '<button class="pill-row" data-act="add" data-type="transfer">' + icon('swap') + '<span>Transfer</span>' + icon('chevr') + '</button>';
     var np = pendingCaps().length;
     if (np) html += '<button class="pill-row" data-act="go" data-v="auto" style="color:var(--ink)">' + icon('zap') + '<span>' + L('Perlu dicek', 'To review') + '</span><span class="cnt">' + np + '</span></button>';
 
@@ -449,9 +450,10 @@
     var w = S.meta.wallets[S.wsel];
     if (w) {
       var wm = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym && f.wallet === S.wsel; });
-      html += '<div class="card wdetail"><div class="split" style="padding:4px 0 0"><div><div class="cell-l">' + L('Keluar bulan ini', 'Spent this month') + '</div><div class="cell-v md">' + M(wm.out) + '</div></div><i></i><div><div class="cell-l">' + L('Masuk bulan ini', 'In this month') + '</div><div class="cell-v md in-t">' + MS(wm.in) + '</div></div></div>' +
+      html += '<div class="card wdetail"><div class="split" style="padding:4px 0 0"><div><div class="cell-l">' + L('Keluar dari ' + esc(w.name), 'Out of ' + esc(w.name)) + '</div><div class="cell-v md">' + M(wm.out) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div><i></i><div><div class="cell-l">' + L('Masuk ke ' + esc(w.name), 'Into ' + esc(w.name)) + '</div><div class="cell-v md in-t">' + MS(wm.in) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div></div>' +
         '<div class="wd-acts"><button data-act="wallet-hist" data-id="' + esc(S.wsel) + '">' + icon('clock') + L('Riwayat', 'History') + '</button><button data-act="wallet-edit" data-id="' + esc(S.wsel) + '">' + icon('pencil') + L('Ubah', 'Edit') + '</button><button data-act="wallet-adjust" data-id="' + esc(S.wsel) + '">' + icon('sliders') + L('Sesuaikan', 'Adjust') + '</button></div></div>';
     }
+    html += tools;
     // reminders sit under the cards: the stack is what this page is for
     html += reminders();
     html += '<button class="wcard add" data-act="wallet-new">' + icon('plus') + L('Tambah wallet', 'Add wallet') + '</button>';
