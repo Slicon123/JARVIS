@@ -272,6 +272,7 @@
   }
   function header(title, opts) {
     opts = opts || {};
+    if (!opts.back) opts.plain = true; // the dock reaches every main page in one tap, so the title is no longer a page menu
     return '<header class="ph"><button class="ph-title' + (opts.plain ? ' plain' : '') + '" data-act="' + (opts.back ? 'back' : 'switch') + '"' + (opts.back ? ' aria-label="' + L('Kembali', 'Back') + '"' : ' aria-haspopup="menu"') + '>' +
       (opts.back ? icon('chevl') : '') + '<span>' + esc(title) + '</span>' + (opts.back || opts.plain ? '' : icon('chevd')) + '</button><span class="ph-sp"></span>' + (opts.right || '') + '</header>';
   }
@@ -287,18 +288,19 @@
   }
 
   // ================= dock + menu =================
-  var MAIN = [['wallet', 'card', ['Dompet', 'Wallets']], ['hist', 'cart', ['Riwayat', 'History']], ['bills', 'calclock', ['Tagihan', 'Bills']]];
+  var MAIN = [['wallet', 'card', ['Dompet', 'Wallets']], ['hist', 'clock', ['Riwayat', 'History']], ['bills', 'calclock', ['Tagihan', 'Bills']]];
   var MORE = [['overview', 'layout', ['Ringkasan', 'Overview']], ['budget', 'gauge', ['Budget', 'Budgets']], ['goals', 'target', ['Target tabungan', 'Savings goals']], ['debts', 'users', ['Utang-piutang', 'Debts']],
     ['cats', 'tag', ['Kategori', 'Categories']], ['auto', 'zap', ['Auto-catat', 'Auto-capture']], ['settings', 'gear', ['Pengaturan', 'Settings']]];
   function pageMeta(p) { var all = MAIN.concat(MORE); for (var i = 0; i < all.length; i++) if (all[i][0] === p) return all[i]; return all[0]; }
   function pendingCaps() { return S.caps.filter(function (c) { return c.status === 'pending' || c.status === 'manual'; }); }
+  function dockGo(m) { return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + icon(m[1]) + '</button>'; }
   function renderDock() {
     var dock = document.getElementById('dock');
     if (!hasData()) { dock.innerHTML = ''; return; }
-    var cur = pageMeta(S.page), np = pendingCaps().length;
-    var left = MAIN.some(function (m) { return m[0] === S.page; }) ? cur : MAIN[0];
-    dock.innerHTML = '<button class="dock-b" data-act="menu" data-v="main" aria-label="' + L('Pindah halaman', 'Switch page') + '" aria-expanded="' + (S.menu === 'main') + '">' + icon(S.menu === 'main' ? 'x' : left[1]) + '</button>' +
-      '<button class="dock-b main" data-act="add" aria-label="' + L('Catat transaksi baru', 'Add a transaction') + '">' + icon('plus') + '</button>' +
+    var np = pendingCaps().length;
+    // one tap to each main page; the icons never change, the current page is marked instead
+    dock.innerHTML = MAIN.slice(0, 2).map(dockGo).join('') +
+      '<button class="dock-b main" data-act="add" aria-label="' + L('Catat transaksi baru', 'Add a transaction') + '">' + icon('plus') + '</button>' + dockGo(MAIN[2]) +
       '<button class="dock-b" data-act="menu" data-v="more" aria-label="' + L('Menu lainnya', 'More') + '" aria-expanded="' + (S.menu === 'more') + '">' + icon(S.menu === 'more' ? 'x' : 'grid') + (np && S.menu !== 'more' ? '<span class="cnt">' + np + '</span>' : '') + '</button>';
     var menu = document.getElementById('menu'), scrim = document.getElementById('scrim');
     clearTimeout(renderDock.t);
