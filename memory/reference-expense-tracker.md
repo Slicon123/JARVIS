@@ -87,3 +87,8 @@ Related: [[feedback-self-correct-and-verify]]
 - How it works and its limits are in NATIVE.md, "Over-the-air web updates" (Capgo updater with every server URL blanked).
 - APK changes still go over USB; he chose to keep the cable for those (no wireless debugging).
 - After any Montra web change, release it OTA rather than reinstalling over USB, unless native code changed too.
+
+**Montra UI tidy-up (19 December 2026, OTA 2026.12.19.1).** Bryan asked for every point to be removable on its own, so each is one commit on main (`Montra rapi 1`–`7`; remove one with `git revert <hash>`, all 128 combinations were checked to apply cleanly).
+- The dock is now five fixed buttons (Dompet, Riwayat, +, Tagihan, ⋯); page titles are plain, no title menu.
+- `web/scale.css` loads after `styles.css` and overrides every font-size and border-radius onto one scale. After changing a size in `styles.css`, rerun `python tools/gen_scale.py web/styles.css web/scale.css`, or the change has no effect.
+- Open points he has not decided: in Riwayat the "Masuk" view still lists expenses under the income donut; Transfer opens with only one wallet; the transfer toast doesn't name the target wallet.
