@@ -514,7 +514,6 @@
       var c = cat(catId);
       html += '<button class="catline mt" data-act="hcat" data-v="' + esc(catId) + '" aria-pressed="' + (h.cat === catId) + '"><span style="color:' + cvar(0) + '">' + catIcon(c.icon) + '</span><span>' + esc(catName(catId, c)) + '</span><span class="amt num">' + M(sm.byCat[kind][catId] || 0) + '</span></button>';
     }
-    html += '<div class="card split mt"><div><div class="cell-l">' + icon('up') + L('Total keluar', 'Total expenses') + '</div><div class="cell-v">' + M(sm.out) + '</div></div><i></i><div><div class="cell-l">' + icon('down') + L('Total masuk', 'Total income') + '</div><div class="cell-v in-t">' + MS(sm.in) + '</div></div></div>';
     var todayFl = S.flows.filter(function (f) { return f.date === td && f.type === kind && flowOk(f); });
     var tSum = todayFl.reduce(function (s, f) { return s + f.amount; }, 0);
     var days = C.periodDays('month', ym, td), avg = days ? Math.round(sm[kind] / days) : 0;
@@ -702,7 +701,9 @@
     html += '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b>' + avgTxt + '</div>' +
       '<div class="bars" role="group" aria-label="' + L('Pilih bulan', 'Pick a month') + '">' + months.map(function (m, j) { return '<button type="button" class="b' + (m === sel ? ' cur' : '') + '" data-act="ov-month" data-v="' + m + '" aria-pressed="' + (m === sel) + '" aria-label="' + C.monthLabel(m) + (S.hide ? '' : ', ' + rp(sums[j].out)) + '">' + (m === sel ? '<em class="num" style="--h:' + Math.max(2, sums[j].out / max * 100) + '%">' + MC(sums[j].out) + '</em>' : '') + '<i style="height:' + Math.max(2, sums[j].out / max * 100) + '%"></i><span>' + C.monthName(m, true) + '</span></button>'; }).join('') + '</div></div>';
     var cur = sums[months.indexOf(sel)], prevYM = C.addMonths(sel, -1);
-    html += '<div class="card split mt"><div><div class="cell-l">' + (isNow ? L('Masuk bulan ini', 'In this month') : L('Masuk ', 'In ') + C.monthName(sel, true)) + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div>';
+    // the month's spending is the number this page is for: it leads, income and net sit under it
+    html += '<div class="card mt" style="text-align:center;padding:20px 20px 8px"><div class="cell-l">' + (isNow ? L('Keluar bulan ini', 'Spent this month') : L('Keluar ', 'Spent in ') + C.monthName(sel, true)) + '</div><div class="cell-v" style="font-size:34px">' + M(cur.out) + '</div>' +
+      '<div class="split" style="padding:14px 0 10px;margin-top:12px;border-top:1px solid var(--line)"><div><div class="cell-l">' + L('Masuk', 'In') + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div></div>';
     var top = Object.keys(cur.byCat.out).sort(function (a, b) { return cur.byCat.out[b] - cur.byCat.out[a]; }).slice(0, 6);
     if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(sel) + '</span></div><div class="rows">' + top.map(function (id, i) {
       var c = cat(id), v = cur.byCat.out[id];
@@ -711,7 +712,8 @@
     // this month compares days 1..today with the same days last month; a past month compares whole months
     var cut = isNow ? +td.slice(8, 10) : 31;
     var ch = C.categoryChanges(S.flows, function (f) { return f.date.slice(0, 7) === sel && +f.date.slice(8, 10) <= cut; }, function (f) { return f.date.slice(0, 7) === prevYM && +f.date.slice(8, 10) <= cut; }, 'out').slice(0, 5);
-    if (ch.length) html += '<div class="sec-h"><b>' + L('Berubah dari ', 'Change vs ') + C.monthName(prevYM, true) + '</b><span>' + (isNow ? L('tgl 1–' + cut, 'days 1–' + cut) : L('sebulan penuh', 'whole month')) + '</span></div><div class="rows">' + ch.map(function (r) {
+    // with nothing spent last month every row would just repeat "Kategori terbesar"
+    if (ch.some(function (r) { return r.prev > 0; })) html += '<div class="sec-h"><b>' + L('Berubah dari ', 'Change vs ') + C.monthName(prevYM, true) + '</b><span>' + (isNow ? L('tgl 1–' + cut, 'days 1–' + cut) : L('sebulan penuh', 'whole month')) + '</span></div><div class="rows">' + ch.map(function (r) {
       var c = cat(r.id);
       return '<div class="li"><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(r.id, c)) + '</div><div class="li-s num">' + M(r.prev) + ' → ' + M(r.now) + '</div></div><span class="delta ' + (r.diff > 0 ? 'up' : 'down') + '" style="margin:0">' + icon(r.diff > 0 ? 'up' : 'down') + (S.hide ? '••' : C.compact(Math.abs(r.diff))) + '</span></div>';
     }).join('') + '</div>';

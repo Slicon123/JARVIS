@@ -87,7 +87,7 @@
       var lab = { '÷': L('bagi', 'divide'), '×': L('kali', 'times'), '−': L('kurang', 'minus'), '+': L('tambah', 'plus'), '⌫': L('hapus', 'delete'), '000': L('tiga nol', 'three zeros') }[k] || k;
       return '<button type="button" class="key' + (OPK[k] ? ' op' : '') + '" data-act="kp" data-v="' + k + '" aria-label="' + lab + '">' + (k === '⌫' ? icon('backspace') : OPK[k] ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + OPK[k] + '</svg>' : k) + '</button>';
     }).join('') + '</div><button class="btn primary" type="submit">' + icon('check') + (ed ? L('Simpan perubahan', 'Save changes') : L('Simpan', 'Save')) + '</button>';
-    openSheet({ title: o.title || (ed ? L('Ubah transaksi', 'Edit transaction') : L('Catat transaksi', 'New transaction')), head: head, body: body, foot: foot, cls: 'tx-sheet', submit: submitTx,
+    openSheet({ title: o.title || (ed ? L('Ubah transaksi', 'Edit transaction') : L('Catat transaksi', 'New transaction')), head: head, body: body, foot: foot, cls: 'tx-sheet', submit: submitTx, ok: false, // one save button: "Simpan" under the keypad
       ctx: { ed: ed, base: base, locked: locked, after: o.after, expr: base.amount ? String(base.amount) : '', cap: o.cap || null, onClose: o.onClose } });
     updateAmt();
   }
