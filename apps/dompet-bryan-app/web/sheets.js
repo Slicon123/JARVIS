@@ -149,8 +149,10 @@
     c.onClose = null;
     closeSheet();
     if (c.ed) {
+      // an edit can be undone like a new or deleted transaction: put the old version back
+      var prev = {}; for (var k in c.ed) if (k !== 'id' && k !== 'ym') prev[k] = c.ed[k]; // id and ym are added by C.flatten, not stored
       D.saveTx(c.ed.id, tx);
-      toast(L('Perubahan disimpan.', 'Changes saved.'));
+      toast(L('Perubahan disimpan.', 'Changes saved.'), { label: L('Batalkan', 'Undo'), fn: function () { D.saveTx(c.ed.id, prev); } });
       return;
     }
     var id = cap ? 'a' + cap.id : C.uid();
@@ -168,7 +170,7 @@
     S.flashId = id;
     D.saveTx(id, tx);
     if (after) after(id, tx);
-    toast((label || L('Tersimpan · ', 'Saved · ')) + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : tx.type === 'out' ? '-' : '') + D.rp(tx.amount) + budgetNote(tx), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(id, { deleted: true }); if (after && after.undo) after.undo(); } });
+    toast((label || L('Tersimpan · ', 'Saved · ')) + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : tx.type === 'out' ? '-' : '') + D.M(tx.amount) + budgetNote(tx), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(id, { deleted: true }); if (after && after.undo) after.undo(); } });
     return id;
   }
   function budgetNote(tx) {
@@ -365,7 +367,7 @@
   function openDebtDetail(id) {
     var d = S.meta.debts[id]; if (!d) return;
     var st = C.debtState(d, id, S.txs), lent = d.direction === 'lent', pp = Math.round(st.paid / d.amount * 100);
-    var body = '<div class="amt-view"><div class="amt-sub">' + (lent ? L(esc(d.person) + ' utang ke kamu', esc(d.person) + ' owes you') : L('Kamu utang ke ' + esc(d.person), 'You owe ' + esc(d.person))) + '</div><div class="amt-big">' + (st.settled ? L('Lunas', 'Settled') : '<span class="rp">Rp</span>' + C.num(st.left)) + '</div><div class="amt-hint">' + L('dari ', 'of ') + D.rp(d.amount) + ' · ' + pp + '%</div></div>' +
+    var body = '<div class="amt-view"><div class="amt-sub">' + (lent ? L(esc(d.person) + ' utang ke kamu', esc(d.person) + ' owes you') : L('Kamu utang ke ' + esc(d.person), 'You owe ' + esc(d.person))) + '</div><div class="amt-big">' + (st.settled ? L('Lunas', 'Settled') : '<span class="rp">Rp</span>' + C.num(st.left)) + '</div><div class="amt-hint">' + L('dari ', 'of ') + D.M(d.amount) + ' · ' + pp + '%</div></div>' +
       '<div class="bar goal"><i style="width:' + Math.min(100, pp) + '%"></i></div>' + (d.note ? '<p class="ink2">' + esc(d.note) + '</p>' : '') +
       (st.pays.length ? '<div class="rows" style="box-shadow:none;border:1px solid var(--line)">' + st.pays.map(D.txRow).join('') + '</div>' : '<p class="hint">' + L('Belum ada pembayaran.', 'No payments yet.') + '</p>') +
       '<div class="row" style="margin-top:16px"><button type="button" class="btn soft grow" data-act="debt-edit" data-id="' + esc(id) + '">' + L('Ubah', 'Edit') + '</button><button type="button" class="btn danger grow" data-act="debt-del" data-id="' + esc(id) + '">' + L('Hapus', 'Delete') + '</button></div>';
@@ -409,7 +411,7 @@
     var favs = C.favorites(S.txs, D.today(), 8).filter(function (f) { var w = S.meta.wallets[f.wallet], c = S.meta.categories[f.category]; return w && !w.archived && c && !c.archived; });
     var body = favs.length ? '<p class="hint">' + L('Tap sekali untuk mencatat hari ini.', 'One tap records it for today.') + '</p><div class="rows" style="margin-top:10px;box-shadow:none;border:1px solid var(--line)">' + favs.map(function (f, i) {
       var c = D.cat(f.category);
-      return '<button type="button" class="li" data-act="fav-save" data-v="' + i + '"><span class="tile" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(f.note || D.catName(f.category)) + '</div><div class="li-s">' + esc(D.wname(f.wallet)) + ' · ' + L(f.count + '× dalam 90 hari', f.count + '× in 90 days') + '</div></div><span class="num ' + (f.type === 'out' ? 'out-t' : 'in-t') + '" style="font-weight:600">' + (f.type === 'out' ? '-' : '+') + D.rp(f.amount) + '</span></button>';
+      return '<button type="button" class="li" data-act="fav-save" data-v="' + i + '"><span class="tile" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(f.note || D.catName(f.category)) + '</div><div class="li-s">' + esc(D.wname(f.wallet)) + ' · ' + L(f.count + '× dalam 90 hari', f.count + '× in 90 days') + '</div></div><span class="num ' + (f.type === 'out' ? 'out-t' : 'in-t') + '" style="font-weight:600">' + (f.type === 'out' ? '-' : '+') + D.M(f.amount) + '</span></button>';
     }).join('') + '</div>' : '<p class="hint">' + L('Belum ada. Transaksi yang kamu catat 2× atau lebih dengan jumlah sama muncul di sini.', 'Nothing yet. Anything you record twice with the same amount shows up here.') + '</p>';
     openSheet({ title: L('Sering dicatat', 'Frequent'), body: body, ctx: { favs: favs } });
   }
@@ -499,7 +501,7 @@
     S.flashId = txId;
     store.putTx(txId, tx);
     resolveCap(id, 'approved', txId, tx);
-    toast(L('Disetujui · ', 'Approved · ') + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : '-') + D.rp(tx.amount), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(txId, { deleted: true }); resolveCap(id, 'pending'); } });
+    toast(L('Disetujui · ', 'Approved · ') + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : '-') + D.M(tx.amount), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(txId, { deleted: true }); resolveCap(id, 'pending'); } });
   }
   function capFill(id) {
     var c = capById(id); if (!c) return;

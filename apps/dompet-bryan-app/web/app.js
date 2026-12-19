@@ -510,8 +510,10 @@
 
     var fl = S.flows.filter(function (f) { return f.date.slice(0, 7) === ym && flowOk(f); });
     var sm = C.summarize(fl);
+    // a filter that matches nothing shows only "Gak ada yang cocok" below, not an empty chart and a row of zeros
+    var none = !!(h.cat || h.wallet || h.day || h.q) && !S.txs.some(function (t) { return t.date.slice(0, 7) === ym && txOk(t); });
     if (h.view === 'heat') html += heatmap(ym);
-    else html += donut(sm.byCat[kind], sm[kind]);
+    else if (!none) html += donut(sm.byCat[kind], sm[kind]);
 
     var catId = h.cat && h.cat.charAt(0) !== '_' ? h.cat : topCat(sm.byCat[kind]);
     if (catId) {
@@ -527,7 +529,7 @@
     if (ym === thisYM()) { var dnum = +td.slice(8, 10); pSum = C.summarize(S.flows.filter(function (f) { return f.date.slice(0, 7) === prev && +f.date.slice(8, 10) <= dnum && flowOk(f); }))[kind]; }
     var delta = pSum ? (sm[kind] - pSum) / pSum : null;
     var dcls = delta == null || Math.abs(delta) < 0.005 ? 'flat' : (delta > 0) === (kind === 'out') ? 'up' : 'down';
-    html += '<div class="card split split3 mt"><div><div class="cell-l">' + L('Hari ini', 'Today') + '</div><div class="cell-v md">' + M(tSum) + '</div><div class="cell-s">' + L(todayFl.length + ' transaksi', todayFl.length + ' transactions') + '</div></div><i></i>' +
+    if (!none) html += '<div class="card split split3 mt"><div><div class="cell-l">' + L('Hari ini', 'Today') + '</div><div class="cell-v md">' + M(tSum) + '</div><div class="cell-s">' + L(todayFl.length + ' transaksi', todayFl.length + ' transactions') + '</div></div><i></i>' +
       '<div><div class="cell-l">' + L('Rata-rata/hari', 'Daily average') + '</div><div class="cell-v md">' + M(avg) + '</div><div class="cell-s">' + L('dari ' + days + ' hari', 'over ' + days + ' days') + '</div></div><i></i>' +
       '<div><div class="cell-l">vs ' + C.monthName(prev, true) + '</div>' + (delta == null ? '<div class="cell-v md muted">—</div>' : '<span class="delta ' + dcls + '">' + (dcls !== 'flat' ? icon(delta > 0 ? 'up' : 'down') : '') + C.decimal(Math.abs(Math.round(delta * 1000) / 10)) + '%</span>') + '</div></div>';
 
