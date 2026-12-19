@@ -696,7 +696,10 @@
     var sel = months.indexOf(S.ovYM) >= 0 ? S.ovYM : ym, isNow = sel === ym;
     var sums = months.map(function (m) { return C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === m; }); });
     var max = C.niceMax(Math.max.apply(null, sums.map(function (s) { return s.out; }).concat([1])));
-    html += '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b><span class="muted num">' + L('rata-rata ', 'avg ') + M(Math.round(sums.slice(0, 5).reduce(function (s, x) { return s + x.out; }, 0) / 5)) + '</span></div>' +
+    // the average counts only earlier months that have spending; with none yet it is left out instead of "Rp0"
+    var past = sums.slice(0, 5).filter(function (x) { return x.out > 0; });
+    var avgTxt = past.length ? '<span class="muted num">' + L('rata-rata ', 'avg ') + M(Math.round(past.reduce(function (s, x) { return s + x.out; }, 0) / past.length)) + '</span>' : '';
+    html += '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b>' + avgTxt + '</div>' +
       '<div class="bars" role="group" aria-label="' + L('Pilih bulan', 'Pick a month') + '">' + months.map(function (m, j) { return '<button type="button" class="b' + (m === sel ? ' cur' : '') + '" data-act="ov-month" data-v="' + m + '" aria-pressed="' + (m === sel) + '" aria-label="' + C.monthLabel(m) + (S.hide ? '' : ', ' + rp(sums[j].out)) + '">' + (m === sel ? '<em class="num" style="--h:' + Math.max(2, sums[j].out / max * 100) + '%">' + MC(sums[j].out) + '</em>' : '') + '<i style="height:' + Math.max(2, sums[j].out / max * 100) + '%"></i><span>' + C.monthName(m, true) + '</span></button>'; }).join('') + '</div></div>';
     var cur = sums[months.indexOf(sel)], prevYM = C.addMonths(sel, -1);
     html += '<div class="card split mt"><div><div class="cell-l">' + (isNow ? L('Masuk bulan ini', 'In this month') : L('Masuk ', 'In ') + C.monthName(sel, true)) + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div>';
