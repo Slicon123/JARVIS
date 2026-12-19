@@ -1,0 +1,126 @@
+/* Montra type and corner scale (rapi 6). Generated from styles.css: every rule there that sets font-size
+   or border-radius is repeated here, same selector, same order, with the value moved onto one scale.
+   Type: 12 14 16 18 22 28 34 38 52. Corners: 8 14 22 26, pills 999, the sheet keeps 38.
+   Loaded after styles.css, so a font-size or border-radius changed in styles.css is overridden here:
+   rerun tools/gen_scale.py after changing one, or delete this file and its <link> to go back to the old sizes. */
+body { font-size: 16px; }
+:focus-visible { border-radius: 14px; }
+.ph-title { font-size: 38px; }
+@media (max-width: 420px) {
+  .ph-title { font-size: 34px; }
+}
+.capsule { border-radius: 999px; }
+.cap-btn { border-radius: 999px; }
+.cap-btn .badge-dot { border-radius: 50%; }
+.cap-period b { font-size: 16px; }
+.cap-period span { font-size: 14px; }
+.round { border-radius: 50%; }
+.card { border-radius: var(--r-card); }
+.pill-row { border-radius: var(--r-row); font-size: 18px; }
+.pill-row .cnt { border-radius: 14px; font-size: 14px; }
+.cell-l { font-size: 16px; }
+.cell-v { font-size: 22px; }
+.cell-v.md { font-size: 18px; }
+.cell-s { font-size: 14px; }
+.delta { font-size: 18px; border-radius: 999px; }
+.sec-h { font-size: 16px; }
+.sec-h b { font-size: 18px; }
+.link { font-size: 16px; }
+.wcard { border-radius: 26px; }
+.wcard::after { border-radius: inherit; }
+.wcard .w-name { font-size: 28px; }
+.wcard .w-kind { font-size: 14px; border-radius: 999px; }
+.wcard .w-bal { font-size: 28px; }
+.wcard .w-bal small { font-size: 14px; }
+.wcard .w-chip { border-radius: 8px; }
+.wcard .w-neg { font-size: 14px; border-radius: 999px; }
+.wcard.add { font-size: 18px; }
+.f-oranye::before { border-radius: 50%; }
+.f-grafit::before { border-radius: 50%; }
+.f-grafit::after { border-radius: 50%; }
+.f-pink::before { border-radius: 50%; }
+.wd-acts button { border-radius: 22px; font-size: 14px; }
+.heat-col .mh { font-size: 14px; }
+.heat-cell { border-radius: calc(var(--hc, 17px) * .28); }
+.heat-days { font-size: 12px; }
+.heat-days span { font-size: 12px; }
+.donut-mid > span { font-size: 18px; }
+.donut-mid b { font-size: 28px; }
+.dlabel { border-radius: 999px; font-size: 14px; }
+.dlabel i { border-radius: 50%; }
+.catline { border-radius: var(--r-row); font-size: 18px; }
+.chip-f { border-radius: 999px; font-size: 14px; }
+.day-h { font-size: 18px; }
+.rows { border-radius: var(--r-row); }
+.tile { border-radius: 14px; }
+.tile .auto { border-radius: 50%; }
+.tx-t { font-size: 18px; }
+.tx-s { font-size: 16px; }
+.tx-a { font-size: 18px; }
+.tx-a small { font-size: 12px; }
+.tag { font-size: 12px; border-radius: 999px; }
+.empty h3 { font-size: 18px; }
+.bill { border-radius: 26px; }
+.logo { border-radius: 14px; font-size: 22px; }
+.bill-n b { font-size: 22px; }
+.bill-n span { font-size: 16px; }
+.bill-r b { font-size: 22px; }
+.status-p { border-radius: 999px; font-size: 14px; }
+.bill-x .k { font-size: 14px; }
+.bill-x .v { font-size: 22px; }
+.bill-x .meta { font-size: 14px; }
+.bill-acts button { border-radius: 999px; font-size: 16px; }
+.cal h3 { font-size: 22px; }
+.cal-d { border-radius: 14px; font-size: 14px; }
+.cal-d .mini { border-radius: 8px; font-size: 12px; }
+.cal-d .plus { border-radius: 8px; font-size: 12px; }
+.dock-b { border-radius: 50%; }
+.dock-b .cnt { border-radius: 14px; font-size: 12px; }
+.menu-i { border-radius: 999px; font-size: 18px; }
+.menu-i .mi-ic { border-radius: 50%; }
+#sheet { border-radius: 38px; }
+#sheet::before { border-radius: 8px; }
+.sh-top h2 { font-size: 18px; }
+.sh-x, .sh-ok { border-radius: 50%; }
+.seg { border-radius: 999px; }
+.seg span { border-radius: 999px; font-size: 16px; }
+.amt-sub { font-size: 18px; }
+.amt-big { font-size: 52px; }
+.amt-expr { font-size: 16px; }
+.amt-hint { font-size: 14px; }
+.lbl, .field > label { font-size: 14px; }
+.input { border-radius: 14px; font-size: 18px; }
+.money { border-radius: 14px; }
+.money input { font-size: 18px; }
+.hint { font-size: 14px; }
+.err { font-size: 14px; }
+.chip > span { border-radius: 999px; font-size: 16px; }
+.chip .dot { border-radius: 8px; }
+.chip-add { border-radius: 999px; font-size: 16px; }
+.key { border-radius: 14px; font-size: 22px; }
+.more-f { border-radius: 22px; }
+.btn { border-radius: 999px; font-size: 16px; }
+.btn.sm { font-size: 16px; }
+.colorpick span { border-radius: 14px; }
+.iconpick span { border-radius: 14px; }
+.check { font-size: 16px; }
+.li-t { font-size: 18px; }
+.li-s { font-size: 14px; }
+.bar { border-radius: 8px; }
+.bar i { border-radius: 8px; }
+.banner { border-radius: var(--r-row); }
+.cap-card .raw { font-size: 14px; border-radius: 14px; }
+.cap-card .acts .btn { font-size: 16px; }
+.status-l { font-size: 14px; border-radius: 999px; }
+.step-n { border-radius: 50%; }
+.sw span { border-radius: 999px; }
+.sw span::after { border-radius: 50%; }
+.bars .b { border-radius: 14px; }
+.bars .b em { font-size: 12px; }
+.bars .b i { border-radius: 8px; }
+.bars .b span { font-size: 12px; }
+.toast { border-radius: 22px; font-size: 16px; }
+.syncp span { font-size: 14px; border-radius: 999px; }
+.spin { border-radius: 50%; }
+.seg.thumb::before { border-radius: 999px; }
+.rl { font-size: inherit !important; }
