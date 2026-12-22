@@ -51,3 +51,8 @@ This is the planned pick; SIASAT adjustment 11–16 Jan can still change it. Roo
 National holidays (SKB 3 Menteri 2027) wipe out all of week 8: Nyepi 8 Mar, Idul Fitri 10–11 Mar, cuti bersama 9 and
 12 Mar. So the last real session is Jumat 5 Mar unless campus moves it. Jumat 5 Feb is cuti bersama Imlek: ask whether
 class runs. UKSW's own academic calendar was not checked. Phone widget: [[reference-jadwal-kuliah-widget]].
+
+**Official timetable file (seen 22 Dec 2026):** `Kuliah\Administrasi\2026_2027 Antara - Jadwal.xlsx` (sheet 2; its
+headings still say 2023/2024). Times for BD201A, BD203A and BD216A match the table above. SKS akademik/bayar:
+BD201A 3/3, BD203A 3/4, BD216A 2/3, total 8/10. Fallback classes if SIASAT forces a change: BD201B Senin+Kamis
+14–17 · BD203B Rabu+Jumat 13–16 · BD216B Rabu 13–15 + Kamis 10–12. No room numbers; lecturer names are in the file.
