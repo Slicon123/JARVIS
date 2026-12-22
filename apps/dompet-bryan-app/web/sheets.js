@@ -39,7 +39,7 @@
     sheet.classList.remove('on'); sheetScrim.classList.remove('on'); document.documentElement.classList.remove('sheet-open');
     var c = ctx; ctx = null;
     if (c && c.onClose) c.onClose();
-    if (left) { D.LS.set('draft', left); offerDraft(L('Isian belum disimpan.', 'This entry isn’t saved.')); }
+    if (left) offerDraft(left, L('Isian belum disimpan.', 'This entry isn’t saved.'));
     setTimeout(function () { if (!ctx) sheet.innerHTML = ''; }, 380);
     if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
   }
@@ -146,7 +146,9 @@
     el.textContent = L('Simpan', 'Save') + (a ? ' · ' + D.wname(a) + (b ? ' → ' + D.wname(b) : '') : '');
   }
 
-  // ---- a half-filled new entry is kept: closing the form or the app offers it back
+  // ---- a half-filled new entry is offered back once: when the form is closed, or at the next start if the app went away while
+  // the form was open. What is stored is only ever the form that is open now, so an emptied or closed form leaves nothing behind.
+  // (It used to stay for a day: one stray key, and every start, also after an update, said there was an unfinished entry.)
   function readDraft() {
     var f = sheet.querySelector('form'), c = ctx;
     if (!c || c.expr == null || c.ed || c.cap || c.done || !f || !f.elements.note) return null;
@@ -158,11 +160,11 @@
     p.fee = C.parseAmount(f.elements.fee.value); if (type !== 'transfer' && !c.locked) p.category = radioVal(f, 'cat-' + type);
     return { at: Date.now(), expr: c.expr, title: c.title, preset: p };
   }
-  function keepDraft() { var d = readDraft(); if (d) D.LS.set('draft', d); }
-  function offerDraft(msg) {
-    var d = D.LS.get('draft', null);
+  function keepDraft() { D.LS.set('form', readDraft()); }
+  function offerDraft(d, msg) {
+    D.LS.set('form', null);
     if (!d || !d.preset || Date.now() - d.at > 864e5 || !D.walletsList().length) return;
-    toast(msg, { label: L('Lanjutkan', 'Continue'), fn: function () { openTx({ preset: d.preset, expr: d.expr, title: d.title }); } });
+    toast(msg, { label: L('Lanjutkan', 'Continue'), fn: function () { openTx({ preset: d.preset, expr: d.expr, title: d.title }); keepDraft(); } });
   }
   function updateAmt() {
     var out = document.getElementById('t-amt'), ex = document.getElementById('t-expr');
@@ -222,7 +224,7 @@
     // learn: an auto-captured merchant remembers the category he picked
     if (tx.auto && category && type !== 'transfer') learnRule(note || (c.cap && c.cap.merchant), category);
     var after = c.after, cap = c.cap;
-    c.onClose = null; c.done = true; if (!c.ed) D.LS.set('draft', null);
+    c.onClose = null; c.done = true; D.LS.set('form', null);
     closeSheet();
     if (c.ed) {
       // an edit can be undone like a new or deleted transaction: put the old version back
@@ -977,7 +979,7 @@
   pushConfig();
   var firstSync = store.canSync() ? store.sync() : Promise.resolve(false);
   firstSync.then(function () { S.booting = false; D.rebuild(); D.render(); });
-  offerDraft(L('Ada catatan yang belum selesai.', 'There is an unfinished entry.')); // the app was closed with a half-filled form
+  offerDraft(D.LS.get('form', null), L('Ada catatan yang belum selesai.', 'There is an unfinished entry.')); // the app was closed with a half-filled form
   refreshCaps().then(function () { return PC.takeLaunchCapture(); }).then(function (r) { if (r && r.id) onLaunchCapture(r.id); }).catch(function () {});
 
   // test hooks

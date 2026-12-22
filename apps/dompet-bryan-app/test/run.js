@@ -459,6 +459,18 @@ test('a deleted debt comes back whole from Baru dihapus, and the filled form sur
   assert.ok(/belum selesai/.test(u.$('#toast').textContent)); u.click('#toast [data-act="toast-act"]'); await sleep(5); assert.strictEqual(u.$('#t-amt').textContent, '35.000');
   assert.deepStrictEqual(t.errors.concat(u.errors), []);
 });
+test('an unfinished entry is offered once, and never after he emptied or closed the form', async () => {
+  const store = (t) => { const s = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); s[k] = t.w.localStorage.getItem(k); } return s; };
+  const again = async (t) => { const u = boot({ day: '2026-11-10', storage: store(t) }); await sleep(20); return u; }, asks = (u) => /belum selesai/.test(u.$('#toast').textContent);
+  const type = async (t, ...keys) => { t.DBX.openTx({ type: 'out' }); await sleep(5); for (const k of keys) t.click('.key[data-v="' + k + '"]'); };
+  let t = await at('2026-11-10'); await type(t, '3', '⌫'); assert.ok(!asks(await again(t)), 'typed and erased: nothing to offer');
+  t = await at('2026-11-10'); await type(t, '3'); t.DBX.closeSheet(); await sleep(5);
+  assert.ok(/belum disimpan/.test(t.$('#toast').textContent), 'closing the form offers it back there and then'); assert.ok(!asks(await again(t)), 'but not at the next start');
+  t.click('#toast [data-act="toast-act"]'); await sleep(5); assert.strictEqual(t.$('#t-amt').textContent, '3');
+  const u = await again(t); assert.ok(asks(u), 'the app closed with the form open: offered'); assert.ok(!asks(await again(u)), 'once');
+  u.click('#toast [data-act="toast-act"]'); await sleep(5); assert.ok(asks(await again(u)), 'taken up again, it is kept again');
+  assert.deepStrictEqual(t.errors.concat(u.errors), []);
+});
 test('bills saved before this version keep their paid months', async () => {
   const t = await at('2026-12-10'); const w = wid(t, 'BCA');
   t.DB.saveMeta('recurring', 'old', { type: 'out', note: 'Kost', amount: 650000, wallet: w, category: 'kost', freq: 'monthly', day: 5, active: true, deleted: false, lastDone: '2026-12', createdAt: new Date('2026-09-20T09:00:00').getTime() }, true);
