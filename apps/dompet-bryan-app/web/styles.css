@@ -139,7 +139,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .units i { flex: 1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .units i.on { background: var(--green); }
 .units i.late { background: var(--red); }
+.home-t { padding: 2px 6px 16px; }
 .sum-rs { margin-top: 14px; }
+.sum-rs:first-child { margin-top: 0; }
 .sum-r { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
 .sum-r > span { min-width: 0; }
 .sum-r small { display: block; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }

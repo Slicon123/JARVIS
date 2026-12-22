@@ -463,11 +463,12 @@
     var tools = sumBox(C.monthName(ym), function () {
       var bRows = budgetRows(ms), dLeft = C.daysInMonth(ym) - (+td.slice(8, 10)) + 1, bl = 0, bs = 0;
       bRows.forEach(function (x) { bl += x.st.limit; bs += x.st.spent; });
-      return sumBig(L('Total saldo semua wallet', 'Total across wallets'), M(total)) + '<div class="sum-rs">' +
+      return '<div class="sum-rs">' + // the total itself stands above the cards
         sumRow(L('Keluar', 'Spent'), M(ms.out)) + sumRow(L('Masuk', 'Income'), MS(ms.in), '', 'in-t') +
         (bRows.length ? sumRow(L('Sisa budget', 'Budget left'), M(bl - bs), '', bl - bs < 0 ? 'out-t' : '') + todayLeft(bl, bs, dLeft, bRows) : '') + '</div>';
     });
     tools += '<button class="pill-row" data-act="add" data-type="transfer">' + icon('swap') + '<span>Transfer</span>' + icon('chevr') + '</button>';
+    if (ws.length > 1) html += '<div class="home-t">' + sumBig(L('Total semua wallet', 'All wallets'), M(total)) + '</div>'; // with one wallet its card already says it
     var np = pendingCaps().length;
     if (np) html += '<button class="pill-row" data-act="go" data-v="auto" style="color:var(--ink)">' + icon('zap') + '<span>' + L('Perlu dicek', 'To review') + '</span><span class="cnt">' + np + '</span></button>';
 
