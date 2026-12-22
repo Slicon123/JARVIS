@@ -527,6 +527,8 @@
   // the back of the front card (hold it to turn it over). Bryan chose this one of three on 22 Dec 2026: it must read as a
   // real card, with one figure and few words. Signature panel = the balance minus this wallet's unpaid bills of the month;
   // the box at its end (where a card has its code) = the biggest category; bar = what is free against what the bills take.
+  // drawn as circles, not a CSS gradient: those lines came out jagged. 4 apart, and none touches the edge of the 54 x 40 box
+  var HOLO = '<svg viewBox="0 0 54 40">' + [1.5, 5.5, 9.5, 13.5, 17.5, 21.5, 25.5, 29.5].map(function (r) { return '<circle cx="27" cy="20" r="' + r + '"/>'; }).join('') + '</svg>';
   function walletBack(w, b) {
     var ym = thisYM();
     var due = billsIn(ym).filter(function (x) { return x.r.type !== 'in' && x.r.wallet === w.id && !x.paid && !x.skip && !x.soon; });
@@ -539,7 +541,7 @@
     return { said: esc(w.name) + ', ' + said.join('. '),
       html: '<span class="w-back" aria-hidden="true"><span class="wb-name"><b>' + esc(w.name) + '</b>' + icon('nfc') + '</span>' +
         '<small class="wb-l">' + name + '</small><span class="wb-sig"><b class="num' + (big.length > 13 ? ' long' : '') + '">' + big + '</b>' + (top ? '<span class="wb-cat">' + catIcon(cat(top).icon) + '</span>' : '') + '</span>' +
-        '<span class="wb-foot"><span class="wb-bar"><i style="width:' + (free * 100).toFixed(1) + '%"></i></span>' + (due.length ? icon('calclock') + '<b class="num">' + (S.hide ? '•••' : C.compact(sum)) + '</b>' : left > 0 ? icon('check') : left < 0 ? icon('alert') : '') + '<span class="wb-holo"></span></span></span>' };
+        '<span class="wb-foot"><span class="wb-bar"><i style="width:' + (free * 100).toFixed(1) + '%"></i></span>' + (due.length ? icon('calclock') + '<b class="num">' + (S.hide ? '•••' : C.compact(sum)) + '</b>' : left > 0 ? icon('check') : left < 0 ? icon('alert') : '') + '<span class="wb-holo">' + HOLO + '</span></span></span>' };
   }
   function walletTx(id) {
     return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
