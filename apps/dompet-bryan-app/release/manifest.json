@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.22.16",
-  "url": "https://github.com/Slicon123/JARVIS/releases/download/montra-web/montra-web-2026.12.22.16.zip",
-  "sha256": "948f2c5e93919749e282ecf3dbefb5cffd1540857738c0b28a95731908d16a07",
+  "version": "2026.12.22.17",
+  "url": "https://github.com/Slicon123/JARVIS/releases/download/montra-web/montra-web-2026.12.22.17.zip",
+  "sha256": "8a7a566cc9e968d534d36e1cec355624747e3ee3bcef6d5137d881f50e981618",
   "minNative": "1.0",
-  "released": "2026-12-22T22:48"
+  "released": "2026-12-22T22:52"
 }
