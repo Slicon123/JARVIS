@@ -620,28 +620,30 @@ test('all 24 wallet colours carry white text, look different, and a new wallet g
   t.DBX.ACT['wallet-new'](); await sleep(5); assert.strictEqual(t.$$('input[name="color"]').length, 24); assert.strictEqual(t.$$('input[name="color"]:checked').length, 1);
 });
 
-test('holding a wallet card turns it over: unpaid bills are taken off, a tap turns it back', async () => {
-  const t = await at('2026-11-10'), front = () => t.$('.wcard[aria-current="true"]'), S = t.DB.S;
+test('dragging a wallet card turns it: past half way it stays on the back, a tap turns it back', async () => {
+  const t = await at('2026-11-10'), front = () => t.$('.wcard[aria-current="true"]'), S = t.DB.S, back = () => front().classList.contains('flip');
   t.DB.go('wallet'); const id = S.wsel, bal = S.bal[id];
-  const ev = (type, el, o) => { const e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); el.dispatchEvent(e); };
-  const press = async (el, ms) => { ev('pointerdown', el); await sleep(ms); ev('pointerup', el); el.dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(5); };
+  const ev = (type, o) => { const el = front(), e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); Object.defineProperty(e, 'timeStamp', { value: clock += step }); el.dispatchEvent(e); };
+  let clock = 0, step = 100; // ms between two touch events
+  const click = () => front().dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const drag = async (dx, dy = 0) => { ev('pointerdown'); for (let i = 1; i <= 5; i++) ev('pointermove', { clientX: 50 + dx * i / 5, clientY: 50 + dy * i / 5 }); ev('pointerup', { clientX: 50 + dx, clientY: 50 + dy }); if (!dy) click(); await sleep(70); }; // a phone sends no click after a scroll
   assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-foot b') && t.$('.wb-duo'), 'no bills, no bill figure');
-  await press(front(), 430);
-  assert.ok(front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet', 'lifting the finger must not open History');
-  assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
-  t.DB.render(); assert.ok(front().classList.contains('flip'), 'a sync keeps it turned');
-  await press(front(), 20); assert.ok(!front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet');
-  assert.ok(/saldo/.test(front().getAttribute('aria-label')));
-  // a finger that moves is scrolling, not holding
-  ev('pointerdown', front()); ev('pointermove', front(), { clientY: 80 }); await sleep(420); ev('pointerup', front()); assert.ok(!front().classList.contains('flip'));
+  await drag(60); assert.ok(!back(), 'a small turn falls back'); assert.strictEqual(S.page, 'wallet', 'letting go is not a tap');
+  await drag(230); assert.ok(back()); assert.strictEqual(S.page, 'wallet'); assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
+  t.DB.render(); assert.ok(back(), 'a sync keeps it turned');
+  step = 12; await drag(-60); assert.ok(!back(), 'a short flick is enough'); await drag(60); assert.ok(back()); step = 100;
+  await drag(-230); assert.ok(!back(), 'and dragged back again'); await drag(-230); assert.ok(back(), 'either way round works');
+  ev('pointerdown'); ev('pointerup'); click(); await sleep(70); assert.ok(!back()); assert.strictEqual(S.page, 'wallet', 'a tap on the back shows the front'); assert.ok(/saldo/.test(front().getAttribute('aria-label')));
+  await drag(20, 200); assert.ok(!back(), 'up and down is scrolling');
+  ev('pointerdown'); await sleep(500); ev('pointerup'); click(); await sleep(70); assert.ok(!back() && S.page === 'wallet', 'holding still only lifts it');
   await newBill(t, 'Kost', 200000, 25); const r = Object.keys(S.meta.recurring)[0]; t.DB.saveMeta('recurring', r, { wallet: id }); t.DB.go('wallet');
   assert.ok(t.$('.w-back').textContent.includes(t.DB.M(Math.abs(bal - 200000))) && /1 tagihan belum dibayar/.test(front().dataset.other), t.$('.w-back').textContent);
   assert.ok(t.$('.w-back').textContent.trim().length < 55, 'the back is a picture, not a report'); assert.ok(t.$('.wb-bar'));
-  // a card from behind comes to the front and turns
-  const other = t.$('.wstack .wcard:not([aria-current])').dataset.id; await press(t.$('.wstack .wcard:not([aria-current])'), 430); await sleep(450);
-  assert.strictEqual(S.wsel, other); assert.ok(front().classList.contains('flip'));
+  // the menu key (or a right click) on a card from behind
+  const other = t.$('.wstack .wcard:not([aria-current])'), oid = other.dataset.id; other.dispatchEvent(new t.w.Event('contextmenu', { bubbles: true, cancelable: true }));
+  assert.strictEqual(S.wsel, oid); assert.ok(back());
   S.hide = true; t.DB.render(); assert.ok(!/\d{3}/.test(t.$('.w-back').textContent), 'the eye button hides the back too');
-  t.DB.go('hist'); t.DB.go('wallet'); assert.ok(!front().classList.contains('flip')); assert.deepStrictEqual(t.errors, []);
+  t.DB.go('hist'); t.DB.go('wallet'); assert.ok(!back()); click(); assert.strictEqual(S.page, 'hist', 'a plain tap still opens History'); assert.deepStrictEqual(t.errors, []);
 });
 
 // ---------------------------------------------------------------------------

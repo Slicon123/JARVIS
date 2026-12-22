@@ -524,7 +524,7 @@
     if (walletsList(true).length > ws.length || ws.length > 1) html += '<div style="text-align:center;margin-top:6px"><button class="link" data-act="go" data-v="wallets">' + L('Kelola & urutkan wallet', 'Manage & reorder wallets') + '</button></div>';
     return html;
   }
-  // the back of the front card (hold it to turn it over). Bryan chose this one of three on 22 Dec 2026: it must read as a
+  // the back of the front card (drag it sideways to turn it). Bryan chose this one of three on 22 Dec 2026: it must read as a
   // real card, with one figure and few words. Signature panel = the balance minus this wallet's unpaid bills of the month;
   // the box at its end (where a card has its code) = the biggest category; bar = what is free against what the bills take.
   function walletBack(w, b) {

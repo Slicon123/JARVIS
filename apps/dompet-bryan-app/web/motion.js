@@ -8,7 +8,7 @@
    - Sheet: drag the header down to dismiss; a fling closes it with the finger's speed.
    - Wallet stack: the front card tilts under the finger with a moving glare; pulling the stack down at
      the top of the page fans the cards apart and they spring back.
-   - Wallet card: hold it to turn it over; a tap turns it back.
+   - Wallet card: drag it sideways, or hold and move, to turn it with the finger; a tap turns it back.
    - Segmented controls: one thumb slides between options. */
 (function () {
   'use strict';
@@ -259,47 +259,102 @@
   document.addEventListener('pointerup', endTilt);
   document.addEventListener('pointercancel', endTilt);
 
-  // ================= wallet card: hold to turn it over =================
-  // Two halves: the card turns edge-on, changes side while nothing of it shows, and turns on. No 3D layers are kept.
-  var hold = null, turning = false;
+  // ================= wallet card: pick it up and turn it =================
+  // Drag the front card sideways, or hold it and then move: it lifts and turns with the finger, slowly or back and forth.
+  // Let go and it falls to the nearer side; a flick is enough. One loop draws drag, spring and float, so nothing ever jumps.
+  // There is one face at a time: past 90 degrees the other side is shown, turned by 180, so no 3D layers are kept.
+  var press = null, card = null, TURN = 0.72; // TURN: this share of the card's width is half a turn
   function frontCard(id) { return Array.prototype.filter.call(document.querySelectorAll('.wstack .wcard'), function (c) { return c.dataset.id === id; })[0]; }
-  Motion.flip = function (id) {
-    if (turning) return;
-    var S = D.S, on = S.flip !== id, card = frontCard(id), p = 'perspective(900px) rotateY('; if (!card) return;
-    S.flip = on ? id : '';
-    function side() {
-      var c = frontCard(id); if (!c || c.classList.contains('flip') === on) return c;
-      var l = c.getAttribute('aria-label'); c.setAttribute('aria-label', c.dataset.other || l); c.dataset.other = l;
-      c.classList.toggle('flip', on); return c;
-    }
-    var a = anim(card, [{ transform: p + '0deg)' }, { transform: p + (on ? 90 : -90) + 'deg)' }], { duration: 170, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
-    if (!a) { side(); return; }
-    turning = true;
-    setTimeout(function () {
-      var c = side(); a.cancel(); turning = false;
-      if (c) anim(c, [{ transform: p + (on ? -90 : 90) + 'deg)' }, { transform: p + '0deg)' }], { duration: 460, easing: ease('spring') });
-    }, 170);
-  };
-  function turn(id) {
-    if (D.S.wsel === id) { Motion.flip(id); return; }
-    X.ACT.wsel(frontCard(id)); setTimeout(function () { if (D.S.wsel === id) Motion.flip(id); }, RM ? 0 : 400); // a card from behind comes to the front first
+  function side(c, back) {
+    if (c.classList.contains('flip') === back) return;
+    var l = c.getAttribute('aria-label'); c.setAttribute('aria-label', c.dataset.other || l); c.dataset.other = l;
+    c.classList.toggle('flip', back);
+  }
+  function lift(id) { // the card starts to move; it may still be settling from the last time
+    if (card && card.id === id) return card;
+    if (card) drop();
+    var a = D.S.flip === id ? 180 : 0;
+    card = { id: id, el: null, a: a, v: 0, to: a, rx: 0, x: 0, y: 0, up: 0, held: false, gx: 0, gy: 0, t: 0 };
+    if (!RM && canAnimate) requestAnimationFrame(frame);
+    return card;
+  }
+  function wear(c) {
+    c.el = frontCard(c.id); if (!c.el) return;
+    if (c.el.getAnimations) c.el.getAnimations().forEach(function (x) { x.cancel(); });
+    c.el.classList.add('held');
+    c.shine = document.createElement('span'); c.shine.className = 'w-shine'; c.el.appendChild(c.shine);
+  }
+  function drop() {
+    var c = card; card = null; if (!c || !c.el) return;
+    c.el.style.transform = ''; c.el.classList.remove('held'); if (c.shine) c.shine.remove();
+    side(c.el, D.S.flip === c.id);
+  }
+  function near(from, to, dt, tau) { return from + (to - from) * (1 - Math.exp(-dt / tau)); }
+  function frame(t) {
+    var c = card; if (!c) return;
+    if (!c.el || !c.el.isConnected) wear(c); // a sync may have drawn the page again
+    if (!c.el || D.S.wsel !== c.id || D.S.page !== 'wallet') { drop(); return; }
+    var dt = c.t ? Math.min(0.034, Math.max(0.001, (t - c.t) / 1000)) : 0.016; c.t = t;
+    if (c.held) { var n = near(c.a, c.to, dt, 0.028); c.v = near(c.v, (n - c.a) / dt, dt, 0.03); c.a = n; }
+    else for (var i = 0; i < 4; i++) { c.v += (-150 * (c.a - c.to) - 18 * c.v) * dt / 4; c.a += c.v * dt / 4; }
+    c.up = near(c.up, c.held ? 1 : 0, dt, c.held ? 0.07 : 0.12);
+    c.x = near(c.x, c.held ? c.gx * 0.12 : 0, dt, 0.06); c.y = near(c.y, c.held ? Math.max(-26, Math.min(26, c.gy * 0.22)) : 0, dt, 0.06);
+    c.rx = near(c.rx, c.held ? Math.max(-12, Math.min(12, -c.gy * 0.09)) : 0, dt, 0.06);
+    if (!c.held && Math.abs(c.a - c.to) < 0.3 && Math.abs(c.v) < 6 && c.up < 0.01) { drop(); return; }
+    var r = c.a * Math.PI / 180, seen = (((c.a + 90) % 180) + 180) % 180 - 90;
+    side(c.el, Math.cos(r) < 0);
+    c.el.style.transform = 'perspective(900px) translate3d(' + c.x.toFixed(1) + 'px,' + (c.y - 12 * c.up).toFixed(1) + 'px,0) rotateX(' + c.rx.toFixed(2) + 'deg) rotateY(' + seen.toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
+    c.shine.style.transform = 'translateX(' + (seen * 1.15).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, Math.abs(seen) / 28 + 0.25 * c.up).toFixed(2);
+    requestAnimationFrame(frame);
+  }
+  function settle(c, to) {
+    c.held = false; c.to = to;
+    D.S.flip = Math.round(to / 180) % 2 ? c.id : '';
+    if (RM || !canAnimate) { c.el = frontCard(c.id); if (c.el) side(c.el, D.S.flip === c.id); card = null; }
+  }
+  Motion.flip = function (id) { if (!frontCard(id)) return; var c = lift(id); if (!c.held) settle(c, D.S.flip === id ? c.to - 180 : c.to + 180); }; // a tap, the menu key
+  function take() { // from here on the finger has the card
+    var c = lift(press.card); press.on = true; endTilt();
+    c.held = true; c.v = 0; c.to = press.a0 = c.a; c.gx = c.gy = 0; // caught in mid-turn it stops right there
+    press.from = Math.round(c.a / 180) * 180;
   }
   function letGo(e) {
-    if (!hold || (e && e.pointerId !== hold.id)) return;
-    clearTimeout(hold.t);
-    if (hold.done) { eatClick = true; setTimeout(function () { eatClick = false; }, 60); } // lifting the finger is not a tap
-    hold = null;
+    if (!press || (e && e.pointerId !== press.id)) return;
+    var p = press; press = null; clearTimeout(p.t);
+    if (!p.on || !card || card.id !== p.card) return;
+    var c = card, go = c.to - p.from, q = p.pts, last = q[q.length - 1];
+    var v = q.length > 1 && e && e.timeStamp - last[0] < 60 ? (last[1] - q[0][1]) / Math.max(1, last[0] - q[0][0]) : 0; // the finger's own speed, px per ms
+    if (Math.abs(v) > 0.3 && Math.abs(last[1] - p.x) > 18) { go = v > 0 ? Math.max(go, 0) + 90 : Math.min(go, 0) - 90; c.v = Math.max(-900, Math.min(900, v * 400)); }
+    settle(c, Math.abs(go) > 75 && !(e && e.type === 'pointercancel') ? p.from + (go > 0 ? 180 : -180) : p.from);
+    if (p.moved || Date.now() - p.at > 450) { eatClick = true; setTimeout(function () { eatClick = false; }, 60); } // that was not a tap
   }
   document.addEventListener('pointerdown', function (e) {
-    var c = e.target.closest && e.target.closest('.wstack .wcard'); if (!c || e.button > 0 || hold) return;
-    var h = hold = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false };
-    h.t = setTimeout(function () { h.done = true; endTilt(); turn(c.dataset.id); }, 380);
+    var c = e.target.closest && e.target.closest('.wstack .wcard[aria-current="true"]'); if (!c || e.button > 0 || press) return;
+    var p = press = { id: e.pointerId, card: c.dataset.id, w: c.offsetWidth || 360, x: e.clientX, y: e.clientY, at: Date.now(), on: false, moved: false, pts: [[e.timeStamp, e.clientX]] };
+    if (card && card.id === p.card && !card.held) { take(); p.moved = true; return; }
+    p.t = setTimeout(function () { if (press === p && !p.on) take(); }, 240);
   });
-  document.addEventListener('pointermove', function (e) { if (hold && !hold.done && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 9) letGo(e); });
+  document.addEventListener('pointermove', function (e) {
+    var p = press; if (!p || e.pointerId !== p.id) return;
+    var dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.pts.push([e.timeStamp, e.clientX]); while (p.pts.length > 2 && e.timeStamp - p.pts[0][0] > 90) p.pts.shift();
+    if (!p.on) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { clearTimeout(p.t); press = null; return; } // scrolling the page, or fanning the cards
+      p.x = e.clientX; p.y = e.clientY; dx = dy = 0; take(); p.moved = true;
+    }
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) p.moved = true;
+    var turn = dx / (p.w * TURN) * 180, over = Math.abs(turn) - 180;
+    if (over > 0) turn = (turn > 0 ? 1 : -1) * (180 + 30 * (1 - Math.exp(-over / 60))); // past the other side it resists
+    if (card) { card.to = p.a0 + turn; card.gx = dx; card.gy = dy; }
+  });
   document.addEventListener('pointerup', letGo);
   document.addEventListener('pointercancel', letGo);
-  // the phone's own long-press menu stays away; a right click or the menu key turns the card too
-  document.addEventListener('contextmenu', function (e) { var c = e.target.closest && e.target.closest('.wstack .wcard'); if (!c) return; e.preventDefault(); if (!hold) turn(c.dataset.id); });
+  // the phone's own long-press menu stays away; a right click or the menu key turns the card
+  document.addEventListener('contextmenu', function (e) {
+    var c = e.target.closest && e.target.closest('.wstack .wcard'); if (!c) return; e.preventDefault(); if (press) return;
+    if (D.S.wsel !== c.dataset.id) X.ACT.wsel(c); Motion.flip(c.dataset.id);
+  });
 
   var fan = null;
   document.addEventListener('touchstart', function (e) {
@@ -309,12 +364,12 @@
     fan = { st: st, y0: e.touches[0].clientY, x0: e.touches[0].clientX, on: false, r: 0 };
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
+    if (press && press.on) { fan = null; if (e.cancelable) e.preventDefault(); return; } // the card is in the hand: the page stays still
     if (!fan) return;
     var dy = e.touches[0].clientY - fan.y0, dx = e.touches[0].clientX - fan.x0;
     if (!fan.on) {
       if (Math.abs(dy) < 8) return;
       if (dy < 0 || Math.abs(dx) > Math.abs(dy)) { fan = null; return; }
-      if (hold && hold.done) { fan = null; return; }
       fan.on = true; endTilt();
       fan.cards = Array.prototype.slice.call(fan.st.querySelectorAll('.wcard'));
       fan.after = []; for (var s = fan.st.nextElementSibling; s; s = s.nextElementSibling) fan.after.push(s);
