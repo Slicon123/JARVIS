@@ -625,7 +625,7 @@ test('holding a wallet card turns it over: unpaid bills are taken off, a tap tur
   t.DB.go('wallet'); const id = S.wsel, bal = S.bal[id];
   const ev = (type, el, o) => { const e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); el.dispatchEvent(e); };
   const press = async (el, ms) => { ev('pointerdown', el); await sleep(ms); ev('pointerup', el); el.dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(5); };
-  assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-bar') && t.$('.wb-line'), 'no bills, no bar');
+  assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-foot b') && t.$('.wb-holo'), 'no bills, no bill figure');
   await press(front(), 430);
   assert.ok(front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet', 'lifting the finger must not open History');
   assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
@@ -636,7 +636,7 @@ test('holding a wallet card turns it over: unpaid bills are taken off, a tap tur
   ev('pointerdown', front()); ev('pointermove', front(), { clientY: 80 }); await sleep(420); ev('pointerup', front()); assert.ok(!front().classList.contains('flip'));
   await newBill(t, 'Kost', 200000, 25); const r = Object.keys(S.meta.recurring)[0]; t.DB.saveMeta('recurring', r, { wallet: id }); t.DB.go('wallet');
   assert.ok(t.$('.w-back').textContent.includes(t.DB.M(Math.abs(bal - 200000))) && /1 tagihan belum dibayar/.test(front().dataset.other), t.$('.w-back').textContent);
-  assert.ok(t.$('.w-back').textContent.trim().length < 45, 'the back is a picture, not a report'); assert.ok(t.$('.wb-bar'));
+  assert.ok(t.$('.w-back').textContent.trim().length < 55, 'the back is a picture, not a report'); assert.ok(t.$('.wb-bar'));
   // a card from behind comes to the front and turns
   const other = t.$('.wstack .wcard:not([aria-current])').dataset.id; await press(t.$('.wstack .wcard:not([aria-current])'), 430); await sleep(450);
   assert.strictEqual(S.wsel, other); assert.ok(front().classList.contains('flip'));

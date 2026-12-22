@@ -524,39 +524,22 @@
     if (walletsList(true).length > ws.length || ws.length > 1) html += '<div style="text-align:center;margin-top:6px"><button class="link" data-act="go" data-v="wallets">' + L('Kelola & urutkan wallet', 'Manage & reorder wallets') + '</button></div>';
     return html;
   }
-  // the back of the front card (hold it to turn it over): one figure, the rest is drawn (Bryan, 22 Dec 2026: "too much text").
-  // Figure = the balance minus this wallet's unpaid bills of the month. Bar = that split. Ring = the biggest category's
-  // share of the month's spending. Line = the balance over the last 30 days. The words are in the label for a screen reader.
+  // the back of the front card (hold it to turn it over). Bryan chose this one of three on 22 Dec 2026: it must read as a
+  // real card, with one figure and few words. Signature panel = the balance minus this wallet's unpaid bills of the month;
+  // the box at its end (where a card has its code) = the biggest category; bar = what is free against what the bills take.
   function walletBack(w, b) {
-    var ym = thisYM(), td = today();
+    var ym = thisYM();
     var due = billsIn(ym).filter(function (x) { return x.r.type !== 'in' && x.r.wallet === w.id && !x.paid && !x.skip && !x.soon; });
-    var sum = due.reduce(function (s, x) { return s + x.amount; }, 0), left = b - sum, big = M(Math.abs(left)), short = left < 0 && sum > 0;
-    if (left < 0 && !short) big = M(left);
+    var sum = due.reduce(function (s, x) { return s + x.amount; }, 0), left = b - sum, short = left < 0 && sum > 0, big = M(short ? -left : left);
     var name = short ? L('Kurang buat tagihan', 'Short for bills') : left < 0 ? L('Saldo minus', 'Below zero') : L('Bebas dipakai', 'Free to spend');
-    var out = C.summarize(S.flows, function (f) { return f.wallet === w.id && f.date.slice(0, 7) === ym; }), top = topCat(out.byCat.out), share = top ? out.byCat.out[top] / out.out : 0;
-    var free = sum ? Math.max(0, short ? b / sum : left / b) : 1;
-    // walk back from today's balance, one day at a time
-    var N = 30, day = {}, from = C.addDays(td, 1 - N), v = [], i;
-    S.txs.forEach(function (t) {
-      if (t.date <= from || (t.wallet !== w.id && t.toWallet !== w.id)) return;
-      var d = t.date > td ? td : t.date, x = t.type === 'in' ? t.amount : t.type === 'out' ? -t.amount : (t.wallet === w.id ? -t.amount - (t.fee || 0) : 0) + (t.toWallet === w.id ? t.amount : 0);
-      day[d] = (day[d] || 0) + x;
-    });
-    for (i = N - 1, v[i] = b; i > 0; i--) v[i - 1] = v[i] - (day[C.addDays(from, i)] || 0);
-    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
-    function X(i) { return (i / (N - 1) * 400).toFixed(1); }
-    function Y(n) { return hi === lo ? '50.0' : (84 - (n - lo) / (hi - lo) * 74).toFixed(1); }
-    var line = 'M0 ' + Y(v[0]);
-    for (i = 1; i < N; i++) { var m = ((i - 0.5) / (N - 1) * 400).toFixed(1); line += 'C' + m + ' ' + Y(v[i - 1]) + ' ' + m + ' ' + Y(v[i]) + ' ' + X(i) + ' ' + Y(v[i]); }
+    var out = C.summarize(S.flows, function (f) { return f.wallet === w.id && f.date.slice(0, 7) === ym; }).byCat.out, top = topCat(out);
+    var free = b <= 0 ? 0 : short ? b / sum : left / b;
     var said = [name + ' ' + big, due.length ? L(due.length + ' tagihan belum dibayar, ', due.length + (due.length === 1 ? ' unpaid bill, ' : ' unpaid bills, ')) + M(sum) : L('Gak ada tagihan yang menunggu', 'No bills waiting')];
-    if (top) said.push(L('Paling banyak: ', 'Most spent on: ') + esc(catName(top)) + ' ' + M(out.byCat.out[top]));
-    said.push(L('30 hari ini saldo berubah ', 'Balance change in 30 days: ') + MS(b - v[0]));
+    if (top) said.push(L('Paling banyak: ', 'Most spent on: ') + esc(catName(top)) + ' ' + M(out[top]));
     return { said: esc(w.name) + ', ' + said.join('. '),
-      html: '<span class="w-back' + (due.length ? '' : ' calm') + '" aria-hidden="true">' +
-        '<svg class="wb-line" viewBox="0 0 400 100" preserveAspectRatio="none"><defs><linearGradient id="wb-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="' + line + 'V100H0Z" fill="url(#wb-g)"/><path class="wb-l" d="' + line + '"/></svg>' +
-        '<span class="wb-top"><span class="wb-n"><small>' + name + '</small><b class="num' + (big.length > 13 ? ' long' : '') + '">' + big + '</b></span>' +
-        (top ? '<span class="wb-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><circle cx="26" cy="26" r="23" pathLength="100" stroke-dasharray="' + Math.max(2, Math.round(share * 100)) + ' 100"/></svg>' + catIcon(cat(top).icon) + '</span>' : '') + '</span>' +
-        (due.length ? '<span class="wb-row"><span class="wb-bar"><i style="width:' + (free * 100).toFixed(1) + '%"></i></span>' + icon('calclock') + '<b class="num">' + (S.hide ? '•••' : C.compact(sum)) + '</b></span>' : '') + '</span>' };
+      html: '<span class="w-back" aria-hidden="true"><span class="wb-name"><b>' + esc(w.name) + '</b>' + icon('nfc') + '</span>' +
+        '<small class="wb-l">' + name + '</small><span class="wb-sig"><b class="num' + (big.length > 13 ? ' long' : '') + '">' + big + '</b>' + (top ? '<span class="wb-cat">' + catIcon(cat(top).icon) + '</span>' : '') + '</span>' +
+        '<span class="wb-foot"><span class="wb-bar"><i style="width:' + (free * 100).toFixed(1) + '%"></i></span>' + (due.length ? icon('calclock') + '<b class="num">' + (S.hide ? '•••' : C.compact(sum)) + '</b>' : left > 0 ? icon('check') : left < 0 ? icon('alert') : '') + '<span class="wb-holo"></span></span></span>' };
   }
   function walletTx(id) {
     return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
