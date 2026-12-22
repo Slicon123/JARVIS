@@ -255,7 +255,7 @@
   // ================= render shell =================
   var view = document.getElementById('view');
   var lastPage = null;
-  var lastHtml = null, dockHtml = null;
+  var lastHtml = null, dockHtml = null, pageTurn = 1;
   function render() {
     document.documentElement.lang = S.lang;
     var html;
@@ -277,7 +277,8 @@
     lastHtml = html;
     var entering = lastPage !== S.page || S.enter;
     var mo = window.Motion ? window.Motion.before(view, lastPage !== S.page && lastPage !== null) : null;
-    view.className = entering && !reduceMotion ? 'enter' : '';
+    if (lastPage !== S.page) pageTurn = 3 - pageTurn;
+    view.className = entering && !reduceMotion ? 'enter' + (lastPage !== S.page ? ' in' + pageTurn : '') : ''; // the whole-page fade is only for a new page
     lastPage = S.page; S.enter = false;
     var typing = document.activeElement && document.activeElement.id === 'cat-q' ? document.activeElement.selectionStart : -1; // a sync must not close the keyboard mid-word
     view.innerHTML = html;

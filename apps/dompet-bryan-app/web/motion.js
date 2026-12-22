@@ -4,7 +4,7 @@
    - FLIP: keyed elements (wallet cards, bills, transaction rows, page blocks) glide from where they were
      to where the new render put them, on the measured spring. A block that grows is unclipped.
    - Rolling digits: money figures that change roll in, right to left.
-   - Page change: the old page fades out as a ghost while the new one rises in (CSS #view.enter).
+   - Page change: the old page fades out as a ghost first, then the new one fades in (CSS #view.enter).
    - Sheet: drag the header down to dismiss; a fling closes it with the finger's speed.
    - Wallet stack: the front card tilts under the finger with a moving glare; pulling the stack down at
      the top of the page fans the cards apart and they spring back.
@@ -79,9 +79,9 @@
   var Motion = {
     before: function (view, pageChange) {
       if (RM || !canAnimate) return null;
+      var old = document.getElementById('ghost'); if (old) old.remove();
       if (pageChange) {
         // the old page leaves as a picture of itself
-        var old = document.getElementById('ghost'); if (old) old.remove();
         if (view.firstElementChild) {
           // only what is on screen is copied: History can hold a hundred rows nobody sees leave
           var r = view.getBoundingClientRect(), g = view.cloneNode(false), vh = window.innerHeight || 800, top = null;
@@ -94,6 +94,7 @@
           g.setAttribute('aria-hidden', 'true');
           var cs = getComputedStyle(view);
           g.style.cssText = 'box-sizing:border-box;top:' + (top === null ? 0 : top) + 'px;left:' + r.left + 'px;width:' + r.width + 'px;margin:0;padding:0 ' + cs.paddingRight + ' 0 ' + cs.paddingLeft;
+          g.style.setProperty('--o', cs.opacity); // tapped again while the page was still fading in: leave from there, no flash
           document.body.appendChild(g);
           g.addEventListener('animationend', function () { g.remove(); });
           setTimeout(function () { g.remove(); }, 3000);

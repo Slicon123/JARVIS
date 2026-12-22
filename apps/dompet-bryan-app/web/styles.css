@@ -77,13 +77,19 @@ input, select, textarea { font: inherit; color: inherit; }
 #view { overflow-x: clip; padding: calc(var(--sa-t) + 14px) 16px calc(var(--sa-b) + 132px); max-width: 560px; margin: 0 auto; }
 /* backwards, never both: a finished animation that still fills keeps its own drawing layer, and the wallet page
    was drawn in 50 layers per frame because of it (measured 22 Dec 2026) */
-#view.enter > * { animation: rise .4s var(--spring) backwards; }
+/* page change, one after the other: the old page (#ghost) is gone in 90 ms, only then the new one fades in. Two titles
+   are never on screen together (Bryan, 22 Dec 2026). The page fades as one piece, its blocks only glide up. */
+#view.in1 { animation: pageIn1 .2s ease-out .09s backwards; } #view.in2 { animation: pageIn2 .2s ease-out .09s backwards; }
+@keyframes pageIn1 { from { opacity: 0; } } @keyframes pageIn2 { from { opacity: 0; } } /* two names, used in turn: the same name would not play again */
+#view.enter > * { animation: lift .36s var(--spring) backwards; }
+@keyframes lift { from { transform: translateY(12px); } }
+#view.enter > .ph { animation: none; } /* the title and its buttons stay put */
 #view.enter > *:nth-child(n+9) { animation: none; } /* below the fold: nobody sees it arrive */
 #view.enter > .wstack { animation: none; } /* its cards deal themselves */
-#view.enter > *:nth-child(2) { animation-delay: .02s; } #view.enter > *:nth-child(3) { animation-delay: .04s; } #view.enter > *:nth-child(4) { animation-delay: .06s; }
-#view.enter > *:nth-child(5) { animation-delay: .08s; } #view.enter > *:nth-child(n+6) { animation-delay: .1s; }
+#view.enter > *:nth-child(2) { animation-delay: .09s; } #view.enter > *:nth-child(3) { animation-delay: .105s; } #view.enter > *:nth-child(4) { animation-delay: .12s; }
+#view.enter > *:nth-child(5) { animation-delay: .135s; } #view.enter > *:nth-child(n+6) { animation-delay: .15s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { #view.enter > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #view.in1, #view.in2, #view.enter > * { animation: none; } }
 
 .ph { display: flex; align-items: center; gap: 10px; min-height: 64px; margin: 4px 0 18px; }
 .ph-title { display: inline-flex; align-items: center; gap: 8px; font-size: 38px; font-weight: 800; letter-spacing: -.035em; line-height: 1; padding: 6px 2px; min-height: 48px; }
@@ -219,8 +225,8 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 .wcard:active:not(.tilt) { transform: scale(.975); transition-duration: .12s; transition-timing-function: cubic-bezier(.3, 0, .5, 1); }
 .wcard.tilt { transition: transform .12s linear; }
-#view.enter .wcard:not(.add) { animation: deal .46s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
-@keyframes deal { from { opacity: 0; transform: translateY(36px); } }
+#view.enter .wcard:not(.add) { animation: deal .46s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 25ms + 90ms); }
+@keyframes deal { from { transform: translateY(28px); } }
 .wcard .w-top { position: absolute; left: 20px; right: 20px; top: 0; height: var(--peek); display: flex; align-items: center; gap: 12px; z-index: 1; }
 .wcard .w-name { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wcard .w-val { flex: none; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
@@ -257,7 +263,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .donut-wrap { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 400 / 320; }
 .donut-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .donut-seg { cursor: pointer; transition: opacity .35s ease, stroke-width .45s var(--bounce); }
-#view.enter .donut-seg { stroke-dasharray: 1 1; animation: draw .6s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+#view.enter .donut-seg { stroke-dasharray: 1 1; animation: draw .6s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 30ms + 110ms); }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 #view.enter .dlabel { animation: rise .4s var(--spring) backwards; animation-delay: .2s; }
 .donut-wrap.has-sel .donut-seg:not(.on) { opacity: .28; }
@@ -631,8 +637,9 @@ html.sheet-open #toast { bottom: auto; top: calc(var(--sa-t) + 10px); }
 /* content fades under the status bar instead of cutting off */
 body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 22px); z-index: 20; pointer-events: none;
   background: linear-gradient(var(--bg) 45%, color-mix(in srgb, var(--bg) 0%, transparent)); }
-#ghost { position: fixed; z-index: 1; pointer-events: none; animation: ghostOut .2s cubic-bezier(.4, 0, 1, 1) both; }
-@keyframes ghostOut { to { opacity: 0; transform: scale(.975) translateY(-6px); } }
+#ghost { position: fixed; z-index: 1; pointer-events: none; animation: ghostOut .09s linear both; }
+#ghost * { animation: none !important; } /* a copy must not replay rolling digits or an opening bill */
+@keyframes ghostOut { from { opacity: var(--o, 1); } to { opacity: 0; } }
 .bill.open .bill-x { animation: rise .4s var(--spring) .04s backwards; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
