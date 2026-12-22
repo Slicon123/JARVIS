@@ -268,13 +268,16 @@
     var mo = window.Motion ? window.Motion.before(view, lastPage !== S.page && lastPage !== null) : null;
     view.className = entering && !reduceMotion ? 'enter' : '';
     lastPage = S.page; S.enter = false;
+    var typing = document.activeElement && document.activeElement.id === 'cat-q' ? document.activeElement.selectionStart : -1; // a sync must not close the keyboard mid-word
     view.innerHTML = syncPill() + html;
+    if (typing >= 0 && S.page === 'cats') { var q = document.getElementById('cat-q'); q.focus({ preventScroll: true }); q.setSelectionRange(typing, typing); }
     renderDock();
     if (mo) window.Motion.after(mo);
     S.flashId = null;
   }
   function hasData() { return walletsList(true).length > 0; }
   function go(page, opts) {
+    if (page !== S.page) S.catQ = '';
     S.page = page; LS.set('page', page); S.enter = true; S.menu = null;
     if (opts) for (var k in opts) S[k] = opts[k];
     render(); window.scrollTo(0, 0);
@@ -884,14 +887,20 @@
     }).join('') + '</div>';
     return html + '<div style="text-align:center;margin-top:16px"><button class="btn soft" data-act="debt-new">' + icon('plus', 'sm') + L('Catat utang-piutang', 'Add a debt') + '</button></div>';
   }
-  function viewCats() {
+  // typing redraws only this list, so the keyboard stays up
+  function catBlocks() {
+    var q = (S.catQ || '').trim().toLowerCase();
     function block(type, title) {
-      var all = catsList(type, true);
+      var all = catsList(type, true).filter(function (c) { return !q || catName(c.id, c).toLowerCase().indexOf(q) >= 0; });
+      if (q && !all.length) return '';
       return '<div class="sec-h"><b>' + title + '</b><button class="link" data-act="cat-new" data-v="' + type + '">' + L('+ Tambah', '+ Add') + '</button></div><div class="rows">' + all.map(function (c) {
         return '<button class="li" data-act="cat-edit" data-id="' + esc(c.id) + '"' + (c.archived ? ' style="opacity:.5"' : '') + '><span class="tile" style="--c:' + cvar(0) + '">' + catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(catName(c.id, c)) + '</div>' + (c.archived ? '<div class="li-s">' + L('Diarsipkan', 'Archived') + '</div>' : '') + '</div>' + icon('chevr') + '</button>';
       }).join('') + '</div>';
     }
-    return header(L('Kategori', 'Categories'), { back: true }) + block('out', L('Pengeluaran', 'Expenses')) + block('in', L('Pemasukan', 'Income'));
+    return block('out', L('Pengeluaran', 'Expenses')) + block('in', L('Pemasukan', 'Income')) || '<p class="w-none">' + L('Gak ada kategori “', 'No category “') + esc(S.catQ.trim()) + '”.</p>';
+  }
+  function viewCats() {
+    return header(L('Kategori', 'Categories'), { back: true }) + '<label class="find">' + icon('search') + '<input id="cat-q" type="search" enterkeyhint="search" autocomplete="off" data-input="cat-q" value="' + esc(S.catQ || '') + '" placeholder="' + L('Cari kategori', 'Search categories') + '" aria-label="' + L('Cari kategori', 'Search categories') + '"></label><div id="cat-list">' + catBlocks() + '</div>';
   }
   function viewWallets() {
     var all = walletsList(true);
@@ -1028,6 +1037,6 @@
     rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
     rebuild: rebuild, render: render, renderDock: renderDock, go: go, applyTheme: applyTheme, walletsList: walletsList, catsList: catsList, liveList: liveList, cat: cat, catName: catName, wname: wname, kindLabel: kindLabel,
     settings: settings, autoCfg: autoCfg, saveTx: saveTx, patchTx: patchTx, saveMeta: saveMeta, saveSettings: saveSettings, saveAuto: saveAuto,
-    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, billColor: billColor, nextBillColor: nextBillColor, monogram: monogram, budgetRows: budgetRows
+    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, catBlocks: catBlocks, billColor: billColor, nextBillColor: nextBillColor, monogram: monogram, budgetRows: budgetRows
   };
 })();

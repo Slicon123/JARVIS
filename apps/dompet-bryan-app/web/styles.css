@@ -164,6 +164,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .delta.flat { color: var(--ink-2); background: var(--card-2); }
 .delta .ic { width: 15px; height: 15px; stroke-width: 2.6; }
 .mt { margin-top: 12px; }
+.find { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 6px; padding: 0 20px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
+.find input { flex: 1; min-width: 0; min-height: 52px; border: 0; background: none; font-size: 16px; color: var(--ink); outline: none; }
+.find:focus-within { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); }
 .sec-h { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 6px 10px; font-size: 17px; color: var(--ink-2); }
 .sec-h b { color: var(--ink); font-size: 19px; font-weight: 700; }
 .link { color: var(--blue); font-weight: 600; font-size: 15px; padding: 8px 4px; }

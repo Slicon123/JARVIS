@@ -931,6 +931,7 @@
     var el = e.target, k = el.dataset.input;
     if (k === 'money') { var pos = el.value.length - el.selectionStart; el.value = C.formatInput(el.value); try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (x) { /* number input */ } if (el.id === 'p-amt') { el.style.width = Math.max(4, el.value.length + 1) + 'ch'; fitBig(); } }
     else if (k === 't-date') { var v = document.getElementById('t-more-v'); if (v && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) v.textContent = D.dayHead(el.value); }
+    else if (k === 'cat-q') { S.catQ = el.value; document.getElementById('cat-list').innerHTML = D.catBlocks(); }
     if (ctx && ctx.expr != null && sheet.contains(el)) keepDraft();
   });
   // laptop keyboard on the number pad
