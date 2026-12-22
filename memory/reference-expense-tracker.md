@@ -100,6 +100,10 @@ Related: [[feedback-self-correct-and-verify]]
 - Summary is one shared card (`sumBox` in `web/app.js`) on Dompet and Tagihan.
 - He approved the design; it shipped with the persona fixes as OTA 2026.12.22.1. The six persona ideas were shown as before/after pictures first, then he approved all six: OTA 2026.12.22.2, one commit each ("Montra ide 1"–"6"): dock names, "Semua" lists, due bills and total above the cards, no automatic red on bills, search in Kategori. For design ideas, before/after pictures made from the real app work well for him.
 
+**Montra smoothness (22 December 2026, his feedback on the phone).** Round buttons: one solid face, one soft shadow, never a border or inner light line (he saw two rings and called it messy). He also felt the app got heavier.
+- No `backdrop-filter`, no `will-change` on cards, entrance animations fill `backwards`, never `both`: finished `both` animations made Dompet draw 50 layers per frame.
+- After a visual change, compare speed old against new before releasing (headless Chrome, 4x slower CPU); a fast laptop hides it.
+
 **Montra bill model (22 December 2026, commit `2e0183c`).** A payment stores `period`, the due date it settles; unpaid months stay visible as late.
 - `lastDone` alone no longer counts as proof of payment. It and `next` are still written only so Dompet Bryan keeps working.
 - Checked read-only against his real bills the same day: nothing turned late by the change.
