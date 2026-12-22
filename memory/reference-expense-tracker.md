@@ -98,4 +98,9 @@ Related: [[feedback-self-correct-and-verify]]
 - Wallets look like a real debit card: chip, contactless mark, balance where the number sits, DEBIT / E-WALLET bottom right. Never show an invented card number or a bank logo.
 - Bills are not debit cards: one flat solid colour, every closed box the same height (96 px).
 - Summary is one shared card (`sumBox` in `web/app.js`) on Dompet and Tagihan.
-- Not released over the air until he approves the design. After that he wants a stress test of the app with personas (a student, a working person and others).
+- He approved the design; it shipped with the persona fixes as OTA 2026.12.22.1. Ideas from the persona test that change the approved look need his yes first: dock labels, a "Semua" grid for categories/wallets, due bills above the cards, total above the card stack, no red in the automatic bill colours, search in Kategori.
+
+**Montra bill model (22 December 2026, commit `2e0183c`).** A payment stores `period`, the due date it settles; unpaid months stay visible as late.
+- `lastDone` alone no longer counts as proof of payment. It and `next` are still written only so Dompet Bryan keeps working.
+- Checked read-only against his real bills the same day: nothing turned late by the change.
+- `npm test` runs 4 parallel parts; `node test/run.js <words>` runs only tests whose name matches.
