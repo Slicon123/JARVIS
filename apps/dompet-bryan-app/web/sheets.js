@@ -302,7 +302,7 @@
     var r = id ? S.meta.recurring[id] : null, ws = D.walletsList();
     if (!ws.length) { toast(L('Bikin wallet dulu.', 'Make a wallet first.')); return; }
     var type = r ? r.type : 'out', freq = r && r.freq === 'days' ? 'days' : 'monthly', wSel = r ? r.wallet : ws[0].id;
-    var day = r && r.day ? r.day : +D.today().slice(8, 10), bc = r ? Math.max(0, D.BILL_HEX.indexOf(D.billColor({ id: id, bc: r.bc }))) : (D.liveList(S.meta.recurring).length % D.BILL_HEX.length);
+    var day = r && r.day ? r.day : +D.today().slice(8, 10), bc = r ? Math.max(0, D.BILL_HEX.indexOf(D.billColor({ id: id, bc: r.bc }))) : D.nextBillColor();
     var dayOpts = ''; for (var d = 1; d <= 31; d++) dayOpts += '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + L('Tanggal ' + d, 'Day ' + d) + '</option>';
     var body = D.segHtml('rtype', [['out', L('Pengeluaran', 'Expense')], ['in', L('Pemasukan', 'Income')]], type, L('Jenis', 'Type'), 'r-type') +
       '<div class="field"><label for="r-note">' + L('Nama', 'Name') + '</label><input class="input" id="r-note" name="note" maxlength="60" autocomplete="off" value="' + esc(r ? r.note : '') + '" placeholder="Kost, Catering, Spotify"' + (r ? '' : ' data-autofocus') + '>' + D.errEl('r-note') + '</div>' +

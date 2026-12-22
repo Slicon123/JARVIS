@@ -121,6 +121,8 @@
   var WC = [['merah', 'Merah tua', 'Deep red'], ['biru', 'Biru malam', 'Night blue'], ['oranye', 'Oranye tua', 'Deep orange'], ['grafit', 'Grafit', 'Graphite'], ['hijau', 'Hijau', 'Green'], ['teal', 'Tosca', 'Teal'], ['ungu', 'Ungu', 'Purple'], ['pink', 'Pink', 'Pink']];
   var SLOT_HEX = ['#8E8E96', '#3D74D4', '#E07043', '#3AA58F', '#E2A232', '#DB7EA2', '#3A8A2C', '#5A47C8', '#D2504C'];
   var BILL_HEX = ['#3FA27A', '#D73E3E', '#4CB463', '#2F5FC7', '#1C2A8C', '#E23B46', '#3B6EA8', '#4AA3DE', '#2D4B9A', '#D27C5E', '#3349C8', '#8E5BD0', '#E08A2E', '#2E2E33'];
+  // colours a bill may get by itself: no reds and no brick, because red means late. They can still be picked by hand.
+  var BILL_AUTO = [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13];
   var CAT_ICONS = ['utensils', 'coffee', 'bus', 'car', 'home', 'zap', 'wifi', 'book', 'bag', 'shirt', 'heart', 'dumbbell', 'film', 'receipt', 'gift', 'plane', 'coins', 'briefcase', 'laptop', 'piggy', 'smartphone', 'wallet', 'tag', 'dots'];
   var SUGGEST = [['Cash', 'cash', 'hijau'], ['BCA', 'bank', 'biru'], ['GoPay', 'ewallet', 'teal'], ['ShopeePay', 'ewallet', 'oranye'], ['OVO', 'ewallet', 'ungu'], ['DANA', 'ewallet', 'biru'], ['BRI', 'bank', 'biru'], ['Mandiri', 'bank', 'oranye'], ['Tabungan', 'tabungan', 'grafit']];
   var DEF_CATS = {
@@ -682,7 +684,13 @@
   }
 
   // ================= Tagihan =================
-  function billColor(r) { if (r.bc != null && BILL_HEX[r.bc]) return BILL_HEX[r.bc]; var h = 0, id = String(r.id || r.note || ''); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return BILL_HEX[h % BILL_HEX.length]; } // no card colour picked: a steady one from the bill's id, not its category
+  function billColor(r) { if (r.bc != null && BILL_HEX[r.bc]) return BILL_HEX[r.bc]; var h = 0, id = String(r.id || r.note || ''); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; var n = h % BILL_HEX.length; return BILL_HEX[BILL_AUTO.indexOf(n) < 0 ? BILL_AUTO[h % BILL_AUTO.length] : n]; } // no card colour picked: a steady one from the bill's id, not its category
+  // the colour a new bill starts with: the first one no other bill has yet
+  function nextBillColor() {
+    var bills = liveList(S.meta.recurring), used = bills.map(billColor);
+    for (var i = 0; i < BILL_AUTO.length; i++) if (used.indexOf(BILL_HEX[BILL_AUTO[i]]) < 0) return BILL_AUTO[i];
+    return BILL_AUTO[bills.length % BILL_AUTO.length];
+  }
   function monogram(s) { var w = String(s || '?').trim().split(/\s+/); return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : String(s || '?').slice(0, 2)).toUpperCase(); }
   // the bills to show for month ym. This month also carries the unpaid ones from earlier months (carried), and a
   // new bill whose first due date is still in a later month (soon), so neither silently disappears.
@@ -1008,6 +1016,6 @@
     rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
     rebuild: rebuild, render: render, renderDock: renderDock, go: go, applyTheme: applyTheme, walletsList: walletsList, catsList: catsList, liveList: liveList, cat: cat, catName: catName, wname: wname, kindLabel: kindLabel,
     settings: settings, autoCfg: autoCfg, saveTx: saveTx, patchTx: patchTx, saveMeta: saveMeta, saveSettings: saveSettings, saveAuto: saveAuto,
-    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, billColor: billColor, monogram: monogram, budgetRows: budgetRows
+    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, billColor: billColor, nextBillColor: nextBillColor, monogram: monogram, budgetRows: budgetRows
   };
 })();
