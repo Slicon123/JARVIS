@@ -626,7 +626,7 @@ test('dragging a wallet card turns it: past half way it stays on the back, a tap
   const ev = (type, o) => { const el = front(), e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); Object.defineProperty(e, 'timeStamp', { value: clock += step }); el.dispatchEvent(e); };
   let clock = 0, step = 100; // ms between two touch events
   const click = () => front().dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true }));
-  const drag = async (dx, dy = 0) => { ev('pointerdown'); for (let i = 1; i <= 5; i++) ev('pointermove', { clientX: 50 + dx * i / 5, clientY: 50 + dy * i / 5 }); ev('pointerup', { clientX: 50 + dx, clientY: 50 + dy }); if (!dy) click(); await sleep(70); }; // a phone sends no click after a scroll
+  const drag = async (dx, dy = 0, hold = 0) => { ev('pointerdown'); if (hold) await sleep(hold); for (let i = 1; i <= 5; i++) ev('pointermove', { clientX: 50 + dx * i / 5, clientY: 50 + dy * i / 5 }); ev('pointerup', { clientX: 50 + dx, clientY: 50 + dy }); if (!dy || hold) click(); await sleep(70); }; // a phone sends no click after a scroll
   assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-foot b') && t.$('.wb-duo'), 'no bills, no bill figure');
   await drag(60); assert.ok(!back(), 'a small turn falls back'); assert.strictEqual(S.page, 'wallet', 'letting go is not a tap');
   await drag(230); assert.ok(back()); assert.strictEqual(S.page, 'wallet'); assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
@@ -635,6 +635,8 @@ test('dragging a wallet card turns it: past half way it stays on the back, a tap
   await drag(-230); assert.ok(!back(), 'and dragged back again'); await drag(-230); assert.ok(back(), 'either way round works');
   ev('pointerdown'); ev('pointerup'); click(); await sleep(70); assert.ok(!back()); assert.strictEqual(S.page, 'wallet', 'a tap on the back shows the front'); assert.ok(/saldo/.test(front().getAttribute('aria-label')));
   await drag(20, 200); assert.ok(!back(), 'up and down is scrolling');
+  await drag(130, 130); assert.ok(back(), 'slantwise'); await drag(-130, 130); assert.ok(!back(), 'the other slant');
+  await drag(0, -190, 300); assert.ok(back(), 'held first, it also turns upwards'); await drag(10, 190, 300); assert.ok(!back(), 'and downwards'); assert.strictEqual(S.page, 'wallet');
   ev('pointerdown'); await sleep(500); ev('pointerup'); click(); await sleep(70); assert.ok(!back() && S.page === 'wallet', 'holding still only lifts it');
   await newBill(t, 'Kost', 200000, 25); const r = Object.keys(S.meta.recurring)[0]; t.DB.saveMeta('recurring', r, { wallet: id }); t.DB.go('wallet');
   assert.ok(t.$('.w-back').textContent.includes(t.DB.M(Math.abs(bal - 200000))) && /1 tagihan belum dibayar/.test(front().dataset.other), t.$('.w-back').textContent);
