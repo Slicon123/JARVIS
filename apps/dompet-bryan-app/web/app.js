@@ -118,7 +118,7 @@
   // ================= language + constants =================
   function L(id, en) { return S.lang === 'en' ? en : id; }
   var WK = { cash: [['Cash', 'Cash'], 'banknote'], bank: [['Bank', 'Bank'], 'landmark'], ewallet: [['E-wallet', 'E-wallet'], 'smartphone'], tabungan: [['Tabungan', 'Savings'], 'piggy'], lainnya: [['Lainnya', 'Other'], 'wallet'] };
-  var WC = [['merah', 'Merah tua', 'Deep red'], ['biru', 'Biru malam', 'Night blue'], ['oranye', 'Oranye tua', 'Deep orange'], ['grafit', 'Grafit', 'Graphite'], ['hijau', 'Hijau', 'Green'], ['teal', 'Tosca', 'Teal'], ['ungu', 'Pelangi', 'Prism'], ['pink', 'Pink', 'Pink']];
+  var WC = [['merah', 'Merah tua', 'Deep red'], ['biru', 'Biru malam', 'Night blue'], ['oranye', 'Oranye tua', 'Deep orange'], ['grafit', 'Grafit', 'Graphite'], ['hijau', 'Hijau', 'Green'], ['teal', 'Tosca', 'Teal'], ['ungu', 'Ungu', 'Purple'], ['pink', 'Pink', 'Pink']];
   var SLOT_HEX = ['#8E8E96', '#3D74D4', '#E07043', '#3AA58F', '#E2A232', '#DB7EA2', '#3A8A2C', '#5A47C8', '#D2504C'];
   var BILL_HEX = ['#3FA27A', '#D73E3E', '#4CB463', '#2F5FC7', '#1C2A8C', '#E23B46', '#3B6EA8', '#4AA3DE', '#2D4B9A', '#D27C5E', '#3349C8', '#8E5BD0', '#E08A2E', '#2E2E33'];
   var CAT_ICONS = ['utensils', 'coffee', 'bus', 'car', 'home', 'zap', 'wifi', 'book', 'bag', 'shirt', 'heart', 'dumbbell', 'film', 'receipt', 'gift', 'plane', 'coins', 'briefcase', 'laptop', 'piggy', 'smartphone', 'wallet', 'tag', 'dots'];
