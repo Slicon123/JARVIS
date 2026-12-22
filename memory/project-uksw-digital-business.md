@@ -38,3 +38,16 @@ old→new paths are in `Kuliah\_Catatan pindah 2026-10-06.csv`.
 Related: [[user-bryan-profile]]
 
 **17 Dec 2026:** Bryan says all semester 1 tugas are done (TAS PMB and the PAK makalah included). Only grades and the Semester Antara SIASAT dates (7, 11, 14–16 Jan 2027; classes from 18 Jan) are pending.
+
+**Semester Antara 2026/2027 (given 22 Dec 2026, from his Form Perwalian):** 18 Jan to 12 Mar 2027, 8 weeks (his words).
+This is the planned pick; SIASAT adjustment 11–16 Jan can still change it. Rooms not known yet.
+
+| Course | Day | Time |
+| --- | --- | --- |
+| Digital Entrepreneurship (BD201A) | Senin, Kamis | 10–13 |
+| Digital Content Creation I (BD203A) | Rabu, Jumat | 10–13 |
+| Pengantar Akuntansi (BD216A) | Kamis, Jumat | 13–15 |
+
+National holidays (SKB 3 Menteri 2027) wipe out all of week 8: Nyepi 8 Mar, Idul Fitri 10–11 Mar, cuti bersama 9 and
+12 Mar. So the last real session is Jumat 5 Mar unless campus moves it. Jumat 5 Feb is cuti bersama Imlek: ask whether
+class runs. UKSW's own academic calendar was not checked. Phone widget: [[reference-jadwal-kuliah-widget]].
