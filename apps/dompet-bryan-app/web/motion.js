@@ -36,7 +36,9 @@
     Array.prototype.forEach.call(view.querySelectorAll(DEEP), function (el) {
       var k = deepKey(el); if (!k || out[k]) return;
       var r = el.getBoundingClientRect();
-      out[k] = { el: el, x: r.left, y: r.top, w: r.width, h: r.height, vis: r.bottom > -40 && r.top < vh + 40 }; n++;
+      var cut = el._cut ? /inset\(\S+px \S+px ([\d.]+)px/.exec(getComputedStyle(el).clipPath) : null; // still opening or closing: what counts is the height he sees
+      out[k] = { el: el, x: r.left, y: r.top, w: r.width, h: r.height - (cut ? +cut[1] : 0), vis: r.bottom > -40 && r.top < vh + 40 }; n++;
+      if (el._cut) out[k].fade = +getComputedStyle(el.querySelector('.bill-x')).opacity;
     });
     // top-level blocks that hold no keyed element move as a whole
     Array.prototype.forEach.call(view.children, function (el, i) {
@@ -75,6 +77,19 @@
       frag.appendChild(s); changed++;
     }
     if (changed) node.parentNode.replaceChild(frag, node);
+  }
+
+  // A bill closes the way it opened: its details stay drawn while the lower edge comes up, together with the cards below it.
+  // The new layout is already in place (the extra height is taken back by a negative margin), so nothing else moves twice.
+  function shut(el, dx, dy, h, b, sp) {
+    var rad = getComputedStyle(el).borderTopLeftRadius || '0px', x = el.querySelector('.bill-x');
+    el.classList.add('shut');
+    var full = el.getBoundingClientRect().height; el.style.marginBottom = (h - full) + 'px';
+    var go = anim(el, [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', clipPath: 'inset(0 0 ' + Math.max(0, full - b.h) + 'px 0 round ' + rad + ')' }, { transform: 'none', clipPath: 'inset(0 0 ' + (full - h) + 'px 0 round ' + rad + ')' }], { duration: 560, easing: sp, fill: 'forwards' });
+    var fade = null, end = function () { el._cut = false; el.classList.remove('shut'); el.style.marginBottom = ''; [go, fade].forEach(function (q) { if (q) q.cancel(); }); };
+    if (!go) { end(); return; }
+    el._cut = true; go.onfinish = end;
+    fade = anim(x, [{ opacity: b.fade === undefined ? 1 : b.fade, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
   }
 
   var Motion = {
@@ -118,6 +133,7 @@
         var dx = b.x - a.x, dy = b.y - a.y, dh = b.h - a.h;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dh) < 1) return;
         if (!a.vis && !b.vis) return;
+        if (dh > 1 && k.charAt(0) === 'b') { shut(el, dx, dy, a.h, b, sp); return; }
         var t0 = 'translate(' + dx + 'px,' + dy + 'px)';
         var kf;
         if (k.charAt(0) === 'w' && dy < -40 && el.getAttribute('aria-current') === 'true') {
@@ -133,7 +149,8 @@
           kf[0].clipPath = 'inset(0 0 ' + (-dh) + 'px 0 round ' + rad + ')';
           kf[1].clipPath = 'inset(0 0 0 0 round ' + rad + ')';
         }
-        anim(el, kf, { duration: 560, easing: sp });
+        var go = anim(el, kf, { duration: 560, easing: sp });
+        if (go && kf[0].clipPath && k.charAt(0) === 'b') { el._cut = true; go.onfinish = function () { el._cut = false; }; }
       });
       var nr = rolls(view);
       Object.keys(nr).forEach(function (k) {

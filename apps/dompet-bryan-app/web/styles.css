@@ -367,7 +367,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .status-p.now, .status-p.late { background: #fff; color: #111; }
 .status-p.late { color: #B3261E; }
 .bill-x { display: none; position: relative; padding: 0 18px 18px; }
-.bill.open .bill-x { display: block; }
+.bill.open .bill-x, .bill.shut .bill-x { display: block; }
+.bill.shut .bill-x { pointer-events: none; } /* closing (motion.js) */
 .bill-x dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 0; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, .3); }
 .bill-x dl > div { min-width: 0; }
 .bill-x dt { font-size: 14px; }
