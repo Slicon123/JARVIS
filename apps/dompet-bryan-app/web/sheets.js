@@ -6,8 +6,11 @@
 
   // ================= toast =================
   var toastTimer = null;
+  function clearToast() { clearTimeout(toastTimer); document.getElementById('toast').innerHTML = ''; toast.action = null; }
   function toast(msg, action, kind) {
     var box = document.getElementById('toast');
+    // the phone refused the write: never say "Tersimpan"
+    if (store.state.full && kind !== 'error') { msg = L('Penyimpanan HP penuh. Perubahan ini belum tersimpan.', 'The phone’s storage is full. This change is not saved.'); action = null; kind = 'error'; }
     box.innerHTML = '<div class="toast' + (kind === 'error' ? ' err' : '') + '"><span class="grow">' + esc(msg) + '</span>' + (action ? '<button data-act="toast-act">' + esc(action.label) + '</button>' : '') + '</div>';
     toast.action = action || null;
     clearTimeout(toastTimer);
@@ -18,31 +21,50 @@
   var sheet = document.getElementById('sheet'), sheetScrim = document.getElementById('sheet-scrim'), ctx = null, lastFocus = null;
   function openSheet(o) {
     lastFocus = document.activeElement;
+    clearToast(); // an old toast would sit over the form and catch taps meant for it
     ctx = o.ctx || {}; ctx.submit = o.submit || null; ctx.kind = o.kind || '';
     sheet.className = o.cls || '';
     sheet.innerHTML = '<form id="sheet-form" novalidate><div class="sh-top"><button type="button" class="sh-x" data-act="sheet-close" aria-label="' + L('Tutup', 'Close') + '">' + icon('x') + '</button>' +
       '<h2 id="sheet-title">' + esc(o.title || '') + '</h2>' + (o.submit && o.ok !== false ? '<button type="submit" class="sh-ok" aria-label="' + L('Simpan', 'Save') + '">' + icon('check') + '</button>' : '<span style="width:52px"></span>') + '</div>' +
       (o.head || '') + '<div class="sh-body">' + (o.body || '') + '</div>' + (o.foot ? '<div class="sh-foot">' + o.foot + '</div>' : '') + '</form>';
     sheetScrim.classList.add('on'); document.documentElement.classList.add('sheet-open');
-    requestAnimationFrame(function () { sheet.classList.add('on'); });
+    requestAnimationFrame(function () { if (ctx) sheet.classList.add('on'); });
+    showPicked();
     var af = sheet.querySelector('[data-autofocus]');
-    setTimeout(function () { (af || sheet.querySelector('.sh-x')).focus({ preventScroll: true }); }, reduceMotion ? 0 : 260);
+    setTimeout(function () { var el = ctx && ((af && sheet.contains(af) && af) || sheet.querySelector('.sh-x')); if (el) el.focus({ preventScroll: true }); }, reduceMotion ? 0 : 260);
   }
   function closeSheet() {
-    if (!sheet.classList.contains('on')) return;
+    if (!ctx) return; // not the 'on' class: that one arrives a frame after opening
+    var left = readDraft();
     sheet.classList.remove('on'); sheetScrim.classList.remove('on'); document.documentElement.classList.remove('sheet-open');
     var c = ctx; ctx = null;
     if (c && c.onClose) c.onClose();
-    setTimeout(function () { if (!sheet.classList.contains('on')) sheet.innerHTML = ''; }, 380);
+    if (left) { D.LS.set('draft', left); offerDraft(L('Isian belum disimpan.', 'This entry isn’t saved.')); }
+    setTimeout(function () { if (!ctx) sheet.innerHTML = ''; }, 380);
     if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
   }
-  function sheetOpen() { return sheet.classList.contains('on'); }
+  // the chosen chip of a sideways row is always in view, so nobody saves to a wallet they can't see
+  function showPicked() {
+    sheet.querySelectorAll('.chips.scroll').forEach(function (box) {
+      var on = box.querySelector('input:checked'); if (!on) return;
+      var b = box.getBoundingClientRect(), r = on.parentNode.getBoundingClientRect();
+      if (r.left < b.left || r.right > b.right) box.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+    });
+  }
+  // a large amount shrinks until the whole figure fits
+  function fitBig() {
+    var box = sheet.querySelector('.amt-big'); if (!box) return;
+    box.style.fontSize = '';
+    var w = box.clientWidth, need = 4; Array.prototype.forEach.call(box.children, function (c) { need += c.offsetWidth; });
+    if (w && need > w) box.style.fontSize = Math.floor(parseFloat(getComputedStyle(box).fontSize) * w / need) + 'px';
+  }
+  function sheetOpen() { return !!ctx; }
   function setErr(form, id, msg) { var el = form.querySelector('#' + id + '-err'); if (!el) return; el.querySelector('span').textContent = msg || ''; el.classList.toggle('on', !!msg); }
   function clearErrs(form) { form.querySelectorAll('.err.on').forEach(function (e) { e.classList.remove('on'); }); }
   function firstErr(form) { var e = form.querySelector('.err.on'); if (e) e.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
   function radioVal(form, name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function moneyField(id, name, label, val, hint) {
-    return '<div class="field"><label for="' + id + '">' + label + '</label><div class="money"><span>Rp</span><input id="' + id + '" name="' + name + '" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (val ? C.num(val) : '') + '" data-input="money"></div>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + D.errEl(id) + '</div>';
+    return '<div class="field"><label for="' + id + '">' + label + '</label><div class="money"><span>Rp</span><input id="' + id + '" name="' + name + '" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (val ? C.num(val) : '') + '" data-input="money"' + (S.hide && val ? ' class="mask"' : '') + '></div>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + D.errEl(id) + '</div>';
   }
   function walletChip(name, w, cur) {
     return '<label class="chip"><input type="radio" name="' + name + '" value="' + esc(w.id) + '"' + (cur === w.id ? ' checked' : '') + '><span class="noic">' + esc(w.name) + ' <span class="muted num" style="font-size:13px">' + (S.hide ? '' : D.rp(S.bal[w.id] || 0)) + '</span></span></label>';
@@ -52,9 +74,11 @@
       return '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(c.id) + '"' + (cur === c.id ? ' checked' : '') + '><span><span class="dot" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span>' + esc(D.catName(c.id, c)) + '</span></label>';
     }).join('') + '<button type="button" class="chip-add" data-act="cat-new" data-v="' + type + '" data-inline="1">' + icon('plus', 'sm') + L('Baru', 'New') + '</button></div>';
   }
-  function catsByUse(type) {
+  // keep: the category an existing record already has, listed even when it is archived
+  function catsFor(type, keep) { return D.catsList(type, true).filter(function (c) { return !c.archived || c.id === keep; }); }
+  function catsByUse(type, keep) {
     var use = C.categoryUsage(S.txs, D.today());
-    return D.catsList(type).sort(function (a, b) { return (use[b.id] || 0) - (use[a.id] || 0) || (a.order || 0) - (b.order || 0); });
+    return catsFor(type, keep).sort(function (a, b) { return (use[b.id] || 0) - (use[a.id] || 0) || (a.order || 0) - (b.order || 0); });
   }
 
   // ================= transaction sheet =================
@@ -69,27 +93,54 @@
     var locked = !!(base.debt || base.adjust);
     var wsAll = ed ? D.walletsList(true).filter(function (w) { return !w.archived || w.id === ed.wallet || w.id === ed.toWallet; }) : ws;
     var lastW = D.LS.get('lastWallet', null);
-    var wSel = base.wallet || o.wallet || (ws.some(function (w) { return w.id === lastW; }) ? lastW : ws[0].id);
+    // a notification from an app without a wallet starts empty: guessing one books the payment in the wrong place
+    var wSel = base.wallet || o.wallet || (o.cap ? '' : ws.some(function (w) { return w.id === lastW; }) ? lastW : ws[0].id);
     var date = base.date || o.date || D.today();
     var head = locked ? '' : '<div style="padding:4px 16px 0">' + D.segHtml('type', [['out', L('Keluar', 'Expense')], ['in', L('Masuk', 'Income')], ['transfer', 'Transfer']], type, L('Jenis', 'Type'), 't-type') + '</div>';
     var capNote = o.cap ? '<div class="banner" style="box-shadow:none;background:var(--card-2);margin:10px 0 0">' + icon('zap') + '<div class="grow"><p style="font-size:14px"><b>' + L('Dari notifikasi ', 'From a notification · ') + esc(o.cap.app || D.srcLabel(o.cap.source)) + '</b></p><p class="ink2" style="font-size:13px;white-space:pre-wrap">' + esc((o.cap.title ? o.cap.title + '\n' : '') + (o.cap.text || '')) + '</p></div></div>' : '';
     var body = capNote + (locked ? '<p class="banner" style="box-shadow:none;background:var(--card-2)">' + icon('info', 'sm') + '<span>' + (base.adjust ? L('Ini penyesuaian saldo.', 'This is a balance adjustment.') : L('Terhubung ke catatan utang-piutang.', 'Linked to a debt record.')) + '</span></p>' : '') +
       '<div class="amt-view" role="group" aria-label="' + L('Jumlah', 'Amount') + '"><div class="amt-expr" id="t-expr"></div><div class="amt-big"><span class="rp">Rp</span><output id="t-amt" aria-live="polite">0</output></div>' + D.errEl('t-amount') + '</div>' +
-      '<div class="field" id="f-cat"' + (type === 'transfer' || locked ? ' hidden' : '') + '><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', catsByUse('out'), base.category, type === 'out') + catChips('in', catsByUse('in'), base.category, type === 'in') + D.errEl('t-cat') + '</div>' +
+      '<div class="field" id="f-cat"' + (type === 'transfer' || locked ? ' hidden' : '') + '><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', catsByUse('out', ed && ed.category), base.category, type === 'out') + catChips('in', catsByUse('in', ed && ed.category), base.category, type === 'in') + D.errEl('t-cat') + '</div>' +
       '<div class="field"><span class="lbl" id="t-wallet-l">' + (type === 'in' ? L('Ke wallet', 'To wallet') : L('Dari wallet', 'From wallet')) + '</span><div class="chips scroll" role="radiogroup" aria-labelledby="t-wallet-l">' + wsAll.map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('t-wallet') + '</div>' +
       '<div class="field" id="f-to"' + (type === 'transfer' ? '' : ' hidden') + '><span class="lbl">' + L('Ke wallet', 'To wallet') + '</span><div class="chips scroll" role="radiogroup">' + wsAll.map(function (w) { return walletChip('toWallet', w, base.toWallet || ''); }).join('') + '</div>' + D.errEl('t-to') + '</div>' +
       '<div id="f-fee"' + (type === 'transfer' ? '' : ' hidden') + '>' + moneyField('t-fee', 'fee', L('Biaya admin', 'Admin fee') + D.optional(), base.fee, L('Dihitung sebagai pengeluaran "Biaya Admin".', 'Counts as an "Admin Fees" expense.')) + '</div>' +
-      '<details class="more-f"' + (ed || date !== D.today() || base.note ? ' open' : '') + '><summary>' + icon('calendar', 'sm') + '<span class="grow">' + L('Tanggal & catatan', 'Date & note') + '</span><span class="muted" id="t-more-v">' + C.dayLabel(date) + '</span>' + icon('chevd', 'sm') + '</summary><div>' +
+      '<details class="more-f"' + (ed || date !== D.today() || base.note ? ' open' : '') + '><summary>' + icon('calendar', 'sm') + '<span class="grow">' + L('Tanggal & catatan', 'Date & note') + '</span><span class="muted" id="t-more-v">' + D.dayHead(date) + '</span>' + icon('chevd', 'sm') + '</summary><div>' +
       '<div class="field"><label for="t-date">' + L('Tanggal', 'Date') + '</label><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn sm soft" data-act="t-date" data-v="' + D.today() + '">' + L('Hari ini', 'Today') + '</button><button type="button" class="btn sm soft" data-act="t-date" data-v="' + C.addDays(D.today(), -1) + '">' + L('Kemarin', 'Yesterday') + '</button><input type="date" id="t-date" name="date" class="input" style="flex:1;min-width:150px" max="' + D.today() + '" value="' + date + '" data-input="t-date"></div>' + D.errEl('t-date') + '</div>' +
       '<div class="field"><label for="t-note">' + L('Keterangan / merchant', 'Note / merchant') + D.optional() + '</label><input id="t-note" name="note" class="input" maxlength="120" autocomplete="off" value="' + esc(base.note || '') + '" placeholder="' + L('Misal: Kopi Kenangan', 'For example: Kopi Kenangan') + '"></div></div></details>' +
       (ed ? '<div style="margin-top:18px"><button type="button" class="btn danger full" data-act="tx-del">' + icon('trash', 'sm') + L('Hapus transaksi ini', 'Delete this transaction') + '</button></div>' : '');
     var foot = '<div class="keypad" role="group" aria-label="' + L('Papan angka', 'Number pad') + '">' + KEYS.map(function (k) {
       var lab = { '÷': L('bagi', 'divide'), '×': L('kali', 'times'), '−': L('kurang', 'minus'), '+': L('tambah', 'plus'), '⌫': L('hapus', 'delete'), '000': L('tiga nol', 'three zeros') }[k] || k;
       return '<button type="button" class="key' + (OPK[k] ? ' op' : '') + '" data-act="kp" data-v="' + k + '" aria-label="' + lab + '">' + (k === '⌫' ? icon('backspace') : OPK[k] ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + OPK[k] + '</svg>' : k) + '</button>';
-    }).join('') + '</div><button class="btn primary" type="submit">' + icon('check') + (ed ? L('Simpan perubahan', 'Save changes') : L('Simpan', 'Save')) + '</button>';
+    }).join('') + '</div><button class="btn primary" type="submit">' + icon('check') + '<span id="t-save">' + (ed ? L('Simpan perubahan', 'Save changes') : L('Simpan', 'Save')) + '</span></button>';
     openSheet({ title: o.title || (ed ? L('Ubah transaksi', 'Edit transaction') : L('Catat transaksi', 'New transaction')), head: head, body: body, foot: foot, cls: 'tx-sheet', submit: submitTx, ok: false, // one save button: "Simpan" under the keypad
-      ctx: { ed: ed, base: base, locked: locked, after: o.after, expr: base.amount ? String(base.amount) : '', cap: o.cap || null, onClose: o.onClose } });
-    updateAmt();
+      ctx: { ed: ed, base: base, locked: locked, after: o.after, expr: o.expr || (base.amount ? String(base.amount) : ''), cap: o.cap || null, onClose: o.onClose, title: o.title || '',
+        suggested: !ed && !o.expr && !!base.amount } });
+    updateAmt(); saveLabel();
+  }
+  // "Simpan · BCA": the wallet is named on the button, because its row can be scrolled out of sight
+  function saveLabel() {
+    var el = document.getElementById('t-save'), f = sheet.querySelector('form'); if (!el || !f || !ctx || ctx.ed) return;
+    var a = radioVal(f, 'wallet'), type = ctx.locked ? ctx.base.type : radioVal(f, 'type'), b = type === 'transfer' ? radioVal(f, 'toWallet') : '';
+    el.textContent = L('Simpan', 'Save') + (a ? ' · ' + D.wname(a) + (b ? ' → ' + D.wname(b) : '') : '');
+  }
+
+  // ---- a half-filled new entry is kept: closing the form or the app offers it back
+  function readDraft() {
+    var f = sheet.querySelector('form'), c = ctx;
+    if (!c || c.expr == null || c.ed || c.cap || c.done || !f || !f.elements.note) return null;
+    var note = f.elements.note.value.trim(), base = c.base || {};
+    if (!(c.expr && !c.suggested) && note === (base.note || '')) return null;
+    var type = c.locked ? base.type : (radioVal(f, 'type') || 'out'), p = {};
+    for (var k in base) p[k] = base[k];
+    p.type = type; p.note = note; p.date = f.elements.date.value; p.wallet = radioVal(f, 'wallet'); p.toWallet = radioVal(f, 'toWallet');
+    p.fee = C.parseAmount(f.elements.fee.value); if (type !== 'transfer' && !c.locked) p.category = radioVal(f, 'cat-' + type);
+    return { at: Date.now(), expr: c.expr, title: c.title, preset: p };
+  }
+  function keepDraft() { var d = readDraft(); if (d) D.LS.set('draft', d); }
+  function offerDraft(msg) {
+    var d = D.LS.get('draft', null);
+    if (!d || !d.preset || Date.now() - d.at > 864e5 || !D.walletsList().length) return;
+    toast(msg, { label: L('Lanjutkan', 'Continue'), fn: function () { openTx({ preset: d.preset, expr: d.expr, title: d.title }); } });
   }
   function updateAmt() {
     var out = document.getElementById('t-amt'), ex = document.getElementById('t-expr');
@@ -98,10 +149,12 @@
     out.textContent = isNaN(v) ? '—' : (v < 0 ? '-' : '') + C.num(v);
     out.classList.toggle('zero', !e);
     ex.textContent = C.hasOp(e) ? C.fmtExpr(e) + ' =' : '';
+    fitBig();
   }
   function kpPress(k) {
     if (!ctx || ctx.expr == null) return;
     var e = ctx.expr, isOp = /[+−×÷]/;
+    if (ctx.suggested && /^[1-9]$/.test(k)) e = ''; // typing over a suggested amount replaces it
     if (k === '⌫') e = e.slice(0, -1);
     else if (OPK[k]) { if (!e) return; e = isOp.test(e.slice(-1)) ? e.slice(0, -1) + k : e + k; }
     else {
@@ -111,7 +164,7 @@
       if ((cur + k).length > 12) return;
       e += k;
     }
-    ctx.expr = e;
+    ctx.expr = e; ctx.suggested = false; keepDraft();
     var form = sheet.querySelector('form'); if (form) setErr(form, 't-amount', '');
     updateAmt();
   }
@@ -141,12 +194,13 @@
     var tx = { date: date, type: type, amount: amount, wallet: wallet, toWallet: type === 'transfer' ? toWallet : null, category: category || null, fee: fee || 0, note: note,
       debt: base.debt || null, debtRole: base.debtRole || null, recurring: base.recurring || null, adjust: !!base.adjust,
       createdAt: c.ed ? (c.ed.createdAt || Date.now()) : Date.now(), deleted: false };
+    if (base.period) tx.period = base.period; // which due date of a bill this payment settles
     if (base.auto || (c.cap && c.cap.id)) tx.auto = base.auto || c.cap.id;
     D.LS.set('lastWallet', wallet);
     // learn: an auto-captured merchant remembers the category he picked
     if (tx.auto && category && type !== 'transfer') learnRule(note || (c.cap && c.cap.merchant), category);
     var after = c.after, cap = c.cap;
-    c.onClose = null;
+    c.onClose = null; c.done = true; if (!c.ed) D.LS.set('draft', null);
     closeSheet();
     if (c.ed) {
       // an edit can be undone like a new or deleted transaction: put the old version back
@@ -168,9 +222,11 @@
   }
   function recordNew(id, tx, after, label) {
     S.flashId = id;
+    // the card he just used comes to the front, so Dompet shows the entry he just made
+    if (tx.wallet !== S.wsel && !(tx.toWallet && tx.toWallet === S.wsel)) { S.wsel = tx.wallet; D.LS.set('wsel', S.wsel); }
     D.saveTx(id, tx);
     if (after) after(id, tx);
-    toast((label || L('Tersimpan · ', 'Saved · ')) + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : tx.type === 'out' ? '-' : '') + D.M(tx.amount) + budgetNote(tx), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(id, { deleted: true }); if (after && after.undo) after.undo(); } });
+    toast((label || L('Tersimpan · ', 'Saved · ')) + (tx.date === D.today() ? '' : D.dayHead(tx.date) + ' · ') + D.wname(tx.wallet) + ' ' + (tx.type === 'in' ? '+' : tx.type === 'out' ? '-' : '') + D.M(tx.amount) + budgetNote(tx), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(id, { deleted: true }); if (after && after.undo) after.undo(); } });
     return id;
   }
   function budgetNote(tx) {
@@ -196,9 +252,9 @@
   function openWallet(id, focusAdjust) {
     var w = id ? S.meta.wallets[id] : null, body = walletFields(w || {}, !w);
     if (w) {
-      body += '<div class="field" id="w-adjust" style="border-top:1px solid var(--line);padding-top:16px"><span class="lbl">' + L('Sesuaikan saldo', 'Fix the balance') + '</span><p class="hint">' + L('Di aplikasi: ', 'The app shows ') + '<b class="num">' + D.rp(S.bal[id] || 0) + '</b>' + L('. Kalau beda dengan saldo asli, isi saldo aslinya.', '. If the real balance differs, enter it here.') + '</p>' +
+      body += '<div class="field" id="w-adjust" style="border-top:1px solid var(--line);padding-top:16px"><span class="lbl">' + L('Sesuaikan saldo', 'Fix the balance') + '</span><p class="hint">' + L('Di aplikasi: ', 'The app shows ') + '<b class="num">' + D.M(S.bal[id] || 0) + '</b>' + L('. Kalau beda dengan saldo asli, isi saldo aslinya.', '. If the real balance differs, enter it here.') + '</p>' +
         '<div class="row"><div class="money grow"><span>Rp</span><input id="w-real" inputmode="numeric" autocomplete="off" placeholder="' + L('Saldo asli', 'Real balance') + '" data-input="money"></div><button type="button" class="btn" data-act="w-adjust">' + L('Sesuaikan', 'Fix') + '</button></div>' + D.errEl('w-real') + '</div>' +
-        '<div style="margin-top:18px"><button type="button" class="btn danger full" data-act="w-archive">' + L('Arsipkan wallet', 'Archive wallet') + '</button><p class="hint" style="margin-top:8px">' + L('Riwayatnya tetap ada.', 'Its history stays.') + '</p></div>';
+        '<div style="margin-top:18px"><button type="button" class="btn danger full" data-act="w-archive">' + (w.archived ? L('Pulihkan wallet', 'Restore wallet') : L('Arsipkan wallet', 'Archive wallet')) + '</button><p class="hint" style="margin-top:8px">' + (w.archived ? L('Saldonya dihitung lagi di total.', 'Its balance counts in the total again.') : L('Riwayatnya tetap ada', 'Its history stays') + (S.bal[id] ? L(', tapi saldo ', ', but its balance of ') + D.M(S.bal[id]) + L(' gak dihitung lagi di total.', ' no longer counts in the total.') : '.')) + '</p></div>';
     }
     openSheet({ title: w ? L('Ubah wallet', 'Edit wallet') : L('Wallet baru', 'New wallet'), body: body, submit: submitWallet, ctx: { id: id } });
     if (focusAdjust) setTimeout(function () { var el = document.getElementById('w-real'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 320);
@@ -252,12 +308,12 @@
       '<div class="field"><label for="r-note">' + L('Nama', 'Name') + '</label><input class="input" id="r-note" name="note" maxlength="60" autocomplete="off" value="' + esc(r ? r.note : '') + '" placeholder="Kost, Catering, Spotify"' + (r ? '' : ' data-autofocus') + '>' + D.errEl('r-note') + '</div>' +
       moneyField('r-amount', 'amount', L('Jumlah tiap kali bayar', 'Amount each time'), r && r.amount) +
       '<div class="field"><span class="lbl">Wallet</span><div class="chips scroll">' + D.walletsList(true).filter(function (w) { return !w.archived || (r && w.id === r.wallet); }).map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('r-wallet') + '</div>' +
-      '<div class="field"><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', D.catsList('out'), r && r.category, type === 'out') + catChips('in', D.catsList('in'), r && r.category, type === 'in') + D.errEl('r-cat') + '</div>' +
+      '<div class="field"><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', catsFor('out', r && r.category), r && r.category, type === 'out') + catChips('in', catsFor('in', r && r.category), r && r.category, type === 'in') + D.errEl('r-cat') + '</div>' +
       '<div class="field"><span class="lbl">' + L('Warna kartu', 'Card colour') + '</span><div class="colorpick">' + D.BILL_HEX.map(function (h, i) { return '<label><input type="radio" name="bc" value="' + i + '"' + (bc === i ? ' checked' : '') + ' aria-label="' + h + '"><span class="f-bill" style="--bc:' + h + '">' + icon('check') + '</span></label>'; }).join('') + '</div></div>' +
       '<div class="field"><span class="lbl">' + L('Seberapa sering', 'How often') + '</span>' + D.segHtml('rfreq', [['monthly', L('Tiap bulan', 'Monthly')], ['days', L('Tiap beberapa hari', 'Every few days')]], freq, L('Seberapa sering', 'How often'), 'r-freq') + '</div>' +
       '<div class="field" id="r-monthly"' + (freq === 'monthly' ? '' : ' hidden') + '>' + D.selectHtml('r-day', L('Tiap tanggal', 'Day of month'), dayOpts, ' name="day"') + '</div>' +
       '<div id="r-days"' + (freq === 'days' ? '' : ' hidden') + '><div class="field"><label for="r-every">' + L('Tiap berapa hari', 'Every how many days') + '</label><input class="input" id="r-every" name="every" inputmode="numeric" maxlength="3" value="' + (r && r.every ? r.every : '') + '" placeholder="28">' + D.errEl('r-every') + '</div>' +
-      '<div class="field"><label for="r-next">' + L('Jatuh tempo berikutnya', 'Next due date') + '</label><input type="date" class="input" id="r-next" name="next" value="' + (r && r.next ? r.next : D.today()) + '">' + D.errEl('r-next') + '</div></div>' +
+      '<div class="field"><label for="r-next">' + L('Jatuh tempo berikutnya', 'Next due date') + '</label><input type="date" class="input" id="r-next" name="next" value="' + (r ? C.billNext(r, id, S.txs, D.today()) : D.today()) + '">' + D.errEl('r-next') + '</div></div>' +
       (r ? '<label class="check"><input type="checkbox" name="active"' + (r.active !== false ? ' checked' : '') + '>' + L('Aktif', 'Active') + '</label>' : '');
     openSheet({ title: r ? L('Ubah tagihan', 'Edit bill') : L('Tagihan baru', 'New bill'), body: body, submit: submitRec, ctx: { id: id } });
   }
@@ -278,31 +334,44 @@
     }
     if (bad) { firstErr(form); return; }
     var data = { type: type, note: note, amount: amount, wallet: wallet, category: category, freq: freq, bc: +radioVal(form, 'bc') || 0 };
-    if (freq === 'days') { data.every = every; data.next = next; data.day = null; }
-    else { data.day = day; data.every = null; data.next = null; if (!r || r.freq === 'days' || !r.lastDone) data.lastDone = C.addMonths(C.recurringFirstYM(day, D.today()), -1); }
+    var days = freq === 'days', td = D.today(), nx = r ? C.billNext(r, id, S.txs, td) : '';
+    if (days) { data.every = every; data.next = next; data.day = null; } else { data.day = day; data.every = null; data.next = null; }
+    if (r) data.active = form.elements.active.checked;
+    // where the schedule (re)starts. New, another frequency, or switched back on: from its next due date, so the months in
+    // between never show up as unpaid. A new number of days or next date starts a new row of dates from there. A new day of
+    // the month on a bill with nothing paid or late yet is as good as new. Payments keep their own due date either way.
+    var wasDays = !!r && r.freq === 'days', back = !!r && r.active === false && data.active;
+    if (days && back && next < td) next = td;
+    var restart = !r || wasDays !== days || back || (days ? every !== r.every || next !== nx : day !== r.day && nx >= td && !S.txs.some(function (t) { return t.recurring === id; }));
+    if (restart) { data.start = days ? next : C.recurringFirstYM(day, td); data.old = ''; }
     closeSheet();
-    if (r) { data.active = form.elements.active.checked; D.saveMeta('recurring', id, data); }
-    else { data.active = true; data.createdAt = Date.now(); data.deleted = false; D.saveMeta('recurring', 'r' + C.uid(), data, true); }
-    toast(L('Tagihan ' + note + ' disimpan.', 'Bill ' + note + ' saved.'));
+    if (r) D.saveBill(id, data);
+    else {
+      id = 'r' + C.uid(); data.skips = []; data.active = true; data.createdAt = Date.now(); data.deleted = false;
+      if (!days) data.lastDone = C.addMonths(data.start, -1);
+      D.saveMeta('recurring', id, data, true);
+    }
+    var first = restart && !days && data.start > td.slice(0, 7) ? C.billNext(S.meta.recurring[id], id, S.txs, td) : '';
+    toast(L('Tagihan ' + note + ' disimpan.', 'Bill ' + note + ' saved.') + (first ? L(' Mulai ', ' Starts ') + D.dm(first) + '.' : ''));
   }
-  function recAdvance(r, paidOn, dueDate) {
-    if (r.freq === 'days') return { next: C.addDays(dueDate && dueDate >= (r.next || '') ? dueDate : (r.next || paidOn), r.every || 1) };
-    var ym = (dueDate || paidOn).slice(0, 7);
-    return { lastDone: (r.lastDone || '') > ym ? r.lastDone : ym };
+  // skip one due date, or take the skip back; saveBill first, so an old bill already has its skips list
+  function setSkip(id, due, on) {
+    D.saveBill(id);
+    var r = S.meta.recurring[id], key = C.billKey(r, due), list = (r.skips || []).filter(function (k) { return k !== key; });
+    D.saveBill(id, { skips: on ? list.concat(key) : list });
   }
-  function recSnapshot(r) { return r.freq === 'days' ? { next: r.next || null } : { lastDone: r.lastDone || null }; }
   // "Mark as paid": big amount (editable when this month differs) and the wallet it comes from
   function openPay(id, dueDate) {
     var r = S.meta.recurring[id]; if (!r) return;
-    var due = dueDate || (C.dueRecurring((function () { var o = {}; o[id] = r; return o; })(), D.today())[0] || {}).dueDate || D.today();
-    var date = due > D.today() ? D.today() : due;
+    var due = dueDate || C.billNext(r, id, S.txs, D.today());
     var ws = D.walletsList(true).filter(function (w) { return !w.archived || w.id === r.wallet; });
     var body = '<div class="amt-view"><div class="amt-sub">' + esc(r.note) + '</div><div class="muted" style="font-size:14px">' + C.dayLabel(due) + '</div>' +
-      '<div class="amt-big" style="margin-top:12px"><span class="rp">Rp</span><input id="p-amt" name="amount" inputmode="numeric" autocomplete="off" value="' + C.num(r.amount) + '" data-input="money" style="width:' + Math.max(4, C.num(r.amount).length + 1) + 'ch;border:0;background:none;font:inherit;letter-spacing:inherit;text-align:left;outline:none;color:inherit" aria-label="' + L('Jumlah', 'Amount') + '"></div>' +
+      '<div class="amt-big" style="margin-top:12px"><span class="rp">Rp</span><input id="p-amt" name="amount" inputmode="numeric" autocomplete="off" value="' + C.num(r.amount) + '" data-input="money"' + (S.hide ? ' class="mask"' : '') + ' style="width:' + Math.max(4, C.num(r.amount).length + 1) + 'ch;border:0;background:none;font:inherit;letter-spacing:inherit;text-align:left;outline:none;color:inherit" aria-label="' + L('Jumlah', 'Amount') + '"></div>' +
       '<div class="amt-hint">' + L('Ubah kalau jumlah bulan ini beda', 'Edit if this month’s amount differs') + '</div>' + D.errEl('p-amt') + '</div>' +
       '<div class="field"><span class="lbl">' + L('Dibayar dari', 'Paid from') + '</span><div class="chips scroll">' + ws.map(function (w) { return walletChip('wallet', w, r.wallet); }).join('') + '</div>' + D.errEl('p-wallet') + '</div>' +
-      '<div class="field"><label for="p-date">' + L('Tanggal bayar', 'Paid on') + '</label><input type="date" class="input" id="p-date" name="date" max="' + D.today() + '" value="' + date + '"></div>';
+      '<div class="field"><label for="p-date">' + L('Tanggal bayar', 'Paid on') + '</label><input type="date" class="input" id="p-date" name="date" max="' + D.today() + '" value="' + D.today() + '"></div>';
     openSheet({ title: L('Tandai lunas', 'Mark as paid'), body: body, submit: submitPay, ctx: { id: id, due: due }, cls: 'pay' });
+    fitBig();
   }
   function submitPay(form) {
     var id = ctx.id, due = ctx.due, r = S.meta.recurring[id];
@@ -310,19 +379,19 @@
     clearErrs(form);
     if (!(amount > 0)) { setErr(form, 'p-amt', L('Isi jumlahnya.', 'Enter the amount.')); return; }
     if (!wallet) { setErr(form, 'p-wallet', L('Pilih wallet.', 'Pick a wallet.')); return; }
-    var prev = recSnapshot(r);
-    var after = function () { D.saveMeta('recurring', id, recAdvance(r, date, due)); };
-    after.undo = function () { D.saveMeta('recurring', id, prev); };
+    var after = function () { D.saveBill(id); };
+    after.undo = after;
     closeSheet();
-    recordNew(C.uid(), { date: date > D.today() ? D.today() : date, type: r.type, amount: amount, wallet: wallet, toWallet: null, category: r.category, fee: 0, note: r.note, debt: null, debtRole: null, recurring: id, adjust: false, createdAt: Date.now(), deleted: false }, after, r.note + L(' lunas · ', ' paid · '));
+    D.saveBill(id); // stores an old bill in the new form before the payment is added
+    recordNew(C.uid(), { date: date > D.today() ? D.today() : date, type: r.type, amount: amount, wallet: wallet, toWallet: null, category: r.category, fee: 0, note: r.note, debt: null, debtRole: null, recurring: id, period: due, adjust: false, createdAt: Date.now(), deleted: false }, after, r.note + L(' lunas · ', ' paid · '));
   }
 
   // ================= goals, debts, budget =================
   function openGoal(id) {
-    var g = id ? S.meta.goals[id] : null, ws = D.walletsList();
+    var g = id ? S.meta.goals[id] : null, ws = D.walletsList(true).filter(function (w) { return !w.archived || (g && w.id === g.wallet); });
     var body = '<div class="field"><label for="g-name">' + L('Nama target', 'Goal name') + '</label><input class="input" id="g-name" name="name" maxlength="40" autocomplete="off" value="' + esc(g ? g.name : '') + '"' + (g ? '' : ' data-autofocus') + '>' + D.errEl('g-name') + '</div>' +
       moneyField('g-target', 'target', L('Jumlah target', 'Target amount'), g && g.target) +
-      '<div class="field"><label for="g-wallet">' + L('Wallet tabungannya', 'Savings wallet') + '</label>' + D.selectHtml('g-wallet', 'Wallet', (g ? '' : '<option value="__new">' + L('Bikin wallet baru dengan nama ini', 'New wallet with this name') + '</option>') + ws.map(function (w) { return '<option value="' + esc(w.id) + '"' + (g && g.wallet === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join(''), ' name="wallet"') + '<p class="hint">' + L('Progres = saldo wallet ini.', 'Progress = this wallet’s balance.') + '</p></div>' +
+      '<div class="field"><label for="g-wallet">' + L('Wallet tabungannya', 'Savings wallet') + '</label>' + D.selectHtml('g-wallet', 'Wallet', (g ? '' : '<option value="__new">' + L('Bikin wallet baru dengan nama ini', 'New wallet with this name') + '</option>') + ws.map(function (w) { return '<option value="' + esc(w.id) + '"' + (g && g.wallet === w.id ? ' selected' : '') + '>' + esc(w.name) + (w.archived ? L(' (diarsipkan)', ' (archived)') : '') + '</option>'; }).join(''), ' name="wallet"') + '<p class="hint">' + L('Progres = saldo wallet ini.', 'Progress = this wallet’s balance.') + '</p></div>' +
       '<div class="field"><label for="g-deadline">' + L('Tenggat', 'Deadline') + D.optional() + '</label><input type="date" id="g-deadline" name="deadline" class="input" min="' + D.today() + '" value="' + (g && g.deadline ? g.deadline : '') + '"></div>' +
       (g ? '<div style="margin-top:18px"><button type="button" class="btn danger full" data-act="goal-del">' + L('Hapus target', 'Delete goal') + '</button></div>' : '');
     openSheet({ title: g ? L('Ubah target', 'Edit goal') : L('Target baru', 'New goal'), body: body, submit: submitGoal, ctx: { id: id } });
@@ -357,7 +426,22 @@
     var data = { person: person, direction: dir, amount: amount, date: date || D.today(), due: form.elements.due.value || null, note: form.elements.note.value.trim() };
     var wallet = form.elements.wallet ? form.elements.wallet.value : '';
     closeSheet();
-    if (id) { D.saveMeta('debts', id, data); toast(L('Disimpan.', 'Saved.')); return; }
+    if (id) {
+      // the money moved with the debt, so its transactions follow the edit: the opening one takes the new amount and
+      // date, and a flipped direction turns every movement around
+      var was = S.meta.debts[id], old = {}, flip = was.direction !== dir;
+      S.txs.filter(function (t) { return t.debt === id; }).forEach(function (t) {
+        var p = null;
+        if (t.debtRole === 'start') p = { type: dir === 'lent' ? 'out' : 'in', amount: amount, date: data.date, note: data.note };
+        else if (flip) p = { type: dir === 'lent' ? 'in' : 'out' };
+        if (!p) return;
+        old[t.id] = {}; for (var k in p) old[t.id][k] = t[k];
+        D.patchTx(t.id, p);
+      });
+      D.saveMeta('debts', id, data); S.debtTab = dir; D.render();
+      toast(L('Perubahan disimpan.', 'Changes saved.'), { label: L('Batalkan', 'Undo'), fn: function () { S.debtTab = was.direction; for (var t in old) D.patchTx(t, old[t]); D.saveMeta('debts', id, was); } });
+      return;
+    }
     var did = 'd' + C.uid(); data.createdAt = Date.now(); data.deleted = false;
     D.saveMeta('debts', did, data, true);
     if (wallet) D.saveTx(C.uid(), { date: data.date, type: dir === 'lent' ? 'out' : 'in', amount: amount, wallet: wallet, toWallet: null, category: null, fee: 0, note: data.note, debt: did, debtRole: 'start', recurring: null, adjust: false, createdAt: Date.now(), deleted: false });
@@ -367,12 +451,13 @@
   function openDebtDetail(id) {
     var d = S.meta.debts[id]; if (!d) return;
     var st = C.debtState(d, id, S.txs), lent = d.direction === 'lent', pp = Math.round(st.paid / d.amount * 100);
-    var body = '<div class="amt-view"><div class="amt-sub">' + (lent ? L(esc(d.person) + ' utang ke kamu', esc(d.person) + ' owes you') : L('Kamu utang ke ' + esc(d.person), 'You owe ' + esc(d.person))) + '</div><div class="amt-big">' + (st.settled ? L('Lunas', 'Settled') : '<span class="rp">Rp</span>' + C.num(st.left)) + '</div><div class="amt-hint">' + L('dari ', 'of ') + D.M(d.amount) + ' · ' + pp + '%</div></div>' +
+    var body = '<div class="amt-view"><div class="amt-sub">' + (lent ? L(esc(d.person) + ' utang ke kamu', esc(d.person) + ' owes you') : L('Kamu utang ke ' + esc(d.person), 'You owe ' + esc(d.person))) + '</div><div class="amt-big">' + (st.settled ? L('Lunas', 'Settled') : S.hide ? '<span>' + D.M(st.left) + '</span>' : '<span class="rp">Rp</span><span>' + C.num(st.left) + '</span>') + '</div><div class="amt-hint">' + L('dari ', 'of ') + D.M(d.amount) + (st.over ? L(' · lebih bayar ', ' · overpaid by ') + D.M(st.over) : ' · ' + pp + '%') + '</div></div>' +
       '<div class="bar goal"><i style="width:' + Math.min(100, pp) + '%"></i></div>' + (d.note ? '<p class="ink2">' + esc(d.note) + '</p>' : '') +
       (st.pays.length ? '<div class="rows" style="box-shadow:none;border:1px solid var(--line)">' + st.pays.map(D.txRow).join('') + '</div>' : '<p class="hint">' + L('Belum ada pembayaran.', 'No payments yet.') + '</p>') +
       '<div class="row" style="margin-top:16px"><button type="button" class="btn soft grow" data-act="debt-edit" data-id="' + esc(id) + '">' + L('Ubah', 'Edit') + '</button><button type="button" class="btn danger grow" data-act="debt-del" data-id="' + esc(id) + '">' + L('Hapus', 'Delete') + '</button></div>';
     var foot = st.settled ? '' : '<button type="button" class="btn primary" data-act="debt-pay" data-id="' + esc(id) + '">' + icon('plus') + (lent ? L('Catat pembayaran dari ' + esc(d.person), 'Record a payment from ' + esc(d.person)) : L('Catat pembayaran ke ' + esc(d.person), 'Record a payment to ' + esc(d.person))) + '</button>';
     openSheet({ title: d.person, body: body, foot: foot, ctx: { id: id } });
+    fitBig();
   }
   function openBudget(id) {
     var c = D.cat(id), lim = S.meta.budgets[id];
@@ -391,7 +476,7 @@
   function openPeriod(kind) {
     var first = S.txs.length ? S.txs[S.txs.length - 1].date.slice(0, 7) : D.thisYM(), cur = kind === 'bills' ? S.bills.ym : S.hist.ym, list = [];
     var end = kind === 'bills' ? C.addMonths(D.thisYM(), 3) : D.thisYM();
-    for (var m = end; m >= first && list.length < 36; m = C.addMonths(m, -1)) list.push(m);
+    for (var m = end; m >= first && list.length < 600; m = C.addMonths(m, -1)) list.push(m);
     if (list.indexOf(cur) < 0) list.push(cur);
     var body = (kind === 'hist' ? D.segHtml('pkind', [['out', L('Pengeluaran', 'Spending')], ['in', L('Pemasukan', 'Income')]], S.hist.kind, L('Jenis', 'Type'), 'pkind') : '') +
       '<div class="rows" style="margin-top:14px;box-shadow:none;border:1px solid var(--line)">' + list.map(function (m) { return '<button type="button" class="li" data-act="pick-month" data-v="' + m + '" data-k="' + kind + '"' + (m === cur ? ' aria-current="true" style="font-weight:700"' : '') + '><span class="grow">' + C.monthLabel(m) + '</span>' + (m === cur ? icon('check') : '') + '</button>'; }).join('') + '</div>';
@@ -401,7 +486,7 @@
     var h = S.hist;
     var body = '<div class="field"><label for="f-q">' + L('Cari', 'Search') + '</label><input class="input" id="f-q" name="q" type="search" value="' + esc(h.q) + '" placeholder="' + L('Merchant, catatan…', 'Merchant, note…') + '" autocomplete="off"></div>' +
       '<div class="field"><span class="lbl">Wallet</span><div class="chips"><label class="chip"><input type="radio" name="wallet" value=""' + (!h.wallet ? ' checked' : '') + '><span class="noic">' + L('Semua', 'All') + '</span></label>' + D.walletsList(true).map(function (w) { return '<label class="chip"><input type="radio" name="wallet" value="' + esc(w.id) + '"' + (h.wallet === w.id ? ' checked' : '') + '><span class="noic">' + esc(w.name) + '</span></label>'; }).join('') + '</div></div>' +
-      '<div class="field"><label for="f-cat">' + L('Kategori', 'Category') + '</label>' + D.selectHtml('f-cat', L('Kategori', 'Category'), D.opt('', L('Semua kategori', 'All categories'), h.cat) + D.catsList('out', true).concat(D.catsList('in', true)).map(function (c) { return D.opt(c.id, D.catName(c.id, c), h.cat); }).join('') + D.opt('_transfer', 'Transfer', h.cat), ' name="cat"') + '</div>';
+      '<div class="field"><label for="f-cat">' + L('Kategori', 'Category') + '</label>' + D.selectHtml('f-cat', L('Kategori', 'Category'), D.opt('', L('Semua kategori', 'All categories'), h.cat) + [['out', L('Keluar', 'Spending')], ['in', L('Masuk', 'Income')]].map(function (g) { return '<optgroup label="' + g[1] + '">' + D.catsList(g[0], true).map(function (c) { return D.opt(c.id, D.catName(c.id, c), h.cat); }).join('') + '</optgroup>'; }).join('') + D.opt('_transfer', 'Transfer', h.cat), ' name="cat"') + '</div>';
     openSheet({ title: L('Filter', 'Filter'), body: body, foot: '<button type="button" class="btn soft full" data-act="hreset">' + L('Hapus semua filter', 'Clear all filters') + '</button>', submit: function (form) {
       h.q = form.elements.q.value.trim(); h.wallet = radioVal(form, 'wallet'); h.cat = form.elements.cat.value; h.limit = 120;
       closeSheet(); D.render();
@@ -414,6 +499,39 @@
       return '<button type="button" class="li" data-act="fav-save" data-v="' + i + '"><span class="tile" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span><div class="grow"><div class="li-t">' + esc(f.note || D.catName(f.category)) + '</div><div class="li-s">' + esc(D.wname(f.wallet)) + ' · ' + L(f.count + '× dalam 90 hari', f.count + '× in 90 days') + '</div></div><span class="num ' + (f.type === 'out' ? 'out-t' : 'in-t') + '" style="font-weight:600">' + (f.type === 'out' ? '-' : '+') + D.M(f.amount) + '</span></button>';
     }).join('') + '</div>' : '<p class="hint">' + L('Belum ada. Transaksi yang kamu catat 2× atau lebih dengan jumlah sama muncul di sini.', 'Nothing yet. Anything you record twice with the same amount shows up here.') + '</p>';
     openSheet({ title: L('Sering dicatat', 'Frequent'), body: body, ctx: { favs: favs } });
+  }
+
+  // ================= deleted entries =================
+  // a deleted transaction is only marked, and its row's write time (u) is when that happened
+  function trashed() {
+    var since = Date.now() - 30 * 864e5, out = [];
+    for (var id in store.tx) { var r = store.tx[id]; if (r && r.data && r.data.deleted && r.data.amount > 0 && r.u >= since) out.push({ id: id, u: r.u, t: r.data }); }
+    return out.sort(function (a, b) { return b.u - a.u; }).slice(0, 100);
+  }
+  function openTrash() {
+    var list = trashed();
+    var body = list.length ? '<p class="hint">' + L('Transaksi yang dihapus 30 hari terakhir.', 'Transactions deleted in the last 30 days.') + '</p><div class="rows" style="margin-top:10px;box-shadow:none;border:1px solid var(--line)">' + list.map(function (x) {
+      var m = D.txMeta(x.t);
+      return '<div class="li"><div class="grow"><div class="li-t">' + esc(m.title) + '</div><div class="li-s">' + m.amt + ' · ' + D.dayHead(x.t.date) + ' · ' + esc(m.sub) + '</div></div><button type="button" class="btn sm" data-act="untrash" data-id="' + esc(x.id) + '">' + L('Kembalikan', 'Restore') + '</button></div>';
+    }).join('') + '</div>' : '<p class="hint">' + L('Gak ada transaksi yang dihapus 30 hari terakhir.', 'Nothing was deleted in the last 30 days.') + '</p>';
+    openSheet({ title: L('Baru dihapus', 'Recently deleted'), body: body });
+  }
+  // delete / bring back one transaction together with what hangs on it: its bill's paid mark and its notification
+  function dropTx(id) {
+    var t = store.getTx(id); if (!t) return;
+    if (t.recurring) D.saveBill(t.recurring); // match an old payment to its month while it still exists
+    D.patchTx(id, { deleted: true });
+    if (t.recurring) D.saveBill(t.recurring);
+    if (t.auto && capById(t.auto)) resolveCap(t.auto, 'rejected');
+  }
+  function bringBack(id) {
+    var t = store.getTx(id); if (!t) return;
+    D.patchTx(id, { deleted: false });
+    if (t.recurring) D.saveBill(t.recurring);
+    if (t.auto && capById(t.auto)) resolveCap(t.auto, 'approved', id, store.getTx(id));
+    // a transaction of a deleted debt brings the debt back, with everything that was deleted along with it
+    var d = t.debt && S.meta.debts[t.debt];
+    if (d && d.deleted) { D.saveMeta('debts', t.debt, { deleted: false }); (d.with || []).forEach(function (x) { if (x !== id) D.patchTx(x, { deleted: false }); }); }
   }
 
   // ================= files =================
@@ -447,7 +565,7 @@
       var r = C.readBackup(String(fr.result || ''));
       if (r.error) { toast(r.error, null, 'error'); return; }
       var s = r.summary;
-      openSheet({ title: L('Pulihkan data?', 'Restore data?'), body: '<p>' + L('File ini berisi <b>' + s.wallets + ' wallet</b> dan <b>' + s.tx + ' transaksi</b>', 'This file has <b>' + s.wallets + ' wallets</b> and <b>' + s.tx + ' transactions</b>') + (s.from ? ' (' + C.monthLabel(s.from) + ' – ' + C.monthLabel(s.to) + ')' : '') + '.</p><p class="ink2">' + L('Semua data di HP ini diganti dengan isi file, lalu dikirim ke cloud.', 'Everything on this phone is replaced by the file, then sent to the cloud.') + '</p>',
+      openSheet({ title: L('Pulihkan data?', 'Restore data?'), body: '<p>' + L('File ini berisi <b>' + s.wallets + ' wallet</b> dan <b>' + s.tx + ' transaksi</b>', 'This file has <b>' + s.wallets + ' wallets</b> and <b>' + s.tx + ' transactions</b>') + (s.from ? ' (' + C.monthLabel(s.from) + ' – ' + C.monthLabel(s.to) + ')' : '') + '.</p><p class="ink2">' + (store.canSync() ? L('Semua data di HP ini diganti dengan isi file, lalu dikirim ke cloud.', 'Everything on this phone is replaced by the file, then sent to the cloud.') : L('Semua data di HP ini diganti dengan isi file.', 'Everything on this phone is replaced by the file.')) + '</p>',
         foot: '<button type="button" class="btn primary" data-act="restore-go">' + L('Ganti dengan isi file', 'Replace with the file') + '</button>', ctx: { data: r.data } });
     };
     // a picker that hands back a file the WebView can't open must say so, not fail silently
@@ -467,7 +585,7 @@
         var w = D.srcWallet(s[0]); if (w) wallets[s[0]] = w;
       });
       var extra = D.autoCfg().extraApps || {};
-      for (var p in extra) apps[p] = { on: !!extra[p], source: 'other' };
+      for (var p in extra) if (!apps[p]) apps[p] = { on: !!extra[p], source: 'other' }; // an app with its own switch keeps its own source
       var ow = D.srcWallet('other'); if (ow) wallets.other = ow;
       if (wallets.bca && !wallets.sms) wallets.sms = wallets.bca;
       var walletNames = {}; D.walletsList(true).forEach(function (w) { walletNames[w.id] = w.name; });
@@ -493,6 +611,9 @@
     S.caps.forEach(function (c) { if (c.id === id) { c.status = status; c.txId = txId || null; c.tx = tx || null; } });
     return PC.resolve({ id: id, status: status, txId: txId || undefined, tx: tx || undefined }).catch(function () {}).then(function () { D.render(); });
   }
+  // the list moves up after an answer, so the second tap of a double tap would land on the next payment
+  var capAt = 0;
+  function capTap() { var now = Date.now(); if (Math.abs(now - capAt) < 600) return false; capAt = now; return true; }
   function capById(id) { for (var i = 0; i < S.caps.length; i++) if (S.caps[i].id === id) return S.caps[i]; return null; }
   function capApprove(id) {
     var c = capById(id); if (!c) return;
@@ -516,6 +637,8 @@
   }
 
   // ================= events =================
+  // a wallet's own history opens clean: an old search or category would hide its transactions
+  function walletHist(id) { var h = S.hist; h.wallet = id; h.cat = ''; h.day = ''; h.q = ''; h.limit = 120; h.ym = D.thisYM(); D.go('hist'); }
   var ACT = {
     'sheet-close': closeSheet,
     'toast-act': function () { var a = toast.action; document.getElementById('toast').innerHTML = ''; if (a) a.fn(); },
@@ -534,10 +657,10 @@
       recordNew(C.uid(), { date: D.today(), type: f.type, amount: f.amount, wallet: f.wallet, toWallet: null, category: f.category, fee: 0, note: f.note, debt: null, debtRole: null, recurring: null, adjust: false, createdAt: Date.now(), deleted: false });
     },
     wsel: function (el) {
-      if (S.wsel === el.dataset.id) { S.hist.wallet = el.dataset.id; S.hist.ym = D.thisYM(); D.go('hist'); return; }
+      if (S.wsel === el.dataset.id) { walletHist(el.dataset.id); return; }
       S.wsel = el.dataset.id; D.LS.set('wsel', S.wsel); D.render();
     },
-    'wallet-hist': function (el) { S.hist.wallet = el.dataset.id; S.hist.cat = ''; S.hist.day = ''; S.hist.ym = D.thisYM(); D.go('hist'); },
+    'wallet-hist': function (el) { walletHist(el.dataset.id); },
     'wallet-edit': function (el) { openWallet(el.dataset.id); },
     'wallet-adjust': function (el) { openWallet(el.dataset.id, true); },
     'wallet-new': function () { openWallet(null); },
@@ -570,16 +693,23 @@
       closeSheet();
       recordNew(C.uid(), { date: D.today(), type: diff > 0 ? 'in' : 'out', amount: Math.abs(diff), wallet: id, toWallet: null, category: null, fee: 0, note: L('Penyesuaian saldo', 'Balance adjustment'), debt: null, debtRole: null, recurring: null, adjust: true, createdAt: Date.now(), deleted: false }, null, L('Saldo disesuaikan · ', 'Balance fixed · '));
     },
-    'w-archive': function () { var id = ctx.id; closeSheet(); D.saveMeta('wallets', id, { archived: true }); toast(L('Wallet diarsipkan.', 'Wallet archived.'), { label: L('Batalkan', 'Undo'), fn: function () { D.saveMeta('wallets', id, { archived: false }); } }); },
+    'w-archive': function () { var id = ctx.id, b = S.bal[id] || 0; if (S.meta.wallets[id].archived) { closeSheet(); D.saveMeta('wallets', id, { archived: false }); toast(L('Wallet dipulihkan.', 'Wallet restored.')); return; } closeSheet(); D.saveMeta('wallets', id, { archived: true }); toast(L('Wallet diarsipkan.', 'Wallet archived.') + (b ? ' ' + D.M(b) + L(' keluar dari total.', ' left the total.') : ''), { label: L('Batalkan', 'Undo'), fn: function () { D.saveMeta('wallets', id, { archived: false }); } }); },
     'tx-edit': function (el) { var t = S.txIndex[el.dataset.id]; if (!t) return; var was = sheetOpen(); closeSheet(); setTimeout(function () { openTx({ tx: t }); }, was ? 380 : 0); },
     'tx-del': function () {
       var ed = ctx.ed; closeSheet();
-      D.patchTx(ed.id, { deleted: true });
-      if (ed.auto) { var cc = capById(ed.auto); if (cc) resolveCap(cc.id, 'rejected'); }
-      toast(L('Transaksi dihapus.', 'Transaction deleted.'), { label: L('Batalkan', 'Undo'), fn: function () { D.patchTx(ed.id, { deleted: false }); } });
+      dropTx(ed.id);
+      toast(L('Transaksi dihapus.', 'Transaction deleted.'), { label: L('Batalkan', 'Undo'), fn: function () { bringBack(ed.id); } });
+    },
+    trash: openTrash,
+    untrash: function (el) {
+      var row = el.closest('.li'), box = row && row.parentNode;
+      bringBack(el.dataset.id);
+      if (row) row.remove();
+      if (box && !box.children.length) closeSheet();
+      toast(L('Transaksi dikembalikan.', 'Transaction restored.'));
     },
     kp: function (el) { kpPress(el.dataset.v); },
-    't-date': function (el) { var i = document.getElementById('t-date'); if (i) { i.value = el.dataset.v; document.getElementById('t-more-v').textContent = C.dayLabel(el.dataset.v); } },
+    't-date': function (el) { var i = document.getElementById('t-date'); if (i) { i.value = el.dataset.v; document.getElementById('t-more-v').textContent = D.dayHead(el.dataset.v); keepDraft(); } },
     'cat-new': function (el) {
       if (el.dataset.inline && ctx) {
         // a category made from inside a form comes back selected in that same form
@@ -591,14 +721,14 @@
         catCtx.onClose = function () { setTimeout(function () { reopen(catCtx.newId); }, 0); };
         var reopen = function (nid) {
           sheet.innerHTML = saved; ctx = savedCtx; ctx.expr = expr;
-          sheet.classList.add('on'); sheetScrim.classList.add('on');
+          sheet.className = 'tx-sheet on'; sheetScrim.classList.add('on'); document.documentElement.classList.add('sheet-open');
           checked.forEach(function (c) { var i = sheet.querySelector('input[name="' + c[0] + '"][value="' + c[1] + '"]'); if (i) i.checked = true; });
           vals.forEach(function (v) { var i = v[0] && document.getElementById(v[0]); if (i) i.value = v[1]; });
           var grp = sheet.querySelector('[data-cats="' + type + '"]'), cobj = S.meta.categories[nid];
           if (grp && cobj) {
             grp.querySelector('.chip-add').insertAdjacentHTML('beforebegin', '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(nid) + '" checked><span><span class="dot" style="--c:' + D.cvar(0) + '">' + D.catIcon(cobj.icon) + '</span>' + esc(cobj.name) + '</span></label>');
           }
-          updateAmt();
+          updateAmt(); showPicked(); saveLabel();
         };
         return;
       }
@@ -634,6 +764,7 @@
     'hwallet-clear': function () { S.hist.wallet = ''; D.render(); },
     'hday-clear': function () { S.hist.day = ''; D.render(); },
     'hq-clear': function () { S.hist.q = ''; D.render(); },
+    hrest: function () { S.hist.rest = !S.hist.rest; D.render(); },
     hreset: function () { S.hist.cat = ''; S.hist.wallet = ''; S.hist.q = ''; S.hist.day = ''; closeSheet(); D.render(); },
     hmore: function () { S.hist.limit += 200; D.render(); },
     // bills
@@ -650,11 +781,11 @@
       toast(L('Tagihan ' + (r ? r.note : '') + ' dihapus.', 'Bill deleted.'), { label: L('Batalkan', 'Undo'), fn: function () { D.saveMeta('recurring', id, { deleted: false }); } });
     },
     'rec-skip': function (el) {
-      var id = el.dataset.id, r = S.meta.recurring[id]; if (!r) return;
-      var due = (C.dueRecurring((function () { var o = {}; o[id] = r; return o; })(), D.today())[0] || {}).dueDate || D.today(), prev = recSnapshot(r);
-      D.saveMeta('recurring', id, recAdvance(r, due, due));
-      toast(L('Dilewati untuk kali ini.', 'Skipped this time.'), { label: L('Batalkan', 'Undo'), fn: function () { D.saveMeta('recurring', id, prev); } });
+      var id = el.dataset.id, due = el.dataset.v, r = S.meta.recurring[id]; if (!r || !due) return;
+      setSkip(id, due, true);
+      toast(L('Dilewati untuk kali ini.', 'Skipped this time.'), { label: L('Batalkan', 'Undo'), fn: function () { setSkip(id, due, false); } });
     },
+    'bill-unskip': function (el) { setSkip(el.dataset.id, el.dataset.v, false); },
     'gap-close': function (el) { D.LS.set('gapDismiss', el.dataset.v); D.render(); },
     // menu pages
     'budget-edit': function (el) { openBudget(el.dataset.id); },
@@ -667,20 +798,29 @@
     'debt-edit': function (el) { closeSheet(); setTimeout(function () { openDebt(el.dataset.id); }, 380); },
     'debt-del': function (el) {
       var id = el.dataset.id; closeSheet();
-      D.saveMeta('debts', id, { deleted: true });
-      S.txs.forEach(function (t) { if (t.debt === id) D.patchTx(t.id, { deleted: true }); });
-      toast(L('Dihapus.', 'Deleted.'));
+      var d = S.meta.debts[id], ids = S.txs.filter(function (t) { return t.debt === id; }).map(function (t) { return t.id; });
+      D.saveMeta('debts', id, { deleted: true, with: ids });
+      ids.forEach(function (t) { D.patchTx(t, { deleted: true }); });
+      toast(L('Catatan utang ' + d.person + ' dihapus', d.person + '’s debt deleted') + (ids.length ? L(' bersama ' + ids.length + ' transaksinya.', ' with its ' + ids.length + (ids.length === 1 ? ' transaction.' : ' transactions.')) : '.'), { label: L('Batalkan', 'Undo'), fn: function () { ids.forEach(function (t) { D.patchTx(t, { deleted: false }); }); D.saveMeta('debts', id, { deleted: false }); } });
     },
     'debt-pay': function (el) {
       var id = el.dataset.id, d = S.meta.debts[id], st = C.debtState(d, id, S.txs);
       closeSheet();
-      setTimeout(function () { openTx({ preset: { type: d.direction === 'lent' ? 'in' : 'out', amount: st.left, debt: id, debtRole: 'pay', note: '' }, title: L('Pembayaran utang', 'Debt payment') }); }, 380);
+      setTimeout(function () { openTx({ preset: { type: d.direction === 'lent' ? 'in' : 'out', amount: S.hide ? 0 : st.left, debt: id, debtRole: 'pay', note: '' }, title: L('Pembayaran utang', 'Debt payment') }); }, 380);
     },
     // auto-capture
-    'cap-ok': function (el) { capApprove(el.dataset.id); },
-    'cap-no': function (el) { var id = el.dataset.id; resolveCap(id, 'rejected'); toast(L('Ditolak.', 'Rejected.'), { label: L('Batalkan', 'Undo'), fn: function () { resolveCap(id, 'pending'); } }); },
-    'cap-fill': function (el) { capFill(el.dataset.id); },
-    'cap-watch': function (el) { var ex = JSON.parse(JSON.stringify(D.autoCfg().extraApps || {})); ex[el.dataset.v] = true; D.saveAuto({ extraApps: ex }); toast(L('App ini sekarang ikut dicatat. Pilih wallet-nya di "Aplikasi lain".', 'This app is on now.')); },
+    'cap-ok': function (el) { if (capTap()) capApprove(el.dataset.id); },
+    'cap-no': function (el) { if (!capTap()) return; var id = el.dataset.id; resolveCap(id, 'rejected'); toast(L('Ditolak.', 'Rejected.'), { label: L('Batalkan', 'Undo'), fn: function () { resolveCap(id, 'pending'); } }); },
+    'cap-fill': function (el) { if (capTap()) capFill(el.dataset.id); },
+    'cap-watch': function (el) {
+      var own = D.SOURCES.filter(function (s) { return s[2].indexOf(el.dataset.v) >= 0; })[0];
+      if (own) {
+        var src = JSON.parse(JSON.stringify(D.autoCfg().sources || {})), w = D.srcWallet(own[0]);
+        src[own[0]] = { on: true, wallet: w }; D.saveAuto({ sources: src });
+        toast(own[1] + L(' dinyalakan.', ' is on.') + (w ? '' : L(' Pilih wallet-nya di "Sumber & wallet".', ' Pick its wallet under "Sources & wallets".')));
+        return;
+      }
+      var ex = JSON.parse(JSON.stringify(D.autoCfg().extraApps || {})); ex[el.dataset.v] = true; D.saveAuto({ extraApps: ex }); toast(L('App ini sekarang ikut dicatat. Pilih wallet-nya di "Aplikasi lain".', 'This app is on now.')); },
     'cap-listener': function () { PC.openListenerSettings(); },
     'cap-appinfo': function () { PC.openAppDetails(); },
     'cap-notif': function () { PC.requestNotificationPermission().then(refreshCaps); },
@@ -733,7 +873,7 @@
   });
   document.addEventListener('change', function (e) {
     var el = e.target, ch = el.dataset.change;
-    if (!ch) return;
+    if (!ch) { if (ctx && ctx.expr != null && sheet.contains(el)) { saveLabel(); keepDraft(); } return; }
     if (ch === 't-type') {
       var type = el.value, f = el.form || sheet.querySelector('form');
       sheet.querySelector('#f-cat').hidden = type === 'transfer';
@@ -741,6 +881,7 @@
       sheet.querySelector('#f-to').hidden = type !== 'transfer'; sheet.querySelector('#f-fee').hidden = type !== 'transfer';
       var wl = sheet.querySelector('#t-wallet-l'); if (wl) wl.textContent = type === 'in' ? L('Ke wallet', 'To wallet') : L('Dari wallet', 'From wallet');
       if (f) clearErrs(f);
+      showPicked(); saveLabel(); keepDraft();
     } else if (ch === 'r-type') { sheet.querySelectorAll('[data-cats]').forEach(function (g) { g.hidden = g.dataset.cats !== el.value; }); }
     else if (ch === 'r-freq') { sheet.querySelector('#r-monthly').hidden = el.value !== 'monthly'; sheet.querySelector('#r-days').hidden = el.value !== 'days'; }
     else if (ch === 'pkind') { S.hist.kind = el.value; D.render(); }
@@ -757,8 +898,9 @@
   });
   document.addEventListener('input', function (e) {
     var el = e.target, k = el.dataset.input;
-    if (k === 'money') { var pos = el.value.length - el.selectionStart; el.value = C.formatInput(el.value); try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (x) { /* number input */ } if (el.id === 'p-amt') el.style.width = Math.max(4, el.value.length + 1) + 'ch'; }
-    else if (k === 't-date') { var v = document.getElementById('t-more-v'); if (v && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) v.textContent = C.dayLabel(el.value); }
+    if (k === 'money') { var pos = el.value.length - el.selectionStart; el.value = C.formatInput(el.value); try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (x) { /* number input */ } if (el.id === 'p-amt') { el.style.width = Math.max(4, el.value.length + 1) + 'ch'; fitBig(); } }
+    else if (k === 't-date') { var v = document.getElementById('t-more-v'); if (v && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) v.textContent = D.dayHead(el.value); }
+    if (ctx && ctx.expr != null && sheet.contains(el)) keepDraft();
   });
   // laptop keyboard on the number pad
   document.addEventListener('keydown', function (e) {
@@ -801,6 +943,7 @@
   pushConfig();
   var firstSync = store.canSync() ? store.sync() : Promise.resolve(false);
   firstSync.then(function () { S.booting = false; D.rebuild(); D.render(); });
+  offerDraft(L('Ada catatan yang belum selesai.', 'There is an unfinished entry.')); // the app was closed with a half-filled form
   refreshCaps().then(function () { return PC.takeLaunchCapture(); }).then(function (r) { if (r && r.id) onLaunchCapture(r.id); }).catch(function () {});
 
   // test hooks

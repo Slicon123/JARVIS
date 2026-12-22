@@ -286,6 +286,7 @@
   function capsule(inner) { return '<div class="capsule">' + inner + '</div>'; }
   function eyeBtn() { return '<button class="round" data-act="hide" aria-pressed="' + S.hide + '" aria-label="' + (S.hide ? L('Tampilkan angka', 'Show amounts') : L('Sembunyikan angka', 'Hide amounts')) + '">' + icon(S.hide ? 'eyeoff' : 'eye') + '</button>'; }
   function syncPill() {
+    if (store.state.full) return '<div class="syncp"><span class="out-t">' + icon('alert', 'sm') + L('Penyimpanan penuh, catatan terakhir belum tersimpan', 'Storage is full, the last change is not saved') + '</span></div>';
     if (!store.canSync()) return '';
     var n = store.pendingCount();
     if (store.state.syncing && n) return '<div class="syncp"><span><i class="spin"></i>' + L('Menyimpan ke cloud…', 'Saving to the cloud…') + '</span></div>';
@@ -300,7 +301,10 @@
     ['cats', 'tag', ['Kategori', 'Categories']], ['auto', 'zap', ['Auto-catat', 'Auto-capture']], ['settings', 'gear', ['Pengaturan', 'Settings']]];
   function pageMeta(p) { var all = MAIN.concat(MORE); for (var i = 0; i < all.length; i++) if (all[i][0] === p) return all[i]; return all[0]; }
   function pendingCaps() { return S.caps.filter(function (c) { return c.status === 'pending' || c.status === 'manual'; }); }
-  function dockGo(m) { return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + icon(m[1]) + '</button>'; }
+  function dockGo(m) {
+    var n = m[0] === 'bills' ? dueBills().length : 0; // bills due today or late: the reminder cards sit below the fold on Dompet
+    return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + (n ? ', ' + L(n + ' jatuh tempo', n + ' due') : '') + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + icon(m[1]) + (n && S.page !== m[0] ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+  }
   function renderDock() {
     var dock = document.getElementById('dock');
     if (!hasData()) { dock.innerHTML = ''; return; }
@@ -363,7 +367,7 @@
     var m = txMeta(t, o);
     return '<button class="tx' + (S.flashId === t.id ? ' flash' : '') + '" data-act="tx-edit" data-id="' + esc(t.id) + '">' +
       '<span class="tile" style="--c:' + cvar(m.slot) + '">' + (m.cg ? catIcon : icon)(m.ic) + (t.auto ? '<span class="auto" title="' + L('Dicatat otomatis', 'Auto-captured') + '">' + icon('zap') + '</span>' : '') + '</span>' +
-      '<span class="tx-main"><span class="tx-t"><span style="overflow:hidden;text-overflow:ellipsis">' + esc(m.title) + '</span>' + (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') + '</span><span class="tx-s">' + esc(m.sub) + '</span></span>' +
+      '<span class="tx-main"><span class="tx-t">' + esc(m.title) + '</span><span class="tx-s">' + (m.tag ? '<span class="tag">' + m.tag + '</span> ' : '') + esc(m.sub) + '</span></span>' +
       '<span class="tx-a ' + m.cls + '">' + m.amt + (t.fee > 0 ? '<small>+ admin ' + M(t.fee) + '</small>' : '') + '</span></button>';
   }
   function dayTotal(list) {
@@ -438,10 +442,17 @@
   }
   function sumBig(label, value) { return '<div class="sum-l">' + label + '</div><div class="sum-big num">' + value + '</div>'; }
   function sumRow(label, value, sub, cls) { return '<div class="sum-r"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b class="num ' + (cls || '') + '">' + value + '</b></div>'; }
+  // today's share of what the budgets had left this morning, minus what today already used
+  function todayLeft(limit, spent, dLeft, rows) {
+    var ids = {}, td = today(); rows.forEach(function (x) { ids[x.id] = 1; });
+    var t = C.summarize(S.flows, function (f) { return f.date === td && f.type === 'out' && ids[f.category]; }).out;
+    var share = Math.max(0, Math.floor((limit - (spent - t)) / dLeft)), left = share - t;
+    return sumRow(L('Sisa jatah hari ini', 'Left for today'), M(left), L('jatah ', 'share ') + M(share) + L(', sisa ' + dLeft + ' hari', ', ' + dLeft + (dLeft === 1 ? ' day' : ' days') + ' left'), left < 0 ? 'out-t' : '');
+  }
   function viewWallet() {
     var ws = walletsList(), td = today(), ym = C.ymOf(td);
     if (!ws.some(function (w) { return w.id === S.wsel; })) S.wsel = ws.length ? ws[ws.length - 1].id : '';
-    var right = capsule('<button class="cap-btn" data-act="streak" aria-label="' + L('Hari beruntun mencatat', 'Days in a row') + '">' + icon('flame') + '<span>' + streak() + '</span></button><button class="cap-btn" data-act="favs" aria-label="' + L('Sering dicatat', 'Frequent') + '">' + icon('star') + '</button>') + eyeBtn();
+    var right = capsule('<button class="cap-btn" data-act="streak" aria-label="' + L('Hari beruntun mencatat: ', 'Days in a row: ') + streak() + '">' + icon('flame') + '<span>' + streak() + '</span></button><button class="cap-btn" data-act="favs" aria-label="' + L('Sering dicatat', 'Frequent') + '">' + icon('star') + '</button>') + eyeBtn();
     var html = header(L('Dompet', 'Wallets'), { right: right });
 
     var total = ws.reduce(function (s, w) { return s + (S.bal[w.id] || 0); }, 0);
@@ -452,11 +463,18 @@
       bRows.forEach(function (x) { bl += x.st.limit; bs += x.st.spent; });
       return sumBig(L('Total saldo semua wallet', 'Total across wallets'), M(total)) + '<div class="sum-rs">' +
         sumRow(L('Keluar', 'Spent'), M(ms.out)) + sumRow(L('Masuk', 'Income'), MS(ms.in), '', 'in-t') +
-        (bRows.length ? sumRow(L('Sisa budget', 'Budget left'), M(bl - bs), '', bl - bs < 0 ? 'out-t' : '') + sumRow(L('Boleh per hari', 'Per day'), M(Math.max(0, Math.floor((bl - bs) / dLeft))), L('sisa ' + dLeft + ' hari', dLeft + ' days left')) : '') + '</div>';
+        (bRows.length ? sumRow(L('Sisa budget', 'Budget left'), M(bl - bs), '', bl - bs < 0 ? 'out-t' : '') + todayLeft(bl, bs, dLeft, bRows) : '') + '</div>';
     });
     tools += '<button class="pill-row" data-act="add" data-type="transfer">' + icon('swap') + '<span>Transfer</span>' + icon('chevr') + '</button>';
     var np = pendingCaps().length;
     if (np) html += '<button class="pill-row" data-act="go" data-v="auto" style="color:var(--ink)">' + icon('zap') + '<span>' + L('Perlu dicek', 'To review') + '</span><span class="cnt">' + np + '</span></button>';
+
+    if (!ws.length) {
+      // every wallet is archived: say so and give the way back, instead of an empty page
+      return html + '<div class="card empty"><h3>' + L('Semua wallet diarsipkan', 'Every wallet is archived') + '</h3><p>' + L('Pulihkan satu untuk lanjut mencatat. Riwayatnya masih utuh.', 'Restore one to keep recording. Its history is intact.') + '</p></div><div class="rows mt">' + walletsList(true).map(function (w) {
+        return '<div class="li"><span class="tile">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><div class="grow"><div class="li-t">' + esc(w.name) + '</div><div class="li-s num">' + M(S.bal[w.id] || 0) + '</div></div><button class="btn sm" data-act="wallet-unarchive" data-id="' + esc(w.id) + '">' + L('Pulihkan', 'Restore') + '</button></div>';
+      }).join('') + '</div><button class="wcard add" data-act="wallet-new">' + icon('plus') + L('Tambah wallet', 'Add wallet') + '</button>';
+    }
 
     // card stack: the selected wallet sits in front, the rest peek out above it
     var order = ws.filter(function (w) { return w.id !== S.wsel; }).concat(ws.filter(function (w) { return w.id === S.wsel; }));
@@ -489,42 +507,49 @@
     return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
   }
   function reminders() {
-    var td = today(), out = [];
-    C.dueRecurring(S.meta.recurring, td).slice(0, 2).forEach(function (r) {
-      out.push('<div class="banner due"><div class="grow"><div class="due-h"><span class="tile">' + catIcon(cat(r.category).icon) + '</span><span class="tx-main"><span class="due-t">' + esc(r.note || L('Tagihan', 'Bill')) + '</span><span class="due-s' + (r.dueDate < td ? ' out-t' : '') + '">' + (r.dueDate < td ? L('Telat sejak ', 'Overdue since ') + dm(r.dueDate) : r.dueDate === td ? L('Jatuh tempo hari ini', 'Due today') : L('Jatuh tempo ', 'Due ') + dm(r.dueDate)) + '</span></span><b class="num">' + M(r.amount) + '</b></div>' +
-        '<div class="acts"><button class="btn sm" data-act="bill-pay" data-id="' + esc(r.id) + '">' + icon('check', 'sm') + L('Tandai lunas', 'Mark as paid') + '</button><button class="btn sm soft" data-act="rec-skip" data-id="' + esc(r.id) + '">' + L('Lewati', 'Skip') + '</button></div></div></div>');
+    var td = today(), out = [], due = dueBills();
+    // today's bill first, then the oldest late one; the rest is one line that leads to Tagihan
+    due.sort(function (a, b) { return ((b.dueDate === td) - (a.dueDate === td)) || (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0); });
+    due.slice(0, 2).forEach(function (r) {
+      out.push('<div class="banner due"><div class="grow"><div class="due-h"><span class="tile">' + catIcon(cat(r.category).icon) + '</span><span class="tx-main"><span class="due-t">' + esc(r.note || L('Tagihan', 'Bill')) + '</span><span class="due-s' + (r.dueDate < td ? ' out-t' : '') + '">' + (r.dueDate < td ? L('Telat sejak ', 'Overdue since ') + dm(r.dueDate) : L('Jatuh tempo hari ini', 'Due today')) + '</span></span><b class="num">' + M(r.amount) + '</b></div>' +
+        '<div class="acts"><button class="btn sm" data-act="bill-pay" data-id="' + esc(r.id) + '" data-v="' + r.dueDate + '">' + icon('check', 'sm') + L('Tandai lunas', 'Mark as paid') + '</button><button class="btn sm soft" data-act="rec-skip" data-id="' + esc(r.id) + '" data-v="' + r.dueDate + '">' + L('Lewati', 'Skip') + '</button></div></div></div>');
     });
-    walletsList().filter(function (w) { return (S.bal[w.id] || 0) < 0; }).forEach(function (w) {
+    if (due.length > 2) out.push('<button class="pill-row" data-act="go" data-v="bills">' + icon('calclock') + '<span>' + L((due.length - 2) + ' tagihan lain', (due.length - 2) + ' more due') + '</span><span class="num" style="margin-left:auto">' + M(due.slice(2).reduce(function (s, r) { return s + r.amount; }, 0)) + '</span></button>');
+    walletsList().filter(function (w) { return (S.bal[w.id] || 0) < 0; }).slice(0, 2).forEach(function (w) {
       out.push('<div class="banner warn">' + icon('alert') + '<div class="grow"><p><b>' + L('Saldo ' + esc(w.name) + ' minus', esc(w.name) + ' is below zero') + '</b></p><p class="ink2" style="font-size:14px">' + L('Biasanya ada pemasukan yang lupa dicatat.', 'Usually some income was never recorded.') + '</p><div class="acts"><button class="btn sm" data-act="add" data-type="in" data-wallet="' + esc(w.id) + '">' + L('Catat pemasukan', 'Add income') + '</button><button class="btn sm soft" data-act="wallet-adjust" data-id="' + esc(w.id) + '">' + L('Sesuaikan saldo', 'Fix balance') + '</button></div></div></div>');
     });
     var yd = C.addDays(td, -1);
     var hasY = S.txs.some(function (t) { return t.date === yd; });
     var recent = S.txs.some(function (t) { return t.date >= C.addDays(td, -8) && t.date < yd; });
-    if (settings().gapReminder !== false && !hasY && recent && LS.get('gapDismiss', '') !== yd) {
+    if (settings().gapReminder !== false && !hasY && recent && out.length < 2 && LS.get('gapDismiss', '') !== yd) {
       out.push('<div class="banner">' + icon('calendar') + '<div class="grow"><p><b>' + L('Kemarin belum ada catatan.', 'Nothing recorded yesterday.') + '</b></p><div class="acts"><button class="btn sm" data-act="add" data-date="' + yd + '">' + L('Catat untuk kemarin', 'Add for yesterday') + '</button><button class="btn sm soft" data-act="gap-close" data-v="' + yd + '">' + L('Tutup', 'Close') + '</button></div></div></div>');
     }
-    return out.slice(0, 2).join('');
+    return out.join('');
   }
 
   // ================= Riwayat =================
-  function txOk(t) {
-    var h = S.hist;
+  // skip: { cat, day } leaves that filter out, for a chart that shows every category or every day
+  function txOk(t, skip) {
+    var h = S.hist; skip = skip || {};
     if (h.wallet && t.wallet !== h.wallet && t.toWallet !== h.wallet) return false;
-    if (h.cat) {
+    if (h.cat && !skip.cat) {
       if (h.cat === '_transfer') { if (t.type !== 'transfer') return false; }
+      else if (h.cat === '_none') { if (t.category || t.type === 'transfer' || t.adjust || t.debt) return false; }
       else if (t.category !== h.cat && !(h.cat === 'admin' && t.fee > 0)) return false;
     }
-    if (h.day && t.date !== h.day) return false;
+    if (h.day && !skip.day && t.date !== h.day) return false;
     if (h.q) {
       var m = txMeta(t), hay = (t.note + ' ' + m.title + ' ' + m.sub).toLowerCase();
       if (hay.indexOf(h.q.toLowerCase()) < 0) return false;
     }
     return true;
   }
-  function flowOk(f) {
-    var h = S.hist;
+  function flowOk(f, skip) {
+    var h = S.hist; skip = skip || {};
     if (h.wallet && f.wallet !== h.wallet) return false;
-    if (h.q) { var t = S.txIndex[f.id]; return t ? txOk(t) : false; }
+    if (h.cat && !skip.cat && f.category !== h.cat) return false;
+    if (h.day && !skip.day && f.date !== h.day) return false;
+    if (h.q) { var t = S.txIndex[f.id]; return t ? txOk(t, { cat: true, day: true }) : false; }
     return true;
   }
   function viewHist() {
@@ -534,37 +559,47 @@
       '<button class="cap-btn" data-act="hview" aria-label="' + (h.view === 'donut' ? L('Tampilkan peta hari', 'Show day map') : L('Tampilkan diagram', 'Show chart')) + '">' + icon(h.view === 'donut' ? 'calgrid' : 'pie') + '</button>');
     var html = header(L('Riwayat', 'History'), { right: right });
 
-    var fl = S.flows.filter(function (f) { return f.date.slice(0, 7) === ym && flowOk(f); });
-    var sm = C.summarize(fl);
-    // a filter that matches nothing shows only "Gak ada yang cocok" below, not an empty chart and a row of zeros
-    var none = !!(h.cat || h.wallet || h.day || h.q) && !S.txs.some(function (t) { return t.date.slice(0, 7) === ym && txOk(t); });
-    if (h.view === 'heat') html += heatmap(ym);
-    else if (!none) html += donut(sm.byCat[kind], sm[kind]);
-
-    var catId = h.cat && h.cat.charAt(0) !== '_' ? h.cat : topCat(sm.byCat[kind]);
-    if (catId) {
-      var c = cat(catId);
-      html += '<button class="catline mt" data-act="hcat" data-v="' + esc(catId) + '" aria-pressed="' + (h.cat === catId) + '"><span style="color:' + cvar(0) + '">' + catIcon(c.icon) + '</span><span>' + esc(catName(catId, c)) + '</span><span class="amt num">' + M(sm.byCat[kind][catId] || 0) + '</span></button>';
-    }
-    var todayFl = S.flows.filter(function (f) { return f.date === td && f.type === kind && flowOk(f); });
-    var tSum = todayFl.reduce(function (s, f) { return s + f.amount; }, 0);
-    var days = C.periodDays('month', ym, td), avg = days ? Math.round(sm[kind] / days) : 0;
-    var prev = C.addMonths(ym, -1);
-    var pSum = C.summarize(S.flows.filter(function (f) { return f.date.slice(0, 7) === prev && flowOk(f); }))[kind];
-    // compare like with like: this month so far against the same days of last month
-    if (ym === thisYM()) { var dnum = +td.slice(8, 10); pSum = C.summarize(S.flows.filter(function (f) { return f.date.slice(0, 7) === prev && +f.date.slice(8, 10) <= dnum && flowOk(f); }))[kind]; }
-    var delta = pSum ? (sm[kind] - pSum) / pSum : null;
-    var dcls = delta == null || Math.abs(delta) < 0.005 ? 'flat' : (delta > 0) === (kind === 'out') ? 'up' : 'down';
-    if (!none) html += '<div class="card split split3 mt"><div><div class="cell-l">' + L('Hari ini', 'Today') + '</div><div class="cell-v md">' + M(tSum) + '</div><div class="cell-s">' + L(todayFl.length + ' transaksi', todayFl.length + ' transactions') + '</div></div><i></i>' +
-      '<div><div class="cell-l">' + L('Rata-rata/hari', 'Daily average') + '</div><div class="cell-v md">' + M(avg) + '</div><div class="cell-s">' + L('dari ' + days + ' hari', 'over ' + days + ' days') + '</div></div><i></i>' +
-      '<div><div class="cell-l">vs ' + C.monthName(prev, true) + '</div>' + (delta == null ? '<div class="cell-v md muted">—</div>' : '<span class="delta ' + dcls + '">' + (dcls !== 'flat' ? icon(delta > 0 ? 'up' : 'down') : '') + C.decimal(Math.abs(Math.round(delta * 1000) / 10)) + '%</span>') + '</div></div>';
-
+    // the active filters lead the page: they decide what every number below means
     var chips = [];
     if (h.cat) chips.push(['hcat-clear', h.cat === '_transfer' ? 'Transfer' : catName(h.cat)]);
     if (h.wallet) chips.push(['hwallet-clear', wname(h.wallet)]);
     if (h.day) chips.push(['hday-clear', C.dayLabel(h.day)]);
     if (h.q) chips.push(['hq-clear', '“' + h.q + '”']);
-    if (chips.length) html += '<div class="chips-f">' + chips.map(function (c) { return '<button class="chip-f" data-act="' + c[0] + '">' + icon('lines') + esc(c[1]) + icon('x') + '</button>'; }).join('') + '</div>';
+    if (chips.length) html += '<div class="chips-f">' + chips.map(function (c) { return '<button class="chip-f" data-act="' + c[0] + '" aria-label="' + L('Hapus filter ', 'Clear filter ') + esc(c[1]) + '">' + icon('lines') + esc(c[1]) + icon('x') + '</button>'; }).join('') + '</div>';
+
+    function inYM(m, skip, upTo) { return S.flows.filter(function (f) { return f.date.slice(0, 7) === m && (!upTo || +f.date.slice(8, 10) <= upTo) && flowOk(f, skip); }); }
+    function nTx(l) { var n = l.filter(function (f) { return f.type === kind; }).length; return L(n + ' transaksi', n + (n === 1 ? ' transaction' : ' transactions')); }
+    function cell(l, v, s) { return '<div><div class="cell-l">' + l + '</div><div class="cell-v md' + (v.length > 10 ? ' long' : '') + '">' + v + '</div><div class="cell-s">' + s + '</div></div>'; }
+    // the ring shows every category and marks the chosen one; the figures under it count only what is filtered
+    var ring = C.summarize(inYM(ym, { cat: true })), fl = inYM(ym), sm = C.summarize(fl);
+    // a filter that matches nothing shows only "Gak ada yang cocok" below, not an empty chart and a row of zeros;
+    // transfers are neither spending nor income, so they have no chart or averages either
+    var none = h.cat === '_transfer' || (!!(h.cat || h.wallet || h.day || h.q) && !S.txs.some(function (t) { return t.date.slice(0, 7) === ym && txOk(t); }));
+    if (h.view === 'heat') html += heatmap(ym);
+    else if (!none) html += donut(ring.byCat[kind], ring[kind]);
+
+    if (!none) {
+      var catId = h.cat || topCat(ring.byCat[kind]);
+      if (catId) {
+        var c = cat(catId), on = h.cat === catId;
+        html += '<button class="catline mt" data-act="hcat" data-v="' + esc(catId) + '" aria-pressed="' + on + '"><span style="color:' + cvar(0) + '">' + catIcon(c.icon) + '</span><span>' + (on ? '' : '<small>' + L('Terbesar', 'Biggest') + '</small>') + esc(catName(catId, c)) + '</span><span class="amt num">' + M(ring.byCat[kind][catId] || 0) + '</span></button>';
+      }
+      if (h.day) html += '<div class="card split1 mt">' + cell(C.dayLabel(h.day), M(sm[kind]), nTx(fl)) + '</div>';
+      else {
+        // the ring has the month's total in its middle; the day map and a past month say it here
+        var isNow = ym === thisYM(), first;
+        if (isNow && h.view !== 'heat') { var tf = fl.filter(function (f) { return f.date === td; }); first = cell(L('Hari ini', 'Today'), M(C.summarize(tf)[kind]), nTx(tf)); }
+        else first = cell('Total ' + C.monthName(ym, true), M(sm[kind]), nTx(fl));
+        var days = C.periodDays('month', ym, td), avg = days ? Math.round(sm[kind] / days) : 0;
+        // compare like with like: this month so far against the same days of last month
+        var prev = C.addMonths(ym, -1), upTo = isNow ? Math.min(+td.slice(8, 10), C.daysInMonth(prev)) : 0, pSum = C.summarize(inYM(prev, null, upTo))[kind];
+        var delta = pSum ? (sm[kind] - pSum) / pSum : null;
+        var dcls = delta == null || Math.abs(delta) < 0.005 ? 'flat' : (delta > 0) === (kind === 'out') ? 'up' : 'down';
+        html += '<div class="card split split3 mt">' + first + '<i></i>' + cell(L('Rata-rata/hari', 'Daily average'), M(avg), L('dari ' + days + ' hari', 'over ' + days + (days === 1 ? ' day' : ' days'))) + '<i></i>' +
+          '<div><div class="cell-l">vs ' + C.monthName(prev, true) + '</div>' + (delta == null ? '<div class="cell-v md muted">—</div>' : '<span class="delta ' + dcls + '">' + (dcls !== 'flat' ? icon(delta > 0 ? 'up' : 'down') : '') + C.decimal(Math.abs(Math.round(delta * 1000) / 10)) + '%</span>') +
+          '<div class="cell-s">' + (isNow ? L('tgl 1–' + upTo, 'days 1–' + upTo) : L('sebulan penuh', 'whole month')) + '</div></div></div>';
+      }
+    }
 
     var txs = S.txs.filter(function (t) { return t.date.slice(0, 7) === ym && txOk(t); });
     if (!txs.length) html += '<div class="mt">' + emptyCard(chips.length ? L('Gak ada yang cocok', 'Nothing matches') : L('Belum ada catatan di bulan ini', 'Nothing recorded this month'), '', chips.length ? '<button class="btn sm soft" data-act="hreset">' + L('Hapus filter', 'Clear filters') + '</button>' : '<button class="btn sm" data-act="add">' + icon('plus', 'sm') + L('Catat transaksi', 'Add a transaction') + '</button>') + '</div>';
@@ -586,6 +621,7 @@
       if (items.length < 6 && (byCat[id] / total >= 0.05 || ids.length === 1)) items.push({ id: id, v: byCat[id], c: cat(id) });
       else { restV += byCat[id]; restN++; }
     });
+    var restIds = ids.slice(items.length);
     if (restN === 1 && items.length < 7) { var lone = ids[items.length]; items.push({ id: lone, v: byCat[lone], c: cat(lone) }); restN = 0; }
     if (restN) items.push({ id: '_rest', v: restV, n: restN });
     var n = items.length, gap = n > 1 ? 0.07 : 0, full = Math.PI * 2 - gap * n, minSw = SW / R + 0.05;
@@ -596,26 +632,31 @@
     var segs = '', pills = '', a = -Math.PI / 2;
     items.forEach(function (it, i) {
       var sw = small.indexOf(it) >= 0 ? minSw : spare * it.v / bigV;
-      var on = sel === it.id, act = it.id === '_rest' ? 'tabindex="-1"' : 'data-act="hcat" data-v="' + esc(it.id) + '"';
+      var on = sel === it.id, act = it.id === '_rest' ? 'data-act="hrest"' : 'data-act="hcat" data-v="' + esc(it.id) + '"';
       if (n === 1) {
         segs += '<circle pathLength="1" style="--i:0" class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '"/>';
       } else {
         var cap = (SW / 2) / R, a0 = a + cap, a1 = a + sw - cap, large = a1 - a0 > Math.PI ? 1 : 0;
         segs += '<path pathLength="1" style="--i:' + i + '" class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' d="M' + (cx + R * Math.cos(a0)).toFixed(1) + ' ' + (cy + R * Math.sin(a0)).toFixed(1) + ' A' + R + ' ' + R + ' 0 ' + large + ' 1 ' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '" stroke-linecap="round"/>';
       }
-      var pct = Math.round(it.v / total * 100), name = it.id === '_rest' ? L(it.n + ' lainnya', it.n + ' more') : catName(it.id, it.c);
+      var pct = Math.round(it.v / total * 100), name = it.id === '_rest' ? (S.hist.rest ? L('Ringkas', 'Show less') : L(it.n + ' lainnya', it.n + ' more')) : catName(it.id, it.c);
       pills += '<button class="dlabel' + (on ? ' on' : '') + '" style="--i:' + i + ';--c:' + it.col + '" ' + act + '><i></i><span>' + esc(name) + '</span><b>' + (pct < 1 ? '<1' : pct) + '%</b></button>';
       a += sw + gap;
     });
-    return '<div class="donut-wrap' + (sel && sel.charAt(0) !== '_' ? ' has-sel' : '') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + L('Diagram per kategori', 'Chart by category') + '">' + segs + '</svg>' +
-      '<div class="donut-mid"><span>Total</span><b>' + MC(total) + '</b></div></div>' +
-      '<div class="dlegend' + (sel && sel.charAt(0) !== '_' ? ' has-sel' : '') + '">' + pills + '</div>';
+    // "5 lainnya" opens into the small categories it stands for
+    if (restN && S.hist.rest) restIds.forEach(function (id) {
+      var p = Math.round(byCat[id] / total * 100);
+      pills += '<button class="dlabel' + (sel === id ? ' on' : '') + '" style="--c:' + SLOT_HEX[0] + '" data-act="hcat" data-v="' + esc(id) + '"><i></i><span>' + esc(catName(id)) + '</span><b>' + (p < 1 ? '<1' : p) + '%</b></button>';
+    });
+    return '<div class="donut-wrap' + (sel && byCat[sel] ? ' has-sel' : '') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + L('Diagram per kategori', 'Chart by category') + '">' + segs + '</svg>' +
+      '<div class="donut-mid' + (rp(total).length > 13 ? ' xl' : rp(total).length > 9 ? ' long' : '') + '"><span>Total</span><b>' + M(total) + '</b></div></div>' +
+      '<div class="dlegend' + (sel && byCat[sel] ? ' has-sel' : '') + '">' + pills + '</div>';
   }
   function heatmap(ym) {
     var td = today(), months = [C.addMonths(ym, -2), C.addMonths(ym, -1), ym], kind = S.hist.kind;
     var byDay = {}, max = 0;
     S.flows.forEach(function (f) {
-      if (f.type !== kind || !flowOk(f)) return;
+      if (f.type !== kind || !flowOk(f, { day: true })) return;
       var m = f.date.slice(0, 7);
       if (months.indexOf(m) < 0) return;
       byDay[f.date] = (byDay[f.date] || 0) + f.amount;
@@ -643,31 +684,41 @@
   // ================= Tagihan =================
   function billColor(r) { if (r.bc != null && BILL_HEX[r.bc]) return BILL_HEX[r.bc]; var h = 0, id = String(r.id || r.note || ''); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return BILL_HEX[h % BILL_HEX.length]; } // no card colour picked: a steady one from the bill's id, not its category
   function monogram(s) { var w = String(s || '?').trim().split(/\s+/); return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : String(s || '?').slice(0, 2)).toUpperCase(); }
-  // every bill's due date(s) inside month ym, and whether each was paid
+  // the bills to show for month ym. This month also carries the unpaid ones from earlier months (carried), and a
+  // new bill whose first due date is still in a later month (soon), so neither silently disappears.
   function billsIn(ym) {
-    var td = today(), out = [];
+    var td = today(), cur = ym === thisYM(), end = ym + '-' + C.pad(C.daysInMonth(ym)), out = [];
     liveList(S.meta.recurring).forEach(function (r) {
       if (r.active === false) return;
-      var dates = [];
-      if (r.freq === 'days') {
-        var every = r.every || 30, nx = r.next || td, d = nx;
-        while (d.slice(0, 7) > ym) d = C.addDays(d, -every);
-        while (d.slice(0, 7) < ym) d = C.addDays(d, every);
-        while (d.slice(0, 7) === ym) { dates.push(d); d = C.addDays(d, every); }
-      } else dates.push(ym + '-' + C.pad(Math.min(r.day || 1, C.daysInMonth(ym))));
-      dates.forEach(function (d) {
-        var paidTx = null;
-        S.txs.forEach(function (t) { if (t.recurring === r.id && t.date.slice(0, 7) === ym && (!paidTx || Math.abs(C.daysBetween(t.date, d)) < Math.abs(C.daysBetween(paidTx.date, d)))) paidTx = t; });
-        var paid;
-        if (r.freq === 'days') paid = (r.next || td) > d || !!(paidTx && Math.abs(C.daysBetween(paidTx.date, d)) <= Math.ceil((r.every || 30) / 2));
-        else paid = (r.lastDone || '') >= ym || !!paidTx;
-        out.push({ r: r, date: d, paid: paid, tx: paidTx, left: C.daysBetween(td, d) });
+      function add(o, x) {
+        var b = { r: r, date: o.date, key: o.key, paid: o.state === 'paid', skip: o.state === 'skip', tx: o.tx, amount: o.tx ? o.tx.amount : r.amount, left: C.daysBetween(td, o.date) };
+        for (var k in x) b[k] = x[k];
+        out.push(b);
+      }
+      var occs = C.billOccs(r, r.id, S.txs, td, end);
+      occs.forEach(function (o) {
+        if (o.date.slice(0, 7) === ym) add(o);
+        else if (cur && o.state === 'open') add(o, { carried: true });
       });
+      if (cur && !occs.length) { var nx = C.billNext(r, r.id, S.txs, td); if (nx > end) add({ date: nx, key: C.billKey(r, nx), state: 'open', tx: null }, { soon: true }); }
     });
     return out;
   }
+  // change a bill: first store it in the start/skips form, then keep lastDone/next right for the old artifact
+  function saveBill(id, p) {
+    var r = S.meta.recurring[id]; if (!r) return;
+    var n = {}, x = C.billFreeze(r, id, S.txs, today()), k;
+    for (k in r) n[k] = r[k];
+    for (k in p || {}) x[k] = p[k];
+    for (k in x) n[k] = x[k];
+    var nx = C.billNext(n, id, S.txs, today());
+    if (n.freq === 'days') x.next = nx; else x.lastDone = C.addMonths(nx.slice(0, 7), -1);
+    saveMeta('recurring', id, x);
+  }
+  function dueBills() { return C.dueRecurring(S.meta.recurring, today(), S.txs); }
   function billStatus(b) {
     if (b.paid) return [L('Lunas', 'Paid'), 'paid', 'check'];
+    if (b.skip) return [L('Dilewati', 'Skipped'), 'paid', ''];
     if (b.left < 0) return [L('Telat', 'Overdue'), 'late', 'alert'];
     if (b.left === 0) return [L('Hari ini', 'Due today'), 'now', ''];
     if (b.left === 1) return [L('Besok', 'Tomorrow'), '', ''];
@@ -678,23 +729,28 @@
     var r = b.r, st = billStatus(b), key = r.id + '|' + b.date, open = S.bills.open === key, c = cat(r.category);
     var paidOn = b.paid && b.tx, inc = r.type === 'in';
     function f(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
-    return '<div class="bill f-bill' + (open ? ' open' : '') + (b.paid ? ' is-paid' : '') + '" style="--bc:' + billColor(r) + '"><button class="bill-h" data-act="bill-open" data-v="' + esc(key) + '" aria-expanded="' + open + '"><span class="bill-t">' + catIcon(c.icon) + '<b>' + esc(r.note || L('Tagihan', 'Bill')) + '</b><span class="status-p ' + st[1] + '">' + (st[2] ? icon(st[2], 'sm') : '') + st[0] + '</span></span>' +
-      '<span class="bill-b"><span class="bill-n">' + dm(paidOn ? b.tx.date : b.date) + ' · ' + esc(wname(r.wallet)) + '</span><b class="num">' + (inc ? MS(r.amount) : M(r.amount)) + '</b></span></button>' +
+    return '<div class="bill f-bill' + (open ? ' open' : '') + (b.paid || b.skip ? ' is-paid' : '') + '" style="--bc:' + billColor(r) + '"><button class="bill-h" data-act="bill-open" data-v="' + esc(key) + '" aria-expanded="' + open + '"><span class="bill-t">' + catIcon(c.icon) + '<b>' + esc(r.note || L('Tagihan', 'Bill')) + '</b><span class="status-p ' + st[1] + '">' + (st[2] ? icon(st[2], 'sm') : '') + st[0] + '</span></span>' +
+      '<span class="bill-b"><span class="bill-n">' + dm(paidOn ? b.tx.date : b.date) + ' · ' + esc(wname(r.wallet)) + '</span><b class="num">' + (inc ? MS(b.amount) : M(b.amount)) + '</b></span></button>' +
       '<div class="bill-x"><dl>' + f(paidOn ? L('Dibayar', 'Paid on') : L('Jatuh tempo', 'Due'), C.dayLabel(paidOn ? b.tx.date : b.date)) + f(L('Berulang', 'Repeats'), r.freq === 'days' ? L('Tiap ' + r.every + ' hari', 'Every ' + r.every + ' days') : L('Tiap tanggal ' + r.day, 'Monthly, day ' + r.day)) +
       f('Wallet', esc(wname(r.wallet))) + f(L('Kategori', 'Category'), esc(catName(r.category, c))) + '</dl>' +
-      '<div class="bill-acts">' + (b.paid ? (b.tx ? '<button class="b-main" data-act="tx-edit" data-id="' + esc(b.tx.id) + '">' + L('Lihat transaksi', 'View transaction') + '</button>' : '<button class="b-main" disabled>' + L('Sudah lunas', 'Already paid') + '</button>') : '<button class="b-main" data-act="bill-pay" data-id="' + esc(r.id) + '" data-v="' + b.date + '">' + L('Tandai lunas', 'Mark as paid') + '</button>') +
-      '<button class="b-edit" data-act="rec-edit" data-id="' + esc(r.id) + '">' + L('Ubah', 'Edit') + '</button><button class="b-del" data-act="rec-del" data-id="' + esc(r.id) + '" aria-label="' + L('Hapus tagihan', 'Delete bill') + '">' + icon('trash') + '</button></div></div></div>';
+      '<div class="bill-acts">' + (b.paid ? '<button class="b-main" data-act="tx-edit" data-id="' + esc(b.tx.id) + '">' + L('Lihat transaksi', 'View transaction') + '</button>' : b.skip ? '<button class="b-main" data-act="bill-unskip" data-id="' + esc(r.id) + '" data-v="' + b.date + '">' + L('Batal lewati', 'Undo skip') + '</button>' : '<button class="b-main" data-act="bill-pay" data-id="' + esc(r.id) + '" data-v="' + b.date + '">' + L('Tandai lunas', 'Mark as paid') + '</button>') +
+      // a bill that is due gets "Lewati" next to paying it; its edit button shrinks to the pencil so the row still fits
+      (!b.paid && !b.skip && b.left <= 0 ? '<button class="b-edit" data-act="rec-skip" data-id="' + esc(r.id) + '" data-v="' + b.date + '">' + L('Lewati', 'Skip') + '</button><button class="b-del" data-act="rec-edit" data-id="' + esc(r.id) + '" aria-label="' + L('Ubah tagihan', 'Edit bill') + '">' + icon('pencil') + '</button>'
+        : '<button class="b-edit" data-act="rec-edit" data-id="' + esc(r.id) + '">' + L('Ubah', 'Edit') + '</button>') + '<button class="b-del" data-act="rec-del" data-id="' + esc(r.id) + '" aria-label="' + L('Hapus tagihan', 'Delete bill') + '">' + icon('trash') + '</button></div></div></div>';
   }
   function billSummary(ym, list) {
-    var outs = list.filter(function (b) { return b.r.type !== 'in'; }).sort(function (a, b) { return (b.paid - a.paid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
-    var paid = outs.filter(function (b) { return b.paid; }), left = outs.filter(function (b) { return !b.paid; }), late = left.filter(function (b) { return b.left < 0; }), next = left.filter(function (b) { return b.left >= 0; })[0];
-    function sum(l) { return l.reduce(function (s, b) { return s + b.r.amount; }, 0); }
+    // what is left to pay includes late bills from earlier months; "x dari y lunas" and the total are this month only
+    if (!list.some(function (b) { return b.r.type !== 'in' && !b.skip; })) return '';
+    var all = list.filter(function (b) { return b.r.type !== 'in' && !b.skip && !b.soon; }).sort(function (a, b) { return (b.paid - a.paid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    var outs = all.filter(function (b) { return !b.carried; }), old = all.length - outs.length;
+    var paid = outs.filter(function (b) { return b.paid; }), left = all.filter(function (b) { return !b.paid; }), late = left.filter(function (b) { return b.left < 0; }), next = left.filter(function (b) { return b.left >= 0; })[0];
+    function sum(l) { return l.reduce(function (s, b) { return s + b.amount; }, 0); }
     function n(l) { return L(l.length + ' tagihan', l.length + (l.length === 1 ? ' bill' : ' bills')); }
-    return sumBox(L(paid.length + ' dari ' + outs.length + ' lunas', paid.length + ' of ' + outs.length + ' paid'), function () {
+    return sumBox((late.length ? '<span class="out-t">' + L(late.length + ' telat', late.length + ' overdue') + '</span> · ' : '') + L(paid.length + ' dari ' + outs.length + ' lunas', paid.length + ' of ' + outs.length + ' paid'), function () {
       return sumBig(L('Sisa yang harus dibayar', 'Left to pay'), M(sum(left))) +
-        '<div class="units" aria-hidden="true">' + outs.map(function (b) { return '<i class="' + (b.paid ? 'on' : b.left < 0 ? 'late' : '') + '"></i>'; }).join('') + '</div><div class="sum-rs">' +
-        (late.length ? sumRow(L('Telat', 'Overdue'), M(sum(late)), n(late), 'out-t') : '') +
-        (next ? sumRow(L('Berikutnya', 'Next up'), M(next.r.amount), esc(next.r.note || L('Tagihan', 'Bill')) + ' · ' + billStatus(next)[0]) : '') +
+        '<div class="units" aria-hidden="true">' + all.map(function (b) { return '<i class="' + (b.paid ? 'on' : b.left < 0 ? 'late' : '') + '"></i>'; }).join('') + '</div><div class="sum-rs">' +
+        (late.length ? sumRow(L('Telat', 'Overdue'), M(sum(late)), n(late) + (old ? L(', ' + old + ' dari bulan lalu', ', ' + old + ' from earlier') : ''), 'out-t') : '') +
+        (next ? sumRow(L('Berikutnya', 'Next up'), M(next.amount), esc(next.r.note || L('Tagihan', 'Bill')) + ' · ' + billStatus(next)[0]) : '') +
         sumRow(L('Sudah lunas', 'Paid'), M(sum(paid)), n(paid)) + sumRow(L('Total ', 'Total ') + C.monthName(ym), M(sum(outs)), n(outs)) + '</div>';
     });
   }
@@ -708,13 +764,16 @@
     var list = billsIn(ym);
     if (!liveList(S.meta.recurring).length) return html + emptyCard(L('Belum ada tagihan', 'No bills yet'), L('Tagihan rutin seperti kost, catering, Spotify atau pulsa muncul di sini dengan pengingatnya.', 'Recurring bills like rent, catering, Spotify or phone credit show up here with reminders.'), '<button class="btn" data-act="rec-new">' + icon('plus', 'sm') + L('Tambah tagihan', 'Add a bill') + '</button>');
     if (list.length) html += billSummary(ym, list);
-    if (bs.sort === 'amount') list.sort(function (a, b) { return b.r.amount - a.r.amount; });
-    else list.sort(function (a, b) { return (a.paid - b.paid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    if (bs.sort === 'amount') list.sort(function (a, b) { return b.amount - a.amount; });
+    else list.sort(function (a, b) { return ((a.paid || a.skip ? 1 : 0) - (b.paid || b.skip ? 1 : 0)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
     if (bs.view === 'cal') {
       html += billCalendar(ym, list);
+      // late bills from earlier months have no square on this month's calendar
+      var carried = list.filter(function (b) { return b.carried; });
+      if (carried.length) html += '<div class="day-h"><span>' + L('Belum dibayar dari bulan lalu', 'Unpaid from earlier months') + '</span></div><div class="bills">' + carried.map(billCard).join('') + '</div>';
       var day = bs.day || (ym === thisYM() ? today() : '');
       var dayList = list.filter(function (b) { return b.date === day; });
-      if (day) html += '<div class="day-h"><span>' + C.dayLabel(day) + '</span><span class="num">' + (dayList.length ? M(dayList.reduce(function (s, b) { return s + b.r.amount; }, 0)) : '') + '</span></div>' +
+      if (day) html += '<div class="day-h"><span>' + C.dayLabel(day) + '</span><span class="num">' + (dayList.length ? M(dayList.reduce(function (s, b) { return s + b.amount; }, 0)) : '') + '</span></div>' +
         (dayList.length ? '<div class="bills">' + dayList.map(billCard).join('') + '</div>' : '<p class="hint" style="padding:0 8px">' + L('Gak ada tagihan di tanggal ini.', 'No bills on this date.') + '</p>');
     } else html += '<div class="bills">' + list.map(billCard).join('') + '</div>';
     html += '<div style="text-align:center;margin-top:16px"><button class="btn soft" data-act="rec-new">' + icon('plus', 'sm') + L('Tambah tagihan', 'Add a bill') + '</button></div>';
@@ -726,9 +785,9 @@
     var cells = '', prevN = C.daysInMonth(C.addMonths(ym, -1));
     for (var i = first - 1; i >= 0; i--) cells += '<span class="cal-d out">' + (prevN - i) + '</span>';
     for (var d = 1; d <= n; d++) {
-      var k = ym + '-' + C.pad(d), items = by[k] || [], b0 = items[0];
+      var k = ym + '-' + C.pad(d), items = by[k] || [], b0 = items.filter(function (x) { return !x.paid && !x.skip; })[0] || items[0];
       cells += '<button class="cal-d' + (k === td ? ' today' : '') + (S.bills.day === k ? ' sel' : '') + '" data-act="bday" data-v="' + k + '">' + d +
-        (b0 ? '<span class="mini f-bill' + (b0.paid ? ' paid' : '') + '" style="--bc:' + billColor(b0.r) + '">' + esc(monogram(b0.r.note)) + '</span>' : '') + (items.length > 1 ? '<span class="plus">+' + (items.length - 1) + '</span>' : '') + '</button>';
+        (b0 ? '<span class="mini f-bill' + (b0.paid || b0.skip ? ' paid' : b0.left < 0 ? ' late' : '') + '" style="--bc:' + billColor(b0.r) + '">' + esc(monogram(b0.r.note)) + '</span>' : '') + (items.length > 1 ? '<span class="plus">+' + (items.length - 1) + '</span>' : '') + '</button>';
     }
     var tail = (7 - ((first + n) % 7)) % 7;
     for (var t = 1; t <= tail; t++) cells += '<span class="cal-d out">' + t + '</span>';
@@ -746,12 +805,12 @@
     // the average counts only earlier months that have spending; with none yet it is left out instead of "Rp0"
     var past = sums.slice(0, 5).filter(function (x) { return x.out > 0; });
     var avgTxt = past.length ? '<span class="muted num">' + L('rata-rata ', 'avg ') + M(Math.round(past.reduce(function (s, x) { return s + x.out; }, 0) / past.length)) + '</span>' : '';
-    html += '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b>' + avgTxt + '</div>' +
+    html += '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:2px 12px"><b style="font-size:18px">' + L('Pengeluaran 6 bulan', 'Spending, 6 months') + '</b>' + avgTxt + '</div>' +
       '<div class="bars" role="group" aria-label="' + L('Pilih bulan', 'Pick a month') + '">' + months.map(function (m, j) { return '<button type="button" class="b' + (m === sel ? ' cur' : '') + '" data-act="ov-month" data-v="' + m + '" aria-pressed="' + (m === sel) + '" aria-label="' + C.monthLabel(m) + (S.hide ? '' : ', ' + rp(sums[j].out)) + '">' + (m === sel ? '<em class="num" style="--h:' + Math.max(2, sums[j].out / max * 100) + '%">' + MC(sums[j].out) + '</em>' : '') + '<i style="height:' + Math.max(2, sums[j].out / max * 100) + '%"></i><span>' + C.monthName(m, true) + '</span></button>'; }).join('') + '</div></div>';
     var cur = sums[months.indexOf(sel)], prevYM = C.addMonths(sel, -1);
     // the month's spending is the number this page is for: it leads, income and net sit under it
     html += '<div class="card mt" style="text-align:center;padding:20px 20px 8px"><div class="cell-l">' + (isNow ? L('Keluar bulan ini', 'Spent this month') : L('Keluar ', 'Spent in ') + C.monthName(sel, true)) + '</div><div class="cell-v" style="font-size:34px">' + M(cur.out) + '</div>' +
-      '<div class="split" style="padding:14px 0 10px;margin-top:12px;border-top:1px solid var(--line)"><div><div class="cell-l">' + L('Masuk', 'In') + '</div><div class="cell-v md in-t">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md">' + MS(cur.in - cur.out) + '</div></div></div></div>';
+      '<div class="split" style="padding:14px 0 10px;margin-top:12px;border-top:1px solid var(--line)"><div><div class="cell-l">' + L('Masuk', 'In') + '</div><div class="cell-v md in-t' + (rpS(cur.in).length > 13 ? ' long' : '') + '">' + MS(cur.in) + '</div></div><i></i><div><div class="cell-l">' + L('Selisih', 'Net') + '</div><div class="cell-v md' + (rpS(cur.in - cur.out).length > 13 ? ' long' : '') + '">' + MS(cur.in - cur.out) + '</div></div></div></div>';
     var top = Object.keys(cur.byCat.out).sort(function (a, b) { return cur.byCat.out[b] - cur.byCat.out[a]; }).slice(0, 6);
     if (top.length) html += '<div class="sec-h"><b>' + L('Kategori terbesar', 'Top categories') + '</b><span>' + C.monthLabel(sel) + '</span></div><div class="rows">' + top.map(function (id, i) {
       var c = cat(id), v = cur.byCat.out[id];
@@ -771,19 +830,24 @@
   function viewBudget() {
     var ym = thisYM(), ms = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym; });
     var html = header(L('Budget', 'Budgets'), { back: true });
-    var rows = catsList('out').map(function (c) {
+    // limits first; a category that is archived but still has one stays listed, because the summary still counts it
+    var list = catsList('out', true).filter(function (c) { return !c.archived || S.meta.budgets[c.id] > 0; });
+    list = list.filter(function (c) { return S.meta.budgets[c.id] > 0; }).concat(list.filter(function (c) { return !(S.meta.budgets[c.id] > 0); }));
+    var rows = list.map(function (c) {
       var lim = S.meta.budgets[c.id], st = lim > 0 ? C.budgetStatus(ms.byCat.out[c.id] || 0, lim) : null;
-      return '<button class="meter" style="display:block;width:100%" data-act="budget-edit" data-id="' + esc(c.id) + '"><div class="row"><span class="tile" style="--c:' + cvar(0) + ';width:40px;height:40px;border-radius:12px">' + catIcon(c.icon, 'sm') + '</span><b class="grow" style="font-size:17px">' + esc(catName(c.id, c)) + '</b><span class="num ink2">' + (st ? M(st.spent) + ' / ' + M(st.limit) : L('Atur', 'Set')) + '</span></div>' +
+      return '<button class="meter" style="display:block;width:100%" data-act="budget-edit" data-id="' + esc(c.id) + '"><div class="row"><span class="tile" style="--c:' + cvar(0) + ';width:40px;height:40px;border-radius:12px">' + catIcon(c.icon, 'sm') + '</span><b class="grow" style="font-size:17px">' + esc(catName(c.id, c)) + (c.archived ? ' <span class="tag">' + L('Diarsipkan', 'Archived') + '</span>' : '') + '</b><span class="num ink2 m-amt">' + (st ? '<b>' + M(st.spent) + '</b><small>' + L('dari ', 'of ') + M(st.limit) + '</small>' : L('Atur', 'Set')) + '</span></div>' +
         (st ? '<div class="bar ' + st.level + '"><i style="width:' + Math.min(100, Math.round(st.pct * 100)) + '%"></i></div><div class="li-s">' + (st.level === 'over' ? L('Lewat ', 'Over by ') + M(-st.left) : L('Sisa ', '') + M(st.left) + L('', ' left')) + ' · ' + Math.round(st.pct * 100) + '%</div>' : '') + '</button>';
     }).join('');
     return html + '<p class="hint" style="margin:0 6px 12px">' + L('Batas per kategori untuk ' + C.monthLabel(ym) + '. Tap kategori untuk mengatur.', 'Limits per category for ' + C.monthLabel(ym) + '. Tap a category to set one.') + '</p><div class="rows">' + rows + '</div>';
   }
   function goalCard(g) {
     var w = S.meta.wallets[g.wallet], st = C.goalState(g, w ? S.bal[g.wallet] : 0, today()), p = Math.floor(st.pct * 100);
-    var line = !w ? L('Wallet-nya sudah gak ada.', 'Its wallet is gone.') : st.done ? L('Tercapai.', 'Reached.') : st.perMonth ? L('Sisa ', '') + M(st.left) + L(' · sekitar ', ' to go · about ') + M(st.perMonth) + L('/bulan', '/month') : L('Sisa ', '') + M(st.left) + L('', ' to go');
-    return '<div class="card stack"><div class="row"><span class="tile" style="--c:var(--s1)">' + icon('target') + '</span><div class="grow"><div class="li-t">' + esc(g.name) + '</div><div class="li-s">' + esc(w ? w.name : '—') + (g.deadline ? ' · ' + C.monthLabel(g.deadline.slice(0, 7)) : '') + '</div></div><button class="cap-btn" data-act="goal-edit" data-id="' + esc(g.id) + '" aria-label="' + L('Ubah', 'Edit') + '">' + icon('pencil', 'sm') + '</button></div>' +
-      '<div class="bar goal" style="margin:0"><i style="width:' + p + '%"></i></div><div class="row"><span class="grow num"><b>' + M(st.have) + '</b> <span class="muted">' + L('dari ', 'of ') + M(g.target) + '</span></span><b class="num">' + p + '%</b></div><p class="hint">' + line + '</p>' +
-      (w && !st.done ? '<button class="btn sm soft" data-act="goal-deposit" data-id="' + esc(g.id) + '" style="align-self:flex-start">' + icon('plus', 'sm') + L('Setor', 'Add money') + '</button>' : '') + '</div>';
+    var pt = p < 1 && st.have > 0 ? '<1%' : p + '%', dl = g.deadline ? (g.deadline.slice(0, 7) === thisYM() ? dm(g.deadline) : C.monthLabel(g.deadline.slice(0, 7))) : '';
+    var late = st.late && !st.done, sub = [w && w.name !== g.name ? esc(w.name) : '', late ? '<span class="out-t">' + L('Tenggat lewat (' + dl + ')', 'Past its deadline (' + dl + ')') + '</span>' : dl].filter(Boolean).join(' · ');
+    var line = !w ? L('Wallet-nya sudah gak ada.', 'Its wallet is gone.') : w.archived ? L('Wallet-nya diarsipkan.', 'Its wallet is archived.') : st.done ? L('Tercapai.', 'Reached.') : st.perMonth ? L('Sisa ', '') + M(st.left) + L(' · sekitar ', ' to go · about ') + M(st.perMonth) + L('/bulan', '/month') : L('Sisa ', '') + M(st.left) + L('', ' to go');
+    return '<div class="card stack"><div class="row"><span class="tile" style="--c:var(--s1)">' + icon('target') + '</span><div class="grow"><div class="li-t">' + esc(g.name) + '</div>' + (sub ? '<div class="li-s">' + sub + '</div>' : '') + '</div><button class="cap-btn" data-act="goal-edit" data-id="' + esc(g.id) + '" aria-label="' + L('Ubah', 'Edit') + '">' + icon('pencil', 'sm') + '</button></div>' +
+      '<div class="bar goal" style="margin:0"><i style="width:' + p + '%"></i></div><div class="row"><span class="grow num"><b>' + M(st.have) + '</b> <span class="muted">' + L('dari ', 'of ') + M(g.target) + '</span></span><b class="num">' + pt + '</b></div><p class="hint">' + line + '</p>' +
+      (w && w.archived ? '<button class="btn sm soft" data-act="wallet-unarchive" data-id="' + esc(g.wallet) + '" style="align-self:flex-start">' + L('Pulihkan wallet', 'Restore wallet') + '</button>' : w && !st.done ? '<button class="btn sm soft" data-act="goal-deposit" data-id="' + esc(g.id) + '" style="align-self:flex-start">' + icon('plus', 'sm') + L('Setor', 'Add money') + '</button>' : '') + '</div>';
   }
   function viewGoals() {
     var gs = liveList(S.meta.goals);
@@ -791,12 +855,12 @@
       '<div style="text-align:center;margin-top:16px"><button class="btn soft" data-act="goal-new">' + icon('plus', 'sm') + L('Target baru', 'New goal') + '</button></div>';
   }
   function viewDebts() {
-    var html = header(L('Utang-piutang', 'Debts'), { back: true }) + segHtml('dtab', [['lent', L('Orang utang ke aku', 'Owed to me')], ['borrowed', L('Aku utang', 'I owe')]], S.debtTab, L('Arah', 'Direction'), 'dtab');
+    var html = header(L('Utang-piutang', 'Debts'), { back: true }) + segHtml('dtab', [['lent', L('Utang ke aku', 'Owed to me')], ['borrowed', L('Aku utang', 'I owe')]], S.debtTab, L('Arah', 'Direction'), 'dtab');
     var list = liveList(S.meta.debts).filter(function (d) { return d.direction === S.debtTab; });
     if (!list.length) html += '<div class="mt">' + emptyCard(L('Belum ada', 'Nothing here'), '') + '</div>';
     else html += '<div class="rows mt">' + list.map(function (d) {
       var st = C.debtState(d, d.id, S.txs);
-      return '<button class="li" data-act="debt-open" data-id="' + esc(d.id) + '"><span class="tile" style="--c:var(--s7)">' + icon('users') + '</span><div class="grow"><div class="li-t">' + esc(d.person) + '</div><div class="li-s">' + C.dayLabel(d.date, true) + (d.due ? L(' · tempo ', ' · due ') + C.dayLabel(d.due) : '') + '</div></div><div style="text-align:right"><div class="num" style="font-weight:700">' + (st.settled ? L('Lunas', 'Settled') : M(st.left)) + '</div><div class="li-s">' + L('dari ', 'of ') + M(d.amount) + '</div></div></button>';
+      return '<button class="li' + (/\S{13}/.test(d.person) ? ' long' : '') + '" data-act="debt-open" data-id="' + esc(d.id) + '"><span class="tile" style="--c:var(--s7)">' + icon('users') + '</span><div class="grow"><div class="li-t">' + esc(d.person) + '</div><div class="li-s">' + C.dayLabel(d.date, true) + (d.due ? L(' · tempo ', ' · due ') + C.dayLabel(d.due) : '') + '</div></div><div style="text-align:right"><div class="num" style="font-weight:700">' + (st.settled ? L('Lunas', 'Settled') : M(st.left)) + '</div><div class="li-s num">' + (st.over ? L('lebih ', 'over by ') + M(st.over) : L('dari ', 'of ') + M(d.amount)) + '</div></div></button>';
     }).join('') + '</div>';
     return html + '<div style="text-align:center;margin-top:16px"><button class="btn soft" data-act="debt-new">' + icon('plus', 'sm') + L('Catat utang-piutang', 'Add a debt') + '</button></div>';
   }
@@ -819,7 +883,7 @@
 
   // ================= Auto-catat =================
   function srcWallet(key) { var s = (autoCfg().sources || {})[key]; return s && s.wallet && S.meta.wallets[s.wallet] && !S.meta.wallets[s.wallet].archived ? s.wallet : ''; }
-  function srcOn(key) { var s = (autoCfg().sources || {})[key]; if (s && typeof s.on === 'boolean') return s.on; var d = SOURCES.filter(function (x) { return x[0] === key; })[0]; return !!(d && d[3]); }
+  function srcOn(key) { var s = (autoCfg().sources || {})[key]; if (s && typeof s.on === 'boolean') return s.on; var d = SOURCES.filter(function (x) { return x[0] === key; })[0], ex = autoCfg().extraApps || {}; return !!(d && (d[3] || d[2].some(function (p) { return ex[p]; }))); }
   function srcLabel(key) { var d = SOURCES.filter(function (x) { return x[0] === key; })[0]; return d ? d[1] : key === 'other' ? L('Aplikasi lain', 'Other app') : key; }
   function guessCat(c) {
     var rules = autoCfg().rules || [], hay = String(c.merchant || c.text || '').toLowerCase();
@@ -830,8 +894,9 @@
     var date = C.dateKey(new Date(c.postedAt || Date.now()));
     if (date > today()) date = today();
     if (c.dir === 'topup') {
+      // money moved between his own wallets, never income; with no known source the form asks where it came from
       var to = srcWallet(c.source), from = c.pair ? srcWallet(c.pair) : '';
-      return { date: date, type: from ? 'transfer' : 'in', amount: c.amount, wallet: from || to, toWallet: from ? to : null, category: from ? null : 'lainnya-in', fee: 0, note: L('Top up ', 'Top up ') + srcLabel(c.source), debt: null, debtRole: null, recurring: null, adjust: false, createdAt: c.postedAt || Date.now(), deleted: false, auto: c.id };
+      return { date: date, type: 'transfer', amount: c.amount, wallet: from, toWallet: to, category: null, fee: 0, note: L('Top up ', 'Top up ') + srcLabel(c.source), debt: null, debtRole: null, recurring: null, adjust: false, createdAt: c.postedAt || Date.now(), deleted: false, auto: c.id };
     }
     return { date: date, type: c.dir === 'in' ? 'in' : 'out', amount: c.amount, wallet: srcWallet(c.source), toWallet: null, category: guessCat(c), fee: 0, note: c.merchant || '', debt: null, debtRole: null, recurring: null, adjust: false, createdAt: c.postedAt || Date.now(), deleted: false, auto: c.id };
   }
@@ -846,13 +911,15 @@
       [st.batteryUnrestricted, L('Jangan dibatasi baterai', 'No battery limits'), L('HP sering mematikan aplikasi di latar belakang. Ini menjaga Montra tetap mendengar.', 'Phones often stop apps in the background. This keeps Montra listening.'), '<button class="btn sm" data-act="cap-battery">' + L('Buka', 'Open') + '</button>']
     ];
     if (!PC.native) html += '<div class="banner">' + icon('info') + '<div class="grow"><p>' + L('Auto-catat cuma jalan di aplikasi Android. Di browser ini kamu bisa lihat tampilannya saja.', 'Auto-capture only runs in the Android app. In this browser you only see the screens.') + '</p></div></div>';
+    // waiting payments are the work here: they come before the set-up steps
+    var pend = pendingCaps();
+    if (pend.length) html += '<div class="sec-h" style="padding-top:0"><b>' + L('Perlu dicek', 'To review') + '</b><span>' + pend.length + '</span></div><div class="rows" style="margin-bottom:22px">' + pend.map(capCard).join('') + '</div>';
     html += '<div class="rows">' + steps.map(function (s, i) {
       return '<div class="step"><span class="step-n' + (s[0] ? ' done' : '') + '">' + (s[0] ? icon('check', 'sm') : i + 1) + '</span><div class="grow"><div class="li-t">' + s[1] + (s[0] ? ' <span class="status-l ok">' + L('aktif', 'on') + '</span>' : '') + '</div><p class="li-s">' + s[2] + '</p>' + (s[0] ? '' : '<div style="margin-top:10px">' + s[3] + '</div>') + '</div></div>';
     }).join('') + '</div>';
 
-    var pend = pendingCaps();
-    html += '<div class="sec-h"><b>' + L('Perlu dicek', 'To review') + '</b><span>' + pend.length + '</span></div>';
-    html += pend.length ? '<div class="rows">' + pend.map(capCard).join('') + '</div>' : '<p class="hint" style="margin:0 8px">' + L('Kosong. Begitu ada pembayaran, notifikasinya muncul di HP dan di sini.', 'Empty. When you pay, a notification shows on your phone and here.') + '</p>';
+    html += pend.length ? '' : '<div class="sec-h"><b>' + L('Perlu dicek', 'To review') + '</b><span>0</span></div>';
+    html += pend.length ? '' : '<p class="hint" style="margin:0 8px">' + L('Kosong. Begitu ada pembayaran, notifikasinya muncul di HP dan di sini.', 'Empty. When you pay, a notification shows on your phone and here.') + '</p>';
 
     html += '<div class="sec-h"><b>' + L('Sumber & wallet', 'Sources & wallets') + '</b></div><div class="rows">' + SOURCES.map(function (s) {
       var on = srcOn(s[0]), w = srcWallet(s[0]);
@@ -860,6 +927,11 @@
         '<label class="sw"><input type="checkbox" data-change="src-on" data-v="' + s[0] + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(s[1]) + '"><span></span></label>' +
         (on ? '<div style="flex-basis:100%">' + selectHtml('srcw-' + s[0], L('Wallet untuk ', 'Wallet for ') + s[1], opt('', L('— pilih wallet —', '— pick a wallet —'), w) + walletsList().map(function (x) { return opt(x.id, x.name, w); }).join(''), ' data-change="src-wallet" data-v="' + s[0] + '"') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
+    // apps switched on from the log that have no switch of their own share one wallet
+    var xa = autoCfg().extraApps || {}, known = {}, ow = srcWallet('other');
+    SOURCES.forEach(function (s) { s[2].forEach(function (p) { known[p] = 1; }); });
+    if (Object.keys(xa).some(function (p) { return xa[p] && !known[p]; })) html += '<div class="rows mt"><div class="li" style="flex-wrap:wrap"><div class="grow"><div class="li-t">' + L('Aplikasi lain', 'Other apps') + '</div><div class="li-s">' + (ow ? L('Masuk ke wallet ', 'Goes to ') + esc(wname(ow)) : L('Pilih wallet-nya, biar bisa langsung disetujui', 'Pick its wallet so it can be approved in one tap')) + '</div></div>' +
+      '<div style="flex-basis:100%">' + selectHtml('srcw-other', L('Wallet untuk aplikasi lain', 'Wallet for other apps'), opt('', L('— pilih wallet —', '— pick a wallet —'), ow) + walletsList().map(function (x) { return opt(x.id, x.name, ow); }).join(''), ' data-change="src-wallet" data-v="other"') + '</div></div></div>';
     var shopee = SOURCES[1];
     if (srcOn('shopeepay') && !srcWallet('shopeepay') && !walletsList().some(function (w) { return /shopee/i.test(w.name); })) html += '<div style="margin-top:10px"><button class="btn sm soft" data-act="wallet-quick" data-v="ShopeePay">' + icon('plus', 'sm') + L('Bikin wallet ' + shopee[1], 'Make a ' + shopee[1] + ' wallet') + '</button></div>';
 
@@ -880,12 +952,16 @@
     var stl = { approved: [L('Disetujui', 'Approved'), 'ok'], rejected: [L('Ditolak', 'Rejected'), 'no'], dup: [L('Dobel, dilewati', 'Duplicate, skipped'), ''], logged: [L('App ini belum dinyalakan', 'App not switched on'), ''], ignored: [L('Diabaikan', 'Ignored'), ''] }[c.status];
     var title = c.dir === 'topup' ? L('Top up ', 'Top up ') + srcLabel(c.source) : (c.merchant || c.app || srcLabel(c.source));
     var amt = c.dir === 'in' ? '<span class="in-t">' + MS(c.amount) + '</span>' : c.dir === 'topup' ? M(c.amount) : '<span class="out-t">' + MS(-c.amount) + '</span>';
+    var pkgOn = c.status === 'logged' && ((autoCfg().extraApps || {})[c.pkg] || SOURCES.some(function (s) { return s[2].indexOf(c.pkg) >= 0 && srcOn(s[0]); }));
+    if (pkgOn) stl = [L('Masuk sebelum app ini dinyalakan', 'Came in before this app was on'), ''];
     var html = '<div class="cap-card"><div class="row"><div class="grow"><div class="li-t">' + esc(title) + '</div><div class="li-s">' + esc(c.app || srcLabel(c.source)) + ' · ' + C.dayLabel(C.dateKey(when)) + ' ' + hm + (t.category && c.status !== 'logged' ? ' · ' + esc(catName(t.category)) : '') + '</div></div><div class="num" style="font-weight:700;font-size:18px">' + amt + '</div></div>' +
       '<p class="raw">' + esc((c.title ? c.title + '\n' : '') + (c.text || '')) + '</p>';
     if (c.status === 'pending' || c.status === 'manual') {
-      html += '<div class="acts"><button class="btn blue" data-act="cap-ok" data-id="' + esc(c.id) + '"' + (capReady(c) ? '' : ' disabled title="' + L('Pilih wallet sumbernya dulu', 'Pick its wallet first') + '"') + '>' + L('Setujui', 'Approve') + '</button><button class="btn danger" data-act="cap-no" data-id="' + esc(c.id) + '">' + L('Tolak', 'Reject') + '</button><button class="btn soft" data-act="cap-fill" data-id="' + esc(c.id) + '">' + L('Isi sendiri', 'Fill in') + '</button></div>';
+      // no wallet known yet: the blue button opens the form instead of being a dead, greyed-out "Setujui"
+      var ok = capReady(c);
+      html += '<div class="acts' + (ok ? '' : ' two') + '"><button class="btn blue" data-act="' + (ok ? 'cap-ok' : 'cap-fill') + '" data-id="' + esc(c.id) + '">' + (ok ? L('Setujui', 'Approve') : c.dir === 'topup' ? L('Pilih asal uangnya', 'Pick where it came from') : L('Pilih wallet-nya', 'Pick its wallet')) + '</button><button class="btn danger" data-act="cap-no" data-id="' + esc(c.id) + '">' + L('Tolak', 'Reject') + '</button>' + (ok ? '<button class="btn soft" data-act="cap-fill" data-id="' + esc(c.id) + '">' + L('Isi sendiri', 'Fill in') + '</button>' : '') + '</div>';
     } else if (stl) {
-      html += '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="status-l ' + stl[1] + '">' + stl[0] + '</span>' + (c.status === 'logged' && c.pkg ? '<button class="btn sm soft" data-act="cap-watch" data-v="' + esc(c.pkg) + '">' + L('Nyalakan app ini', 'Switch this app on') + '</button>' : '') +
+      html += '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="status-l ' + stl[1] + '">' + stl[0] + '</span>' + (c.status === 'logged' && c.pkg && !pkgOn ? '<button class="btn sm soft" data-act="cap-watch" data-v="' + esc(c.pkg) + '">' + L('Nyalakan app ini', 'Switch this app on') + '</button>' : '') +
         (c.status === 'rejected' || c.status === 'dup' || c.status === 'logged' ? '<button class="btn sm soft" data-act="cap-fill" data-id="' + esc(c.id) + '">' + L('Catat juga', 'Record anyway') + '</button>' : '') + '</div>';
     }
     return html + '</div>';
@@ -911,6 +987,7 @@
       '<span class="lbl">' + L('Tema', 'Theme') + '</span>' + segHtml('theme', [['auto', L('Otomatis', 'Auto')], ['light', L('Terang', 'Light')], ['dark', L('Gelap', 'Dark')]], S.theme, L('Tema', 'Theme'), 'theme') +
       '<label class="check"><input type="checkbox" data-change="gap-toggle"' + (settings().gapReminder !== false ? ' checked' : '') + '>' + L('Ingatkan kalau kemarin belum ada catatan', 'Remind me when yesterday has no records') + '</label></div>';
     html += '<div class="sec-h"><b>' + L('Backup', 'Backup') + '</b></div><div class="rows"><button class="li" data-act="backup">' + icon('download') + '<div class="grow"><div class="li-t">' + L('Simpan file backup', 'Save a backup file') + '</div><div class="li-s">' + (settings().lastBackup ? L('Terakhir ', 'Last ') + C.dayLabel(settings().lastBackup, true) : L('Belum pernah', 'Never')) + '</div></div>' + icon('chevr') + '</button>' +
+      '<button class="li" data-act="trash">' + icon('trash') + '<div class="grow"><div class="li-t">' + L('Baru dihapus', 'Recently deleted') + '</div><div class="li-s">' + L('Kembalikan transaksi yang dihapus 30 hari terakhir', 'Bring back a transaction deleted in the last 30 days') + '</div></div>' + icon('chevr') + '</button>' +
       '<label class="li" style="cursor:pointer">' + icon('upload') + '<div class="grow"><div class="li-t">' + L('Pulihkan dari file', 'Restore from a file') + '</div><div class="li-s">' + L('Mengganti semua data di HP ini', 'Replaces all data on this phone') + '</div></div>' + icon('chevr') + '<input type="file" accept=".json,application/json" data-change="restore-file" class="sr"></label>' +
       '<button class="li" data-act="export-csv">' + icon('sheet') + '<div class="grow"><div class="li-t">' + L('Export transaksi (CSV)', 'Export transactions (CSV)') + '</div></div>' + icon('chevr') + '</button></div>';
     html += '<div class="sec-h"><b>' + L('Aplikasi', 'App') + '</b></div><div class="rows"><button class="li" data-act="app-update">' + icon('download') + '<div class="grow"><div class="li-t">' + L('Cek pembaruan', 'Check for updates') + '</div><div class="li-s">' + L('Versi tampilan ', 'Screens version ') + esc(window.MONTRA_WEB || '—') + '</div></div>' + icon('chevr') + '</button></div>';
@@ -931,6 +1008,6 @@
     rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
     rebuild: rebuild, render: render, renderDock: renderDock, go: go, applyTheme: applyTheme, walletsList: walletsList, catsList: catsList, liveList: liveList, cat: cat, catName: catName, wname: wname, kindLabel: kindLabel,
     settings: settings, autoCfg: autoCfg, saveTx: saveTx, patchTx: patchTx, saveMeta: saveMeta, saveSettings: saveSettings, saveAuto: saveAuto,
-    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, billColor: billColor, monogram: monogram, budgetRows: budgetRows
+    txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, billColor: billColor, monogram: monogram, budgetRows: budgetRows
   };
 })();

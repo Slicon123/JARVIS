@@ -28,6 +28,8 @@ body { font-size: 16px; }
 .cell-l { font-size: 16px; }
 .cell-v { font-size: 22px; }
 .cell-v.md { font-size: 18px; }
+.cell-v.long { font-size: 16px; }
+.split3 .cell-l { font-size: 14px; }
 .cell-s { font-size: 14px; }
 .delta { font-size: 18px; border-radius: 999px; }
 .sec-h { font-size: 16px; }
@@ -52,9 +54,12 @@ body { font-size: 16px; }
 .heat-days span { font-size: 12px; }
 .donut-mid > span { font-size: 18px; }
 .donut-mid b { font-size: 28px; }
+.donut-mid.long b { font-size: 22px; }
+.donut-mid.xl b { font-size: 18px; }
 .dlabel { border-radius: 999px; font-size: 14px; }
 .dlabel i { border-radius: 50%; }
 .catline { border-radius: var(--r-row); font-size: 18px; }
+.catline small { font-size: 14px; }
 .chip-f { border-radius: 999px; font-size: 14px; }
 .day-h { font-size: 18px; }
 .rows { border-radius: var(--r-row); }
@@ -75,6 +80,9 @@ body { font-size: 16px; }
 .bill-x dt { font-size: 14px; }
 .bill-x dd { font-size: 16px; }
 .bill-acts button { border-radius: 999px; font-size: 16px; }
+@media (max-width: 420px) {
+  .bill-acts .b-main, .bill-acts .b-edit { font-size: 14px; }
+}
 .cal h3 { font-size: 22px; }
 .cal-d { border-radius: 14px; font-size: 14px; }
 .cal-d .mini { border-radius: 8px; font-size: 12px; }
@@ -111,6 +119,8 @@ body { font-size: 16px; }
 .check { font-size: 16px; }
 .li-t { font-size: 18px; }
 .li-s { font-size: 14px; }
+.li.long .li-t { font-size: 16px; }
+.m-amt small { font-size: 14px; }
 .bar { border-radius: 8px; }
 .bar i { border-radius: 8px; }
 .banner { border-radius: var(--r-row); }
@@ -132,3 +142,6 @@ body { font-size: 16px; }
 .spin { border-radius: 50%; }
 .seg.thumb::before { border-radius: 999px; }
 .rl { font-size: inherit !important; }
+@media (max-height: 700px) {
+  .tx-sheet .amt-big { font-size: 34px; }
+}

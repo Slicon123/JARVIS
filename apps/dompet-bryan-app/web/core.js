@@ -175,51 +175,114 @@
       if (t.debt === debtId && t.debtRole === 'pay') { paid += t.amount; pays.push(t); }
     }
     var left = Math.max(0, (debt.amount || 0) - paid);
-    return { paid: paid, left: left, settled: left <= 0, pays: pays };
+    return { paid: paid, left: left, over: Math.max(0, paid - (debt.amount || 0)), settled: left <= 0, pays: pays };
   }
 
+  // ---- recurring bills
+  // One occurrence = one due date. A payment stores the due date it settles (tx.period), a skip is listed in
+  // r.skips (monthly: 'YYYY-MM', every N days: the date), and r.start is the first due date. So paying one month
+  // can never mark another as paid, a deleted payment makes its month unpaid again, and an unpaid month stays
+  // unpaid after the month ends. Bills saved before 22 Dec 2026 have no `start`, only lastDone/next: "everything
+  // up to here is handled". They are read through billStart/old below and frozen into the new form on the first write.
   function recurringFirstYM(day, today) {
-    // created on/after this month's due day -> first shows next month
+    // due today still counts; a day that has already gone starts next month
     var ym = ymOf(today), due = Math.min(day, daysInMonth(ym));
-    return +today.slice(8, 10) >= due ? addMonths(ym, 1) : ym;
+    return +today.slice(8, 10) > due ? addMonths(ym, 1) : ym;
+  }
+  function isDays(r) { return r.freq === 'days'; }
+  function billKey(r, date) { return isDays(r) ? date : date.slice(0, 7); }
+  function billDate(r, ym) { return ym + '-' + pad(Math.min(r.day || 1, daysInMonth(ym))); }
+  function billLinked(id, txs) {
+    return txs.filter(function (t) { return t.recurring === id && !t.deleted; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+  function billStart(r, linked, today) {
+    if (r.start) return r.start;
+    var made = r.createdAt ? dateKey(new Date(r.createdAt)) : '', first = linked.length ? linked[0].date : '';
+    if (isDays(r)) {
+      var every = r.every || 30, d = r.next || today, from = made || first || d;
+      if (first && first < from) from = first;
+      while (addDays(d, -every) >= from) d = addDays(d, -every);
+      if (!made && !first) while (addDays(d, every) <= today) d = addDays(d, every);
+      return d;
+    }
+    // months are only called unpaid when something proves the bill existed then: its creation date or a payment.
+    // lastDone alone proves nothing (an old import can say 2000-01), so without proof the bill starts this month.
+    var now = ymOf(today), s = r.lastDone ? addMonths(r.lastDone, 1) : now;
+    if (s < now) s = now;
+    if (made && r.lastDone) {
+      // the old rule: made on or after its due day -> first due next month
+      var ym = ymOf(made);
+      s = +made.slice(8, 10) >= Math.min(r.day || 1, daysInMonth(ym)) ? addMonths(ym, 1) : ym;
+    }
+    if (first && ymOf(first) < s) s = ymOf(first);
+    return s;
+  }
+  // every occurrence from the first one to `to`: { key, date, state: 'open' | 'paid' | 'skip', tx }
+  function billOccs(r, id, txs, today, to) {
+    var linked = billLinked(id, txs), days = isDays(r), every = r.every || 30, start = billStart(r, linked, today), list = [], by = {};
+    var old = r.start ? r.old || '' : (days ? r.next : r.lastDone) || '';
+    var end = to > today ? to : today;
+    linked.forEach(function (t) { var p = t.period || t.date; if (p > end) end = p; });
+    if (old && !days && old + '-31' > end) end = old + '-31';
+    function put(key, date, x) { var o = { key: key, date: date, state: 'open', tx: null }; for (var k in x) o[k] = x[k]; list.push(o); by[key] = o; return o; }
+    if (days) for (var d = start; d <= end && list.length < 5000; d = addDays(d, every)) put(d, d);
+    else for (var m = start; m <= end.slice(0, 7) && list.length < 1200; m = addMonths(m, 1)) put(m, billDate(r, m));
+    linked.forEach(function (t) {
+      if (!t.period) return;
+      var o = by[billKey(r, t.period)];
+      if (!o) put(billKey(r, t.period), t.period, { state: 'paid', tx: t });
+      else if (o.state !== 'paid') { o.state = 'paid'; o.tx = t; }
+    });
+    // payments from before `period` existed: the nearest due date that was already handled back then
+    function wasDone(o) { return !!old && (days ? o.date < old : o.key <= old); }
+    linked.forEach(function (t) {
+      if (t.period) return;
+      var best = null, gap = 0;
+      list.forEach(function (o) { var g = Math.abs(daysBetween(o.date, t.date)); if (o.state !== 'paid' && wasDone(o) && g <= (days ? every : 31) && (!best || g < gap)) { best = o; gap = g; } });
+      if (best) { best.state = 'paid'; best.tx = t; } else put('t' + t.id, t.date, { state: 'paid', tx: t });
+    });
+    list.forEach(function (o) { if (o.state === 'open' && ((r.skips || []).indexOf(o.key) >= 0 || (!r.start && wasDone(o)))) o.state = 'skip'; });
+    return list.filter(function (o) { return o.date <= to; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+  // the next due date that is neither paid nor skipped
+  function billNext(r, id, txs, today) {
+    var last = today;
+    billLinked(id, txs).forEach(function (t) { var p = t.period || t.date; if (p > last) last = p; });
+    (r.skips || []).forEach(function (k) { var p = k.length === 7 ? k + '-28' : k; if (p > last) last = p; });
+    if (r.start && r.start > last) last = isDays(r) ? r.start : r.start + '-28';
+    if (!r.start && isDays(r) && r.next > last) last = r.next;
+    if (!r.start && !isDays(r) && r.lastDone && r.lastDone + '-28' > last) last = r.lastDone + '-28';
+    var open = billOccs(r, id, txs, today, addDays(last, isDays(r) ? 2 * (r.every || 30) : 62)).filter(function (o) { return o.state === 'open'; });
+    return open.length ? open[0].date : today;
+  }
+  // what to store on a bill so it no longer depends on lastDone/next
+  function billFreeze(r, id, txs, today) {
+    if (r.start) return {};
+    var old = (isDays(r) ? r.next : r.lastDone) || '';
+    return { start: billStart(r, billLinked(id, txs), today), old: old,
+      skips: billOccs(r, id, txs, today, old ? (isDays(r) ? old : old + '-31') : today).filter(function (o) { return o.state === 'skip'; }).map(function (o) { return o.key; }) };
   }
 
-  function dueRecurring(recurring, today) {
-    var ym = ymOf(today), d = +today.slice(8, 10), out = [];
+  // every unpaid due date up to today, oldest first; one bill can be in here for several months
+  function dueRecurring(recurring, today, txs) {
+    var out = [];
     for (var id in recurring) {
       var r = recurring[id];
       if (!r || r.deleted || r.active === false) continue;
-      if (r.freq === 'days') {
-        // every N days: due once today reaches r.next
-        if (r.next && r.next <= today) {
-          var od = { id: id, dueDate: r.next };
-          for (var kk in r) od[kk] = r[kk];
-          out.push(od);
-        }
-        continue;
-      }
-      if ((r.lastDone || '') >= ym) continue;
-      var dueDay = Math.min(r.day || 1, daysInMonth(ym));
-      if (d >= dueDay) {
-        var o = { id: id, dueDate: ym + '-' + pad(dueDay) };
-        for (var k in r) o[k] = r[k];
-        out.push(o);
-      }
+      billOccs(r, id, txs || [], today, today).forEach(function (o) {
+        if (o.state !== 'open') return;
+        var x = { id: id, dueDate: o.date };
+        for (var k in r) x[k] = r[k];
+        out.push(x);
+      });
     }
-    return out.sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : 1; });
-  }
-
-  function nextDue(r, today) {
-    if (r.freq === 'days') return r.next || today;
-    var ym = ymOf(today);
-    var target = (r.lastDone || '') >= ym ? addMonths(ym, 1) : ym;
-    return target + '-' + pad(Math.min(r.day || 1, daysInMonth(target)));
+    return out.sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0; });
   }
 
   function goalState(goal, bal, today) {
     var have = Math.max(0, bal || 0), target = goal.target || 0;
     var pct = target > 0 ? Math.min(1, have / target) : 0;
-    var res = { have: have, pct: pct, left: Math.max(0, target - have), done: target > 0 && have >= target, perMonth: null, monthsLeft: null };
+    var res = { have: have, pct: pct, left: Math.max(0, target - have), done: target > 0 && have >= target, perMonth: null, monthsLeft: null, late: !!goal.deadline && goal.deadline < today };
     if (goal.deadline && !res.done && goal.deadline >= today) {
       var months = (+goal.deadline.slice(0, 4) - +today.slice(0, 4)) * 12 + (+goal.deadline.slice(5, 7) - +today.slice(5, 7));
       months = Math.max(1, months);
@@ -358,6 +421,7 @@
     var cols = Object.keys(rows[0]);
     function cell(v) {
       var s = String(v == null ? '' : v);
+      if (typeof v === 'string' && /^[=+\-@\t]/.test(s)) s = "'" + s; // Excel would run a note like =SUM(A1) as a formula
       return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
     var lines = [cols.join(';')];
@@ -381,10 +445,10 @@
       for (var id in b.months[ym].tx) { var t = b.months[ym].tx[id]; if (t && !t.deleted) nTx++; }
     }
     yms.sort();
-    var count = function (o) { var n = 0; for (var k in (o || {})) if (o[k] && !o[k].archived && !o[k].deleted) n++; return n; };
+    var count = function (o, all) { var n = 0; for (var k in (o || {})) if (o[k] && (all || !o[k].archived) && !o[k].deleted) n++; return n; };
     return {
       data: b,
-      summary: { wallets: count(b.meta.wallets), categories: count(b.meta.categories), tx: nTx, from: yms[0] || null, to: yms[yms.length - 1] || null, exportedAt: b.exportedAt || null }
+      summary: { wallets: count(b.meta.wallets, true), categories: count(b.meta.categories), tx: nTx, from: yms[0] || null, to: yms[yms.length - 1] || null, exportedAt: b.exportedAt || null }
     };
   }
 
@@ -394,7 +458,7 @@
     addDays: addDays, daysBetween: daysBetween, monthLabel: monthLabel, monthName: monthName, dayLabel: dayLabel, dayLong: dayLong, weekdayMon: weekdayMon,
     num: num, rp: rp, rpSigned: rpSigned, compact: compact, parseAmount: parseAmount, formatInput: formatInput, uid: uid,
     flatten: flatten, balances: balances, flows: flows, summarize: summarize, topDay: topDay, periodDays: periodDays, niceMax: niceMax,
-    budgetStatus: budgetStatus, debtState: debtState, recurringFirstYM: recurringFirstYM, dueRecurring: dueRecurring, nextDue: nextDue, goalState: goalState,
+    budgetStatus: budgetStatus, debtState: debtState, recurringFirstYM: recurringFirstYM, dueRecurring: dueRecurring, billOccs: billOccs, billNext: billNext, billFreeze: billFreeze, billKey: billKey, goalState: goalState,
     evalExpr: evalExpr, fmtExpr: fmtExpr, hasOp: hasOp, favorites: favorites, categoryUsage: categoryUsage, categoryChanges: categoryChanges, balanceSeries: balanceSeries,
     exportRows: exportRows, monthlyRows: monthlyRows, toCSV: toCSV, META_DOCS: META_DOCS, makeBackup: makeBackup, readBackup: readBackup
   };

@@ -21,7 +21,7 @@
     this.outbox = { tx: {}, meta: {} };
     this.pulled = { tx: 0, meta: 0 };
     this.cfg = null;   // { url, anon, key }
-    this.state = { syncing: false, lastSync: null, error: null, offline: false };
+    this.state = { syncing: false, lastSync: null, error: null, offline: false, full: false };
     this.listeners = [];
     this._syncP = null;
     this._timer = null;
@@ -32,8 +32,8 @@
     try { var v = this.ls.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
   };
   Store.prototype._set = function (k, v) {
-    if (!this.ls) return;
-    try { this.ls.setItem(k, JSON.stringify(v)); } catch (e) { this.state.error = 'storage'; }
+    if (!this.ls) return true;
+    try { this.ls.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   };
 
   Store.prototype.load = function () {
@@ -48,9 +48,10 @@
     return this;
   };
   Store.prototype._save = function () {
-    this._set(KEY_DB, { tx: this.tx, meta: this.meta });
-    this._set(KEY_OB, this.outbox);
-    this._set(KEY_PULL, this.pulled);
+    // full: the phone refused the write, so what is on screen is not stored yet (the page says so)
+    var ok = this._set(KEY_DB, { tx: this.tx, meta: this.meta });
+    ok = this._set(KEY_OB, this.outbox) && ok;
+    this.state.full = !(this._set(KEY_PULL, this.pulled) && ok);
   };
   Store.prototype.onChange = function (fn) { this.listeners.push(fn); };
   Store.prototype._emit = function (why) { for (var i = 0; i < this.listeners.length; i++) { try { this.listeners[i](why); } catch (e) { /* a broken listener must not stop the rest */ } } };
