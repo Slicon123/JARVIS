@@ -160,7 +160,7 @@ input, select, textarea { font: inherit; color: inherit; }
    plainer on purpose: one flat colour, no cuts, no chip. No white gradients, sheen or light edges; solid white (text, a button) is fine (Bryan, 22 Dec 2026). Only the colour pair changes. */
 .f-merah { --f1: #8E1F16; --f2: #6C130C; }
 .f-biru { --f1: #14389E; --f2: #0B2676; }
-.f-oranye { --f1: #F2A81D; --f2: #DE9410; --fg: #1D1300; }
+.f-oranye { --f1: #C2480A; --f2: #983405; }
 .f-grafit { --f1: #34363C; --f2: #232529; }
 .f-hijau { --f1: #0E6636; --f2: #084B26; }
 .f-teal { --f1: #04696A; --f2: #024C4E; }
