@@ -81,33 +81,35 @@
   ICONS.home = ICONS.house;
   function icon(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || ICONS.dots) + '</svg>'; }
 
-  // ================= category glyphs (Montra's own, duotone) =================
-  // .f = soft tinted body, .k = solid detail, plain paths = 2px rounded stroke. Keys match the stored icon names.
+  // ================= category glyphs (Montra's own, solid) =================
+  // Filled shapes with sharp corners and thin cuts; the cuts are real holes (even-odd), so they show whatever colour is
+  // behind: a tile, a bill, a picked chip. .l = a line for handles. Keys match the stored icon names (piggy = a safe).
+  // Keep it grown-up: no fat round shapes, no cute motifs (Bryan, 22 Dec 2026).
   var CAT_GLYPH = {
-    utensils: '<path class="f" d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="m14.5 8.5 5.5-6"/><path d="m11 8.5 4.5-6.5"/>',
-    coffee: '<path class="f" d="M4 8h12v6.5A5.5 5.5 0 0 1 10.5 20h-1A5.5 5.5 0 0 1 4 14.5Z"/><path d="M4 8h12v6.5A5.5 5.5 0 0 1 10.5 20h-1A5.5 5.5 0 0 1 4 14.5Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5v2.5M12 2.5v2.5"/>',
-    bus: '<path class="f" d="M3.5 11.5H11l1.5 4.5H5.5a2 2 0 0 1-2-2Z"/><path d="M3.5 11.5H11l1.5 4.5H5.5a2 2 0 0 1-2-2Z"/><path d="M12.5 16H15l2.5-9H15"/><path d="M17.5 7l1.5 10"/><circle class="k" cx="6" cy="18.5" r="2.5"/><circle class="k" cx="19" cy="18.5" r="2.5"/>',
-    car: '<path class="f" d="M2.5 16.5V13a2 2 0 0 1 1.5-1.9l2.6-.7 2.2-3.1a2 2 0 0 1 1.6-.8h4.5a2 2 0 0 1 1.5.7l2.7 3.2 1.4.4A2 2 0 0 1 21.5 13v3.5Z"/><path d="M2.5 16.5V13a2 2 0 0 1 1.5-1.9l2.6-.7 2.2-3.1a2 2 0 0 1 1.6-.8h4.5a2 2 0 0 1 1.5.7l2.7 3.2 1.4.4A2 2 0 0 1 21.5 13v3.5Z"/><path d="M6.6 10.4h12"/><path d="M12.5 7v3.4"/><circle class="k" cx="7" cy="17" r="2.4"/><circle class="k" cx="17" cy="17" r="2.4"/>',
-    home: '<path class="f" d="M4 10.5 12 4l8 6.5V20H4Z"/><path d="M4 10.5 12 4l8 6.5V20H4Z"/><rect class="k" x="10" y="14" width="4" height="6" rx="1"/>',
-    zap: '<path class="f" d="M13.5 2 4.5 13.5h7l-1 8.5 9-11.5h-7Z"/><path d="M13.5 2 4.5 13.5h7l-1 8.5 9-11.5h-7Z"/>',
-    wifi: '<rect class="k" x="3" y="14" width="4.5" height="6.5" rx="1.4"/><rect class="k" x="9.75" y="9" width="4.5" height="11.5" rx="1.4"/><rect class="f" x="16.5" y="3.5" width="4.5" height="17" rx="1.4"/><rect x="16.5" y="3.5" width="4.5" height="17" rx="1.4"/>',
-    book: '<path class="f" d="M12 4 22 9l-10 5L2 9Z"/><path d="M12 4 22 9l-10 5L2 9Z"/><path d="M6 11v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3V11"/><path d="M22 9v5.5"/>',
-    bag: '<path class="f" d="M4.5 8h15l-1 12.5h-13Z"/><path d="M4.5 8h15l-1 12.5h-13Z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
-    shirt: '<path class="f" d="M8.5 3.5 3 6.5l2 4.5 2-1V20h10V10l2 1 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0Z"/><path d="M8.5 3.5 3 6.5l2 4.5 2-1V20h10V10l2 1 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0Z"/>',
-    heart: '<path class="f" d="M12 20.5S3 15 3 9a4.5 4.5 0 0 1 9-1.6A4.5 4.5 0 0 1 21 9c0 6-9 11.5-9 11.5Z"/><path d="M12 20.5S3 15 3 9a4.5 4.5 0 0 1 9-1.6A4.5 4.5 0 0 1 21 9c0 6-9 11.5-9 11.5Z"/><path d="M12 10v5M9.5 12.5h5"/>',
-    dumbbell: '<rect class="k" x="3.5" y="6.5" width="4.5" height="11" rx="1.6"/><rect class="k" x="16" y="6.5" width="4.5" height="11" rx="1.6"/><path d="M8 12h8"/><path d="M1.75 10v4M22.25 10v4"/>',
-    film: '<path class="f" d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4Z"/><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4Z"/><path d="M15.5 8v1M15.5 11.5v1M15.5 15v1"/><path class="k" d="M7.5 9.5v5l4.5-2.5Z"/>',
-    receipt: '<path class="f" d="M5 2.5h14V21l-2.3-1.5-2.4 1.5-2.3-1.5-2.3 1.5-2.4-1.5L5 21Z"/><path d="M5 2.5h14V21l-2.3-1.5-2.4 1.5-2.3-1.5-2.3 1.5-2.4-1.5L5 21Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-    gift: '<rect class="f" x="4" y="10.5" width="16" height="10" rx="1.5"/><rect x="4" y="10.5" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="3.5" rx="1"/><path d="M12 7v13.5"/><path d="M12 7C11 4 7 3.5 7 5.5S10 7 12 7c2 0 5 .5 5-1.5S13 4 12 7Z"/>',
-    plane: '<path class="f" d="M2.5 11 21 3l-6 18-3.5-7.5Z"/><path d="M2.5 11 21 3l-6 18-3.5-7.5Z"/><path d="m11.5 13.5 9.5-10.5"/>',
-    coins: '<ellipse class="f" cx="12" cy="6" rx="7" ry="3"/><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4.5c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 10.5V15c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.5"/>',
-    briefcase: '<rect class="f" x="3" y="7" width="18" height="13" rx="2.5"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 12.5h18"/><rect class="k" x="10.25" y="11" width="3.5" height="3" rx=".8"/>',
-    laptop: '<rect class="f" x="4.5" y="4.5" width="15" height="11" rx="1.5"/><rect x="4.5" y="4.5" width="15" height="11" rx="1.5"/><path d="M2.5 19.5h19l-2-4h-15Z"/>',
-    piggy: '<ellipse class="f" cx="11.5" cy="13" rx="8" ry="6"/><ellipse cx="11.5" cy="13" rx="8" ry="6"/><path d="M7.5 18.5V21M15.5 18.5V21"/><path d="M19.5 11.5h1.5v3h-1.5"/><circle class="k" cx="11.5" cy="4" r="2"/><circle class="k" cx="15" cy="11.5" r="1"/>',
-    smartphone: '<rect class="f" x="6" y="2.5" width="12" height="19" rx="3"/><rect x="6" y="2.5" width="12" height="19" rx="3"/><rect class="k" x="10" y="17" width="4" height="1.8" rx=".9"/>',
-    wallet: '<rect class="f" x="3" y="6" width="18" height="14" rx="3"/><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M5 6l9-3 1.5 3"/><path d="M21 10.5h-4a2.5 2.5 0 0 0 0 5h4"/><circle class="k" cx="17" cy="13" r="1.2"/>',
-    tag: '<path class="f" d="M3 4a1 1 0 0 1 1-1h7.5L21 12.5 12.5 21 3 11.5Z"/><path d="M3 4a1 1 0 0 1 1-1h7.5L21 12.5 12.5 21 3 11.5Z"/><circle class="k" cx="7.5" cy="7.5" r="1.8"/>',
-    dots: '<rect class="k" x="3.5" y="3.5" width="7" height="7" rx="2.2"/><rect class="k" x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect class="k" x="3.5" y="13.5" width="7" height="7" rx="2.2"/><rect class="f" x="13.5" y="13.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/>'
+    utensils: '<path d="M5 2.5v6.3a3.2 3.2 0 0 0 2.3 3.1v9.6h1.9v-9.6a3.2 3.2 0 0 0 2.3-3.1V2.5h-1.3V8H8.9V2.5H7.6V8H6.3V2.5Z"/><path d="M18.8 2.5c-2.7.9-4.3 4-4.3 7.6v3.3h2.4v8.1h1.9Z"/>',
+    coffee: '<path d="M4 6h13v6.8a5.2 5.2 0 0 1-5.2 5.2H9.2A5.2 5.2 0 0 1 4 12.8Z"/><path d="M3 19.7h15v1.4h-15Z"/><path class="l" d="M17 8.2h1.2a2.6 2.6 0 0 1 0 5.2h-1.6"/>',
+    bus: '<path d="M6 3h12a2 2 0 0 1 2 2v13h-1.3v2.4h-2.6V18H7.9v2.4H5.3V18H4V5a2 2 0 0 1 2-2ZM6 6.2v5.6h12V6.2ZM6.1 14.9a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0ZM15.7 14.9a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0Z"/><path d="M1.6 7.4h1.1v3.6h-1.1Z"/><path d="M21.3 7.4h1.1v3.6h-1.1Z"/>',
+    car: '<path d="M6.9 5h10.2l2 5.2 1.9 1.6V18h-.9v1.9h-2.9V18H6.8v1.9H3.9V18H3v-6.2l1.9-1.6ZM7.1 10.2h9.8l-1.2-3.6H8.3ZM5 13.2h3.2v1.4h-3.2ZM15.8 13.2h3.2v1.4h-3.2Z"/>',
+    home: '<path d="M12 2.8 22 11.2l-1 1.2-1.4-1.2V21h-5.2v-6.4H9.6V21H4.4v-9.8L3 12.4l-1-1.2Z"/>',
+    zap: '<path d="M13.8 2 4.8 13.6h6.1L9.9 22l9.3-12h-6.5Z"/>',
+    wifi: '<path d="M3 15.5h2.8v5h-2.8Z"/><path d="M8.1 11.5h2.8v9h-2.8Z"/><path d="M13.1 7.5h2.8v13h-2.8Z"/><path d="M18.2 3.5h2.8v17h-2.8Z"/>',
+    book: '<path d="M12 4.2 22.6 9 12 13.8 1.4 9Z"/><path d="M5.8 12.6 12 15.4l6.2-2.8v4.3c-1.4 1.5-3.6 2.3-6.2 2.3s-4.8-.8-6.2-2.3Z"/><path class="l" d="M21.4 9.6v6.2"/>',
+    bag: '<path d="M4.6 8h14.8l1 13.2H3.6ZM7.5 11a0.9 0.9 0 1 0 1.8 0 0.9 0.9 0 1 0-1.8 0ZM14.7 11a0.9 0.9 0 1 0 1.8 0 0.9 0.9 0 1 0-1.8 0Z"/><path class="l" d="M8.4 8.4V6.4a3.6 3.6 0 0 1 7.2 0v2"/>',
+    shirt: '<path d="M8.6 3 2.4 6.4l2.1 4.7 2.3-.9V21h10.4V10.2l2.3.9 2.1-4.7L15.4 3a3.5 3.5 0 0 1-6.8 0Z"/>',
+    heart: '<path d="M12 21C6.2 16.6 2.5 13 2.5 8.7a4.9 4.9 0 0 1 9.5-1.8 4.9 4.9 0 0 1 9.5 1.8C21.5 13 17.8 16.6 12 21ZM11.2 8.9v2.6H8.6v1.6h2.6v2.6h1.6v-2.6h2.6v-1.6h-2.6V8.9Z"/>',
+    dumbbell: '<path d="M6 5.8h2.5v12.4h-2.5Z"/><path d="M15.5 5.8h2.5v12.4h-2.5Z"/><path d="M3 8.2h1.7v7.6h-1.7Z"/><path d="M19.3 8.2h1.7v7.6h-1.7Z"/><path class="l" d="M1.4 12H3M8.5 12h7M21 12h1.6"/>',
+    film: '<path d="M2.5 6h19v4a2 2 0 0 0 0 4v4h-19v-4a2 2 0 0 0 0-4ZM14.6 7.6h1.3v2h-1.3ZM14.6 11h1.3v2h-1.3ZM14.6 14.4h1.3v2h-1.3Z"/>',
+    receipt: '<path d="M5 2.5h14v19l-2.33-1.6-2.33 1.6L12 19.9l-2.34 1.6-2.33-1.6L5 21.5ZM8 6.8h8v1.4h-8ZM8 10.6h8v1.4h-8ZM8 14.4h4.6v1.4h-4.6Z"/>',
+    gift: '<path d="M3 7.6h8.2v3.2h-8.2Z"/><path d="M12.8 7.6h8.2v3.2h-8.2Z"/><path d="M4.2 12.2h7v8.8h-7Z"/><path d="M12.8 12.2h7v8.8h-7Z"/><path class="l" d="M12 6.8c-2.6 0-4.8-.9-4.8-2.5S10.9 2.4 12 6.8c1.1-4.4 4.8-4.1 4.8-2.5S14.6 6.8 12 6.8Z"/>',
+    plane: '<path d="M21.8 2.2 2 10.6l6.6 3Z"/><path d="M21.8 2.2 10.4 15.4l3 6.4Z"/>',
+    coins: '<ellipse cx="12" cy="5.4" rx="8" ry="2.7"/><path d="M4 8.3c1.6 1.3 4.6 2 8 2s6.4-.7 8-2v2.7c0 1.7-3.6 3-8 3s-8-1.3-8-3Z"/><path d="M4 14.3c1.6 1.3 4.6 2 8 2s6.4-.7 8-2v2.7c0 1.7-3.6 3-8 3s-8-1.3-8-3Z"/>',
+    briefcase: '<path d="M2.5 7h19v5.2h-19Z"/><path d="M2.5 13.6h7.3v1.8h4.4v-1.8h7.3v6.9h-19Z"/><path class="l" d="M8.8 7V4.3h6.4V7"/>',
+    laptop: '<path d="M4.5 4.5h15v10.9h-15Z"/><path d="M1.8 17h20.4l-1.3 2.5H3.1Z"/>',
+    piggy: '<path d="M3 3.5h18V19h-2v2h-3v-2H8v2H5v-2H3ZM7.6 11.2a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0-8.8 0ZM9.2 11.2a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0Z"/><path class="l" d="M12 6.8v1.8M12 13.8v1.8M7.6 11.2h1.8M14.6 11.2h1.8"/>',
+    smartphone: '<path d="M7.6 2h8.8A1.6 1.6 0 0 1 18 3.6v16.8a1.6 1.6 0 0 1-1.6 1.6H7.6A1.6 1.6 0 0 1 6 20.4V3.6A1.6 1.6 0 0 1 7.6 2ZM10.2 3.9h3.6v1.3h-3.6ZM9.2 18.7h5.6v1.3h-5.6Z"/>',
+    wallet: '<path d="M3 7h18v4h-4.4a2.5 2.5 0 0 0 0 5H21v4.5H3Z"/><path d="M16.8 12.4H21v2.2h-4.2a1.1 1.1 0 0 1 0-2.2Z"/><path d="M3 5.6 17 2.6v3Z"/>',
+    tag: '<path d="M2.8 2.8h8.6l10 10-8.6 8.6-10-10ZM5.5 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0Z"/>',
+    dots: '<path d="M3.4 3.4h7.4v7.4h-7.4Z"/><path d="M13.2 3.4h7.4v7.4h-7.4Z"/><path d="M3.4 13.2h7.4v7.4h-7.4Z"/><path d="M13.2 13.2h7.4v7.4h-7.4Z"/>'
   };
   function catIcon(n, cls) { return CAT_GLYPH[n] ? '<svg class="ic cg ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + CAT_GLYPH[n] + '</svg>' : icon(n, cls); }
 
