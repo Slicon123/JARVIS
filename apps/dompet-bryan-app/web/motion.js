@@ -391,7 +391,7 @@
       fan.on = true; endTilt();
       fan.cards = Array.prototype.slice.call(fan.st.querySelectorAll('.wcard'));
       fan.after = []; for (var s = fan.st.nextElementSibling; s; s = s.nextElementSibling) fan.after.push(s);
-      fan.cards.concat(fan.after).forEach(function (el) { el.style.transition = 'none'; });
+      fan.cards.concat(fan.after).forEach(function (el) { el.style.transition = 'none'; el.style.willChange = 'transform'; }); // own layers: moved, not painted again
     }
     e.preventDefault();
     var r = 160 * (1 - Math.exp(-dy / 260)); // resists more the further it goes
@@ -410,6 +410,7 @@
       el.style.transition = ''; el.style.transform = '';
       anim(el, [{ transform: from }, { transform: 'none' }], { duration: 700, easing: b });
     });
+    setTimeout(function () { if (!fan || !fan.on) f.cards.concat(f.after).forEach(function (el) { el.style.willChange = ''; }); }, 750);
     // a pull from the cards also swallows the tap that would select one
     eatClick = true; setTimeout(function () { eatClick = false; }, 60);
   }
