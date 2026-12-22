@@ -104,7 +104,7 @@ Related: [[feedback-self-correct-and-verify]]
 - No `backdrop-filter`, no `will-change` on cards, entrance animations fill `backwards`, never `both`: finished `both` animations made Dompet draw 50 layers per frame.
 - After a visual change, compare speed old against new before releasing (headless Chrome, 4x slower CPU); a fast laptop hides it.
 - Page changes run one after the other (old page gone, then the new one fades in): he dislikes two titles overlapping. Dragged forms: test with real touch events starting ON the grab line, not only the title; a `<select>` inside makes Chrome repaint the whole form, so a text copy stands in during the drag.
-- Holding a wallet card turns it over (his idea): one figure (balance left after that wallet's unpaid bills), the rest drawn: split bar, category ring, 30-day line. First version was rejected: too much text and an ugly dark magnetic stripe. He wants figures shown as pictures, few words.
+- Holding a wallet card turns it over (his idea): the figure is the balance left after that wallet's unpaid bills. Rejected: a text report with a dark magnetic stripe, then a pure chart ("nggak kayak kartu lagi"). Chosen from three sketches: signature panel + category box + hologram, panel in the card's own colour (cream looked stuck on), fine rings shared by hologram and panel. For a look he can't describe, show 3 sketches and let him pick.
 
 **Montra bill model (22 December 2026, commit `2e0183c`).** A payment stores `period`, the due date it settles; unpaid months stay visible as late.
 - `lastDone` alone no longer counts as proof of payment. It and `next` are still written only so Dompet Bryan keeps working.
