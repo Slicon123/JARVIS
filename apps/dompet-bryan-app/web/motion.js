@@ -83,11 +83,17 @@
         // the old page leaves as a picture of itself
         var old = document.getElementById('ghost'); if (old) old.remove();
         if (view.firstElementChild) {
-          var r = view.getBoundingClientRect(), g = view.cloneNode(true);
+          // only what is on screen is copied: History can hold a hundred rows nobody sees leave
+          var r = view.getBoundingClientRect(), g = view.cloneNode(false), vh = window.innerHeight || 800, top = null;
+          Array.prototype.forEach.call(view.children, function (el) {
+            var b = el.getBoundingClientRect(); if (b.bottom < 0 || b.top > vh) return;
+            if (top === null) top = b.top;
+            var c = el.cloneNode(true); if (top === b.top) c.style.marginTop = '0'; g.appendChild(c);
+          });
           g.id = 'ghost'; g.removeAttribute('class');
           g.setAttribute('aria-hidden', 'true');
           var cs = getComputedStyle(view);
-          g.style.cssText = 'box-sizing:border-box;top:' + r.top + 'px;left:' + r.left + 'px;width:' + r.width + 'px;margin:0;padding:' + cs.paddingTop + ' ' + cs.paddingRight + ' 0 ' + cs.paddingLeft;
+          g.style.cssText = 'box-sizing:border-box;top:' + (top === null ? 0 : top) + 'px;left:' + r.left + 'px;width:' + r.width + 'px;margin:0;padding:0 ' + cs.paddingRight + ' 0 ' + cs.paddingLeft;
           document.body.appendChild(g);
           g.addEventListener('animationend', function () { g.remove(); });
           setTimeout(function () { g.remove(); }, 3000);

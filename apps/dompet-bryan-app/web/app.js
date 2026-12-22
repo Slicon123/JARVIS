@@ -249,6 +249,7 @@
   // ================= render shell =================
   var view = document.getElementById('view');
   var lastPage = null;
+  var lastHtml = null, dockHtml = null;
   function render() {
     document.documentElement.lang = S.lang;
     var html;
@@ -264,12 +265,16 @@
     else if (S.page === 'auto') html = viewAuto();
     else if (S.page === 'settings') html = viewSettings();
     else html = viewWallet();
+    html = syncPill() + html;
+    // nothing on this page changed (a sync that brought no news, a second save event): leave the page alone
+    if (lastPage === S.page && html === lastHtml) { S.enter = false; S.flashId = null; renderDock(); return; }
+    lastHtml = html;
     var entering = lastPage !== S.page || S.enter;
     var mo = window.Motion ? window.Motion.before(view, lastPage !== S.page && lastPage !== null) : null;
     view.className = entering && !reduceMotion ? 'enter' : '';
     lastPage = S.page; S.enter = false;
     var typing = document.activeElement && document.activeElement.id === 'cat-q' ? document.activeElement.selectionStart : -1; // a sync must not close the keyboard mid-word
-    view.innerHTML = syncPill() + html;
+    view.innerHTML = html;
     if (typing >= 0 && S.page === 'cats') { var q = document.getElementById('cat-q'); q.focus({ preventScroll: true }); q.setSelectionRange(typing, typing); }
     renderDock();
     if (mo) window.Motion.after(mo);
@@ -313,12 +318,13 @@
   }
   function renderDock() {
     var dock = document.getElementById('dock');
-    if (!hasData()) { dock.innerHTML = ''; return; }
+    if (!hasData()) { dock.innerHTML = dockHtml = ''; return; }
     var np = pendingCaps().length;
     // one tap to each main page; the icons never change, the current page is marked instead
-    dock.innerHTML = MAIN.slice(0, 2).map(dockGo).join('') +
+    var dh = MAIN.slice(0, 2).map(dockGo).join('') +
       '<button class="dock-b main" data-act="add" aria-label="' + L('Catat transaksi baru', 'Add a transaction') + '">' + dockIn(icon('plus'), L('Catat', 'Add')) + '</button>' + dockGo(MAIN[2]) +
       '<button class="dock-b" data-act="menu" data-v="more" aria-label="' + L('Menu lainnya', 'More') + '" aria-expanded="' + (S.menu === 'more') + '">' + dockIn(icon(S.menu === 'more' ? 'x' : 'grid') + (np && S.menu !== 'more' ? '<span class="cnt">' + np + '</span>' : ''), L('Lainnya', 'More')) + '</button>';
+    if (dh !== dockHtml) dock.innerHTML = dockHtml = dh;
     var menu = document.getElementById('menu'), scrim = document.getElementById('scrim');
     clearTimeout(renderDock.t);
     if (!S.menu) {
@@ -403,7 +409,7 @@
       var d = list[i].date, grp = [];
       while (i < list.length && list[i].date === d) grp.push(list[i++]);
       var tot = dayTotal(grp);
-      html += '<div class="day-h"><span>' + dayHead(d) + '</span><span class="num">' + (tot ? MS(tot) : '') + '</span></div><div class="rows">' + grp.map(txRow).join('') + '</div>';
+      html += '<div class="day-h"><span>' + dayHead(d) + '</span><span class="num">' + (tot ? MS(tot) : '') + '</span></div><div class="rows day-r" style="--rows:' + grp.length + '">' + grp.map(txRow).join('') + '</div>';
     }
     return html;
   }
