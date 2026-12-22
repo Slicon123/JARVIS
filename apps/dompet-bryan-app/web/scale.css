@@ -44,7 +44,7 @@ body { font-size: 16px; }
 .c-tile { border-radius: 8px; }
 .chip-m { border-radius: 8px; }
 .wcard { border-radius: var(--r-card); }
-.w-edge { border-radius: inherit; }
+.w-rest { border-radius: inherit; }
 .w-gloss { border-radius: inherit; }
 .w-shadow { border-radius: var(--r-card); }
 .wcard .w-name { font-size: 22px; }

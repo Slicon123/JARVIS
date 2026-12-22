@@ -266,7 +266,8 @@
   // on the screen, whatever the card shows. The middle never moves. (Before, the turn was measured from where the finger went down
   // and the card slid along; past half way it answered sideways moves backwards, and he lost track of its middle.)
   // Only n is kept, never a roll, so either side is upright when it faces you; the sides swap exactly edge-on, when neither can be seen.
-  // In the hand the card has a body: thin slabs behind its face are the edge, and the print stands at different heights above it.
+  // In the hand the card has a body: its edge is one drawn shape, the exact outline of a solid card at this angle, and the print
+  // stands at different heights above the face. (Stacked slabs were tried for the edge: edge-on he could count them.)
   // The side that is turned away waits just under the face, so nothing has to be drawn at the moment of the swap.
   var press = null, card = null, HALF = 0.78, THICK = 6; // half a turn, as a share of the card's width; thickness in px
   function spin(n, x, y, z) { // n turned by the rotation vector (x, y, z), in radians
@@ -294,16 +295,38 @@
     if (!RM && canAnimate) requestAnimationFrame(frame);
     return card;
   }
+  function outline(w, h, r, inset) { // points around a rounded card, measured from its middle
+    var p = [], n = 8; r = Math.max(1, r - inset); w = w / 2 - inset - r; h = h / 2 - inset - r;
+    for (var q = 0; q < 4; q++) for (var i = 0; i <= n; i++) { var a = (q + i / n) * Math.PI / 2; p.push([(q === 0 || q === 3 ? w : -w) + r * Math.cos(a), (q < 2 ? h : -h) + r * Math.sin(a)]); }
+    return p;
+  }
+  function solid(c, ax, ay, a, k, lift) { // the outline of the whole body on the screen, with the same turn and perspective as the face
+    var cs = Math.cos(a), sn = Math.sin(a), pts = [];
+    c.rims.forEach(function (rim, back) {
+      var z = back ? -THICK / 2 : THICK / 2;
+      rim.forEach(function (p) {
+        var x = p[0] * k, y = p[1] * k, d = (ax * x + ay * y) * (1 - cs), f = 1 / (1 - (z * cs + (ax * y - ay * x) * sn - THICK / 2) / 1800);
+        pts.push([c.cx + (x * cs + ay * z * sn + ax * d) * f, c.cy + lift + (y * cs - ax * z * sn + ay * d) * f]);
+      });
+    });
+    pts.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+    var hull = function (list) { var o = []; list.forEach(function (p) { for (var n; (n = o.length) > 1 && (o[n - 1][0] - o[n - 2][0]) * (p[1] - o[n - 2][1]) <= (o[n - 1][1] - o[n - 2][1]) * (p[0] - o[n - 2][0]);) o.pop(); o.push(p); }); o.pop(); return o; };
+    return 'M' + hull(pts).concat(hull(pts.reverse())).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
+  }
   function wear(c) {
     c.el = frontCard(c.id); if (!c.el) return;
     if (c.el.getAnimations) c.el.getAnimations().forEach(function (x) { x.cancel(); });
     c.el.classList.add('held'); c.body = c.el.querySelector('.w-body'); // the body turns, not the button: the button holds the colours, and changing it restyles everything inside
     var add = function (cls, to, before) { var s = document.createElement('span'); s.className = cls; to.insertBefore(s, before || null); return s; };
     c.extra = []; c.b = ''; c.sides = [c.el.querySelector('.w-front'), c.el.querySelector('.w-back')];
-    for (var i = THICK; i > 0; i -= 2) { var e = add('w-edge', c.body, c.body.firstChild); e.style.transform = 'translateZ(' + -i + 'px)'; if (i === THICK) e.classList.add('last'); c.extra.push(e); }
+    var w = c.el.offsetWidth, h = c.el.offsetHeight, r = parseFloat(getComputedStyle(c.el).borderTopLeftRadius) || 20;
+    c.cx = w / 2; c.cy = h / 2; c.rims = [outline(w, h, r, 0.5), outline(w, h, r, 0)];
+    // the edge lies under the face; a second copy above it takes over in the last degrees
+    var draw = function (before) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'w-edge'); s.appendChild(p); c.el.insertBefore(s, before); c.extra.push(s); return p; };
+    c.rest = add('w-rest', c.el, c.body); c.edge = draw(c.body); c.dusk = draw(null); c.dusk.parentNode.style.opacity = c.dim = 0;
     c.gloss = add('w-gloss', c.body, c.sides[0]); c.shine = add('w-shine', c.gloss); c.shade = add('w-shade', c.gloss);
     c.shadow = add('w-shadow', c.el.parentNode, c.el); c.shadow.style.zIndex = c.el.style.zIndex; c.shadow.style.top = c.el.offsetTop + 'px';
-    c.extra.push(c.gloss, c.shadow);
+    c.extra.push(c.gloss, c.shadow, c.rest);
   }
   function drop() {
     var c = card; card = null; if (!c || !c.el) return;
@@ -332,11 +355,16 @@
     var back = c.n[2] < 0, mx = back ? -c.n[0] : c.n[0], my = back ? -c.n[1] : c.n[1], h = Math.hypot(mx, my), s = Math.atan2(h, Math.abs(c.n[2])) * 180 / Math.PI;
     var axis = h > 1e-6 ? (-my / h).toFixed(4) + ',' + (mx / h).toFixed(4) : '0,1', high = c.up * Math.max(0, Math.cos(s * Math.PI / 180) - 0.05); // the print sinks into the face as the card turns edge-on
     side(c.el, back);
-    c.sides[+back].style.transform = 'translateZ(.5px) scaleZ(' + Math.max(0.01, high).toFixed(2) + ')';
+    var dim = Math.max(0, Math.min(1, (s - 81) / 7)); // the last degrees: face and print take the colour of the edge, so edge-on it is one plain line, not a stack of tones
+    c.sides[+back].style.transform = dim === 1 ? 'translateZ(-.5px) scaleZ(.01)' : 'translateZ(.5px) scaleZ(' + Math.max(0.01, high).toFixed(2) + ')';
     if (back !== c.b) { c.b = back; c.sides[+!back].style.transform = 'translateZ(-.5px) scaleZ(.01)'; }
     c.body.style.transform = 'translateY(' + (-12 * c.up).toFixed(1) + 'px) perspective(1800px) translateZ(' + -THICK / 2 + 'px) rotate3d(' + axis + ',0,' + Math.min(s, 89.4).toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
     c.shine.style.transform = 'translateX(' + ((mx + my) * 75).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, s / 28 + 0.25 * c.up).toFixed(2);
     c.shade.style.opacity = (0.5 * (1 - Math.cos(s * Math.PI / 180))).toFixed(2);
+    var d = solid(c, h > 1e-6 ? -my / h : 0, h > 1e-6 ? mx / h : 1, Math.min(s, 89.4) * Math.PI / 180, 1 + 0.04 * c.up, -12 * c.up);
+    c.edge.setAttribute('d', d); if (dim) c.dusk.setAttribute('d', d);
+    if (dim !== c.dim) { c.dim = dim; c.dusk.parentNode.style.opacity = dim.toFixed(2); }
+    c.rest.style.opacity = (1 - c.up).toFixed(2);
     c.shadow.style.transform = 'translateY(' + (20 * c.up).toFixed(1) + 'px) perspective(1800px) rotate3d(' + axis + ',0,' + Math.min(s, 82).toFixed(2) + 'deg)'; c.shadow.style.opacity = c.up.toFixed(2);
     requestAnimationFrame(frame);
   }
