@@ -40,7 +40,12 @@ small sample. `lookahead-analysis` clean for both (20 signals, no bias); `recurs
   bat skips launching if any freqtrade.exe already runs, and waits up to 5 min for Gate to answer
   (WiFi after login) before starting. Starts only after Windows login. Delete the shortcut to undo.
 
-**Next:** around 16 Dec 2026 (or after a few trades), compare the 1% and 2% dry-runs from their
+**Review 22 Dec 2026:** both robots healthy, 0 trades, still 1000 USDT each. No signal was missed: BTC and ETH
+closed below SMA200 every day since the start (BTC 45,308 vs 68,694; ETH 1,470 vs 2,038), while hold 50/50
+lost about 25%. Heartbeats cover only about 50% of the time (laptop off; none on 21 Dec), and the stoploss
+does not run while the laptop is off, so real money would need an always-on machine or a stop order on the exchange.
+
+**Next:** after a few trades (none yet at the 22 Dec review), compare the 1% and 2% dry-runs from their
 sqlite files. Real money only after that: exchange account, API key with withdrawals off, start small.
 
 **Why:** Bryan explicitly asked that results be real — the bot decides only from the rule card,
