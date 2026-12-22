@@ -60,7 +60,7 @@ body { font-size: 16px; }
 .wb-foot b { font-size: 16px; }
 .wb-bar { border-radius: 999px; }
 .wb-bar i { border-radius: 999px; }
-.wb-holo { border-radius: 8px; }
+.wb-duo i { border-radius: 50%; }
 .wcard.add { font-size: 18px; }
 .wd-acts button { border-radius: 22px; font-size: 14px; }
 .heat-col .mh { font-size: 14px; }

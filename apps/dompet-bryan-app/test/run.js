@@ -625,7 +625,7 @@ test('holding a wallet card turns it over: unpaid bills are taken off, a tap tur
   t.DB.go('wallet'); const id = S.wsel, bal = S.bal[id];
   const ev = (type, el, o) => { const e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); el.dispatchEvent(e); };
   const press = async (el, ms) => { ev('pointerdown', el); await sleep(ms); ev('pointerup', el); el.dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(5); };
-  assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-foot b') && t.$('.wb-holo'), 'no bills, no bill figure');
+  assert.ok(/Gak ada tagihan yang menunggu/.test(front().dataset.other)); assert.ok(!t.$('.wb-foot b') && t.$('.wb-duo'), 'no bills, no bill figure');
   await press(front(), 430);
   assert.ok(front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet', 'lifting the finger must not open History');
   assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
