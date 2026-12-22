@@ -101,6 +101,35 @@ test('every page renders, and every data-act on it has a handler', async () => {
   assert.deepStrictEqual(t.errors, []);
 });
 
+test('the front wallet card lists its own latest transactions, transfers signed from its side', async () => {
+  const t = boot();
+  await freshWithWallets(t);
+  const id = (n) => t.DB.walletsList().find((w) => w.name === n).id, d = t.DB.today();
+  const base = { date: d, category: 'makan', toWallet: null, fee: 0, note: '', debt: null, recurring: null, adjust: false, deleted: false };
+  t.DB.saveTx('x1', { ...base, type: 'out', amount: 15000, wallet: id('BCA'), note: 'Soto', createdAt: 1 });
+  t.DB.saveTx('x2', { ...base, type: 'transfer', amount: 50000, wallet: id('BCA'), toWallet: id('GoPay'), category: null, createdAt: 2 });
+  t.DB.S.wsel = id('GoPay'); t.DB.go('wallet');
+  assert.deepStrictEqual(t.$$('.w-tx .tx').map((e) => e.dataset.id), ['x2']);
+  assert.ok(t.$('.w-tx').textContent.includes('Transfer dari BCA') && t.$('.w-tx').textContent.includes('+Rp50.000'), t.$('.w-tx').textContent);
+  t.DB.S.wsel = id('BCA'); t.DB.go('wallet');
+  assert.deepStrictEqual(t.$$('.w-tx .tx').map((e) => e.dataset.id), ['x2', 'x1']);
+  assert.ok(t.$('.w-tx').textContent.includes('-Rp50.000'));
+  assert.deepStrictEqual(t.errors, []);
+});
+
+test('bill summary: left to pay, paid and total add up, and income bills stay out', async () => {
+  const t = boot();
+  await freshWithWallets(t);
+  const w = t.DB.walletsList()[0].id, ym = t.DB.today().slice(0, 7);
+  const rec = (note, amount, x) => t.DB.saveMeta('recurring', note, { type: 'out', note, amount, wallet: w, category: 'makan', freq: 'monthly', day: 1, active: true, deleted: false, lastDone: '2000-01', ...x }, true);
+  rec('Kost', 1000000, { lastDone: ym }); rec('Wifi', 200000); rec('Gaji', 5000000, { type: 'in', category: 'gaji' });
+  t.DB.S.sumOpen = true; t.DB.go('bills');
+  const s = t.$('.sumbox').textContent;
+  assert.ok(s.includes('1 dari 2 lunas') && s.includes('Rp200.000') && s.includes('Rp1.200.000') && !s.includes('5.000.000'), s);
+  assert.strictEqual(t.$$('.bill').length, 3);
+  assert.deepStrictEqual(t.errors, []);
+});
+
 test('keypad expression, category and wallet make a transaction', async () => {
   const t = boot();
   await freshWithWallets(t);

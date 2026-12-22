@@ -23,7 +23,7 @@
 
   // ================= FLIP across renders =================
   var DEEP = '.wcard, .bill, .tx';
-  var ROLL = '.w-bal, .cell-v, .donut-mid b, .amt-big output';
+  var ROLL = '.w-bal, .w-val, .sum-big, .cell-v, .donut-mid b, .amt-big output';
   function deepKey(el) {
     if (el.classList.contains('wcard')) return 'w:' + (el.dataset.id || 'add');
     if (el.classList.contains('bill')) { var b = el.querySelector('[data-act="bill-open"]'); return b ? 'b:' + b.dataset.v : null; }

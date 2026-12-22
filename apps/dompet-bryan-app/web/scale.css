@@ -18,6 +18,13 @@ body { font-size: 16px; }
 .card { border-radius: var(--r-card); }
 .pill-row { border-radius: var(--r-row); font-size: 18px; }
 .pill-row .cnt { border-radius: 14px; font-size: 14px; }
+.sum-h { font-size: 18px; }
+.sum-n { font-size: 14px; }
+.sum-l { font-size: 14px; }
+.sum-big { font-size: 34px; }
+.units i { border-radius: 999px; }
+.sum-r { font-size: 16px; }
+.sum-r small { font-size: 14px; }
 .cell-l { font-size: 16px; }
 .cell-v { font-size: 22px; }
 .cell-v.md { font-size: 18px; }
@@ -26,19 +33,18 @@ body { font-size: 16px; }
 .sec-h { font-size: 16px; }
 .sec-h b { font-size: 18px; }
 .link { font-size: 16px; }
-.wcard { border-radius: 26px; }
-.wcard::after { border-radius: inherit; }
-.wcard .w-name { font-size: 28px; }
-.wcard .w-kind { font-size: 14px; border-radius: 999px; }
+.wcard > .face { border-radius: inherit; }
+.c-tile { border-radius: 8px; }
+.chip-m { border-radius: 8px; }
+.wcard { border-radius: var(--r-card); }
+.wcard .w-name { font-size: 22px; }
+.wcard .w-val { font-size: 18px; }
 .wcard .w-bal { font-size: 28px; }
-.wcard .w-bal small { font-size: 14px; }
-.wcard .w-chip { border-radius: 8px; }
+.wcard .w-last { font-size: 16px; }
+.wcard .w-last small { font-size: 12px; }
+.wcard .w-type { font-size: 22px; }
 .wcard .w-neg { font-size: 14px; border-radius: 999px; }
 .wcard.add { font-size: 18px; }
-.f-oranye::before { border-radius: 50%; }
-.f-grafit::before { border-radius: 50%; }
-.f-grafit::after { border-radius: 50%; }
-.f-pink::before { border-radius: 50%; }
 .wd-acts button { border-radius: 22px; font-size: 14px; }
 .heat-col .mh { font-size: 14px; }
 .heat-cell { border-radius: calc(var(--hc, 17px) * .28); }
@@ -60,15 +66,14 @@ body { font-size: 16px; }
 .tx-a small { font-size: 12px; }
 .tag { font-size: 12px; border-radius: 999px; }
 .empty h3 { font-size: 18px; }
-.bill { border-radius: 26px; }
-.logo { border-radius: 14px; font-size: 22px; }
-.bill-n b { font-size: 22px; }
-.bill-n span { font-size: 16px; }
-.bill-r b { font-size: 22px; }
+.bill { border-radius: var(--r-row); }
+.bill-h { border-radius: inherit; }
+.bill-t > b { font-size: 18px; }
+.bill-n { font-size: 14px; }
+.bill-b > b { font-size: 22px; }
 .status-p { border-radius: 999px; font-size: 14px; }
-.bill-x .k { font-size: 14px; }
-.bill-x .v { font-size: 22px; }
-.bill-x .meta { font-size: 14px; }
+.bill-x dt { font-size: 14px; }
+.bill-x dd { font-size: 16px; }
 .bill-acts button { border-radius: 999px; font-size: 16px; }
 .cal h3 { font-size: 22px; }
 .cal-d { border-radius: 14px; font-size: 14px; }

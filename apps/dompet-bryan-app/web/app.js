@@ -8,6 +8,7 @@
 
   // ================= icons (lucide, ISC) =================
   var ICONS = {
+    nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
     house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -215,6 +216,8 @@
   }
   function catName(id, c) { c = c || cat(id); var d = DEF_CATS[id]; if (d && S.lang === 'en' && c.name === d[0]) return d[1]; return c.name; }
   function wname(id) { var w = S.meta.wallets[id]; return w ? w.name : L('Wallet terhapus', 'Deleted wallet'); }
+  var CHIP = '<span class="chip-m" aria-hidden="true"><svg viewBox="0 0 46 35"><path d="M0 11.5h15M0 23.5h15M31 11.5h15M31 23.5h15M23 0v8M23 27v8M15 8h16v19H15z"/></svg></span>';
+  function cardType(k) { return k === 'bank' ? 'Debit' : kindLabel(k); }
   function kindLabel(k) { var n = (WK[k] || WK.lainnya)[0]; return L(n[0], n[1]); }
   function settings() { return S.meta.settings || {}; }
   function autoCfg() { var a = settings().auto; return a && typeof a === 'object' ? a : {}; }
@@ -325,12 +328,14 @@
   }
 
   // ================= transaction rows =================
-  function txMeta(t) {
+  // o.wallet: drawn on that wallet's own card, so the row says when instead of which wallet
+  function txMeta(t, o) {
     var m = { slot: 0, ic: 'tag', tag: '' };
-    var wf = S.page === 'hist' ? S.hist.wallet : '';
+    var own = (o && o.wallet) || '', wf = own || (S.page === 'hist' ? S.hist.wallet : '');
     if (t.type === 'transfer') {
       m.title = L('Transfer ke ', 'Transfer to ') + wname(t.toWallet); m.ic = 'arrowne'; m.slot = 1;
-      m.sub = wname(t.wallet) + (t.note ? ' · ' + t.note : '');
+      if (own && t.toWallet === own) m.title = L('Transfer dari ', 'Transfer from ') + wname(t.wallet);
+      m.sub = own ? dayHead(t.date) + (t.note ? ' · ' + t.note : '') : wname(t.wallet) + (t.note ? ' · ' + t.note : '');
       if (wf && t.toWallet === wf) { m.amt = MS(t.amount); m.cls = 'in-t'; } else { m.amt = MS(-t.amount); m.cls = wf ? 'out-t' : ''; }
       return m;
     }
@@ -345,13 +350,13 @@
       m.title = t.note || catName(t.category, c);
       if (t.recurring) m.tag = L('Rutin', 'Bill');
     }
-    m.sub = (c && t.note ? catName(t.category, c) + ' · ' : '') + wname(t.wallet);
+    m.sub = own ? dayHead(t.date) : (c && t.note ? catName(t.category, c) + ' · ' : '') + wname(t.wallet);
     m.amt = MS(t.type === 'out' ? -t.amount : t.amount);
     m.cls = t.type === 'out' ? 'out-t' : 'in-t';
     return m;
   }
-  function txRow(t) {
-    var m = txMeta(t);
+  function txRow(t, o) {
+    var m = txMeta(t, o);
     return '<button class="tx' + (S.flashId === t.id ? ' flash' : '') + '" data-act="tx-edit" data-id="' + esc(t.id) + '">' +
       '<span class="tile" style="--c:' + cvar(m.slot) + '">' + (m.cg ? catIcon : icon)(m.ic) + (t.auto ? '<span class="auto" title="' + L('Dicatat otomatis', 'Auto-captured') + '">' + icon('zap') + '</span>' : '') + '</span>' +
       '<span class="tx-main"><span class="tx-t"><span style="overflow:hidden;text-overflow:ellipsis">' + esc(m.title) + '</span>' + (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') + '</span><span class="tx-s">' + esc(m.sub) + '</span></span>' +
@@ -369,10 +374,15 @@
     var td = today();
     if (d === td) return L('Hari ini', 'Today');
     if (d === C.addDays(td, -1)) return L('Kemarin', 'Yesterday');
+    return shortDay(d);
+  }
+  function shortDay(d) {
+    var td = today();
     var dt = C.parseKey(d), N = C.NAMES[S.lang];
     var dn = N.days[dt.getDay()].slice(0, 3);
     return S.lang === 'en' ? dn + ', ' + N.short[dt.getMonth()] + ' ' + dt.getDate() + (d.slice(0, 4) !== td.slice(0, 4) ? ' ' + d.slice(0, 4) : '') : dn + ', ' + dt.getDate() + ' ' + N.short[dt.getMonth()] + (d.slice(0, 4) !== td.slice(0, 4) ? ' ' + d.slice(0, 4) : '');
   }
+  function dm(d) { var n = +d.slice(8, 10), m = C.monthName(d.slice(0, 7), true); return L(n + ' ' + m, m + ' ' + n); } // 22 Des / Dec 22
   function groupedByDay(list) {
     var html = '', i = 0;
     while (i < list.length) {
@@ -417,6 +427,13 @@
     });
     return rows;
   }
+  // one summary card for Dompet and Tagihan: the header opens it, the figures sit on their own lines inside
+  function sumBox(note, body) {
+    return '<section class="sumbox card' + (S.sumOpen ? ' open' : '') + '"><button class="sum-h" data-act="sum" aria-expanded="' + S.sumOpen + '">' + icon('pie') + '<span>' + L('Ringkasan', 'Summary') + '</span><span class="sum-n">' + note + '</span>' + icon('chevd') + '</button>' +
+      (S.sumOpen ? '<div class="sum-b">' + body() + '</div>' : '') + '</section>';
+  }
+  function sumBig(label, value) { return '<div class="sum-l">' + label + '</div><div class="sum-big num">' + value + '</div>'; }
+  function sumRow(label, value, sub, cls) { return '<div class="sum-r"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><b class="num ' + (cls || '') + '">' + value + '</b></div>'; }
   function viewWallet() {
     var ws = walletsList(), td = today(), ym = C.ymOf(td);
     if (!ws.some(function (w) { return w.id === S.wsel; })) S.wsel = ws.length ? ws[ws.length - 1].id : '';
@@ -426,34 +443,36 @@
     var total = ws.reduce(function (s, w) { return s + (S.bal[w.id] || 0); }, 0);
     var ms = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym; });
     // the wallet cards come first; the summary and Transfer rows sit under the selected wallet
-    var tools = '<button class="pill-row' + (S.sumOpen ? ' open' : '') + '" data-act="sum" aria-expanded="' + S.sumOpen + '">' + icon('eye') + '<span>' + (S.sumOpen ? L('Sembunyikan ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '</span>' + icon('chevd') + '</button>';
-    if (S.sumOpen) {
+    var tools = sumBox(C.monthName(ym), function () {
       var bRows = budgetRows(ms), dLeft = C.daysInMonth(ym) - (+td.slice(8, 10)) + 1, bl = 0, bs = 0;
       bRows.forEach(function (x) { bl += x.st.limit; bs += x.st.spent; });
-      tools += '<div class="summary stack"><div class="card" style="text-align:center;padding:20px"><div class="cell-l">' + L('Total saldo semua wallet', 'Total across wallets') + '</div><div class="cell-v" style="font-size:34px">' + M(total) + '</div></div>' +
-        '<div class="card split"><div><div class="cell-l">' + icon('up') + L('Keluar ', 'Spent ') + C.monthName(ym, true) + '</div><div class="cell-v md">' + M(ms.out) + '</div></div><i></i><div><div class="cell-l">' + icon('down') + L('Masuk ', 'Income ') + C.monthName(ym, true) + '</div><div class="cell-v md in-t">' + MS(ms.in) + '</div></div></div>' +
-        (bRows.length ? '<div class="card split"><div><div class="cell-l">' + L('Sisa budget', 'Budget left') + '</div><div class="cell-v md' + (bl - bs < 0 ? ' out-t' : '') + '">' + M(bl - bs) + '</div></div><i></i><div><div class="cell-l">' + L('Boleh per hari', 'Per day') + '</div><div class="cell-v md">' + M(Math.max(0, Math.floor((bl - bs) / dLeft))) + '</div><div class="cell-s">' + L('sisa ' + dLeft + ' hari', dLeft + ' days left') + '</div></div></div>' : '') + '</div>';
-    }
+      return sumBig(L('Total saldo semua wallet', 'Total across wallets'), M(total)) + '<div class="sum-rs">' +
+        sumRow(L('Keluar', 'Spent'), M(ms.out)) + sumRow(L('Masuk', 'Income'), MS(ms.in), '', 'in-t') +
+        (bRows.length ? sumRow(L('Sisa budget', 'Budget left'), M(bl - bs), '', bl - bs < 0 ? 'out-t' : '') + sumRow(L('Boleh per hari', 'Per day'), M(Math.max(0, Math.floor((bl - bs) / dLeft))), L('sisa ' + dLeft + ' hari', dLeft + ' days left')) : '') + '</div>';
+    });
     tools += '<button class="pill-row" data-act="add" data-type="transfer">' + icon('swap') + '<span>Transfer</span>' + icon('chevr') + '</button>';
     var np = pendingCaps().length;
     if (np) html += '<button class="pill-row" data-act="go" data-v="auto" style="color:var(--ink)">' + icon('zap') + '<span>' + L('Perlu dicek', 'To review') + '</span><span class="cnt">' + np + '</span></button>';
 
     // card stack: the selected wallet sits in front, the rest peek out above it
     var order = ws.filter(function (w) { return w.id !== S.wsel; }).concat(ws.filter(function (w) { return w.id === S.wsel; }));
-    var peek = 'calc((100vw - 32px) * 0.155)';
     var cards = order.map(function (w, i) {
-      var b = S.bal[w.id] || 0, front = i === order.length - 1;
-      return '<button class="wcard" data-act="wsel" data-id="' + esc(w.id) + '" style="top:calc(' + peek + ' * ' + i + ');z-index:' + (i + 1) + ';--i:' + i + '" aria-label="' + esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b)) + '"' + (front ? ' aria-current="true"' : '') + '>' +
-        '<span class="face f-' + esc(w.color || 'biru') + '"></span>' +
-        '<span class="w-top"><span class="w-name">' + esc(w.name) + '</span><span class="w-kind">' + kindLabel(w.kind) + '</span></span>' +
-        (front ? '<span class="w-bot"><span class="w-bal"><small>' + L('Saldo', 'Balance') + '</small>' + M(b) + '</span>' + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '<span class="w-chip"></span>') + '</span>' : '') + '</button>';
+      var b = S.bal[w.id] || 0, front = i === order.length - 1, last = front ? walletTx(w.id)[0] : null;
+      return '<button class="wcard f-' + esc(w.color || 'biru') + '" data-act="wsel" data-id="' + esc(w.id) + '" style="--i:' + i + ';z-index:' + (i + 1) + '" aria-label="' + esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b)) + '"' + (front ? ' aria-current="true"' : '') + '>' +
+        '<span class="face"></span>' +
+        '<span class="w-top"><span class="c-tile">' + icon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
+        (front ? '<span class="w-mid">' + CHIP + icon('nfc') + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '') + '</span><span class="w-bal num">' + M(b) + '</span>' +
+          '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' : '') + '</button>';
     }).join('');
-    html += '<div class="wstack" style="height:calc(' + peek + ' * ' + Math.max(0, order.length - 1) + ' + (100vw - 32px) / 1.586);max-height:calc(' + peek + ' * ' + Math.max(0, order.length - 1) + ' + 528px / 1.586)">' + cards + '</div>';
+    html += '<div class="wstack" style="--n:' + Math.max(0, order.length - 1) + '">' + cards + '</div>';
     var w = S.meta.wallets[S.wsel];
     if (w) {
       var wm = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym && f.wallet === S.wsel; });
-      html += '<div class="card wdetail"><div class="split" style="padding:4px 0 0"><div><div class="cell-l">' + L('Keluar dari ' + esc(w.name), 'Out of ' + esc(w.name)) + '</div><div class="cell-v md">' + M(wm.out) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div><i></i><div><div class="cell-l">' + L('Masuk ke ' + esc(w.name), 'Into ' + esc(w.name)) + '</div><div class="cell-v md in-t">' + MS(wm.in) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div></div>' +
+      html += '<div class="card wdetail"><div class="split" style="padding:4px 0 0"><div><div class="cell-l">' + icon('up') + L('Keluar', 'Out') + '</div><div class="cell-v md">' + M(wm.out) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div><i></i><div><div class="cell-l">' + icon('down') + L('Masuk', 'In') + '</div><div class="cell-v md in-t">' + MS(wm.in) + '</div><div class="cell-s">' + C.monthName(ym) + '</div></div></div>' +
         '<div class="wd-acts"><button data-act="wallet-hist" data-id="' + esc(S.wsel) + '">' + icon('clock') + L('Riwayat', 'History') + '</button><button data-act="wallet-edit" data-id="' + esc(S.wsel) + '">' + icon('pencil') + L('Ubah', 'Edit') + '</button><button data-act="wallet-adjust" data-id="' + esc(S.wsel) + '">' + icon('sliders') + L('Sesuaikan', 'Adjust') + '</button></div></div>';
+      // like a card in Apple Wallet: the latest transactions sit right under the card they belong to
+      var lt = walletTx(S.wsel).slice(0, 3);
+      html += '<div class="sec-h"><b>' + L('Transaksi terakhir', 'Latest transactions') + '</b></div><div class="rows w-tx">' + (lt.length ? lt.map(function (t) { return txRow(t, { wallet: S.wsel }); }).join('') : '<p class="w-none">' + L('Belum ada transaksi di wallet ini.', 'No transactions in this wallet yet.') + '</p>') + '</div>';
     }
     html += tools;
     // reminders sit under the cards: the stack is what this page is for
@@ -461,6 +480,9 @@
     html += '<button class="wcard add" data-act="wallet-new">' + icon('plus') + L('Tambah wallet', 'Add wallet') + '</button>';
     if (walletsList(true).length > ws.length || ws.length > 1) html += '<div style="text-align:center;margin-top:6px"><button class="link" data-act="go" data-v="wallets">' + L('Kelola & urutkan wallet', 'Manage & reorder wallets') + '</button></div>';
     return html;
+  }
+  function walletTx(id) {
+    return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
   }
   function reminders() {
     var td = today(), out = [];
@@ -641,31 +663,47 @@
     return out;
   }
   function billStatus(b) {
-    if (b.paid) return [L('Lunas', 'Paid'), 'paid'];
-    if (b.left < 0) return [L('Telat', 'Overdue'), ''];
-    if (b.left === 0) return [L('Hari ini', 'Due today'), ''];
-    if (b.left === 1) return [L('Besok', 'Tomorrow'), ''];
-    return [L(b.left + ' hari lagi', b.left + ' days left'), ''];
+    if (b.paid) return [L('Lunas', 'Paid'), 'paid', 'check'];
+    if (b.left < 0) return [L('Telat', 'Overdue'), 'late', 'alert'];
+    if (b.left === 0) return [L('Hari ini', 'Due today'), 'now', ''];
+    if (b.left === 1) return [L('Besok', 'Tomorrow'), '', ''];
+    return [L(b.left + ' hari lagi', b.left + ' days left'), '', ''];
   }
-  function billCard(b, i) {
-    var r = b.r, col = billColor(r), st = billStatus(b), open = S.bills.open === r.id + '|' + b.date;
-    var c = cat(r.category);
-    return '<div class="bill' + (open ? ' open' : '') + '" style="--bc:' + col + ';z-index:' + (i + 1) + '"><button style="display:block;width:100%;text-align:left" data-act="bill-open" data-v="' + esc(r.id + '|' + b.date) + '" aria-expanded="' + open + '"><span class="bill-h"><span class="logo">' + esc(monogram(r.note)) + '</span><span class="bill-n"><b>' + esc(r.note || L('Tagihan', 'Bill')) + '</b><span>' + esc(catName(r.category, c)) + '</span></span><span class="bill-r"><b class="num">' + M(r.amount) + '</b><span class="status-p ' + st[1] + '">' + st[0] + '</span></span></span></button>' +
-      '<div class="bill-x"><div class="meta"><div><div class="k">' + (b.paid ? L('Dibayar', 'Paid') : L('Jatuh tempo', 'Due')) + '</div><div class="v">' + C.dayLabel(b.paid && b.tx ? b.tx.date : b.date) + '</div></div><div style="text-align:right"><div class="k">' + (r.freq === 'days' ? L('Tiap ' + r.every + ' hari', 'Every ' + r.every + ' days') : L('Tiap tanggal ' + r.day, 'Monthly on the ' + r.day)) + '</div><div>' + esc(wname(r.wallet)) + '</div></div></div>' +
+  // one solid colour, no card artwork (that belongs to the wallets); every closed bill is one fixed height
+  function billCard(b) {
+    var r = b.r, st = billStatus(b), key = r.id + '|' + b.date, open = S.bills.open === key, c = cat(r.category);
+    var paidOn = b.paid && b.tx, inc = r.type === 'in';
+    function f(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
+    return '<div class="bill f-bill' + (open ? ' open' : '') + (b.paid ? ' is-paid' : '') + '" style="--bc:' + billColor(r) + '"><button class="bill-h" data-act="bill-open" data-v="' + esc(key) + '" aria-expanded="' + open + '"><span class="bill-t">' + catIcon(c.icon) + '<b>' + esc(r.note || L('Tagihan', 'Bill')) + '</b><span class="status-p ' + st[1] + '">' + (st[2] ? icon(st[2], 'sm') : '') + st[0] + '</span></span>' +
+      '<span class="bill-b"><span class="bill-n">' + dm(paidOn ? b.tx.date : b.date) + ' · ' + esc(wname(r.wallet)) + '</span><b class="num">' + (inc ? MS(r.amount) : M(r.amount)) + '</b></span></button>' +
+      '<div class="bill-x"><dl>' + f(paidOn ? L('Dibayar', 'Paid on') : L('Jatuh tempo', 'Due'), C.dayLabel(paidOn ? b.tx.date : b.date)) + f(L('Berulang', 'Repeats'), r.freq === 'days' ? L('Tiap ' + r.every + ' hari', 'Every ' + r.every + ' days') : L('Tiap tanggal ' + r.day, 'Monthly, day ' + r.day)) +
+      f('Wallet', esc(wname(r.wallet))) + f(L('Kategori', 'Category'), esc(catName(r.category, c))) + '</dl>' +
       '<div class="bill-acts">' + (b.paid ? (b.tx ? '<button class="b-main" data-act="tx-edit" data-id="' + esc(b.tx.id) + '">' + L('Lihat transaksi', 'View transaction') + '</button>' : '<button class="b-main" disabled>' + L('Sudah lunas', 'Already paid') + '</button>') : '<button class="b-main" data-act="bill-pay" data-id="' + esc(r.id) + '" data-v="' + b.date + '">' + L('Tandai lunas', 'Mark as paid') + '</button>') +
       '<button class="b-edit" data-act="rec-edit" data-id="' + esc(r.id) + '">' + L('Ubah', 'Edit') + '</button><button class="b-del" data-act="rec-del" data-id="' + esc(r.id) + '" aria-label="' + L('Hapus tagihan', 'Delete bill') + '">' + icon('trash') + '</button></div></div></div>';
   }
+  function billSummary(ym, list) {
+    var outs = list.filter(function (b) { return b.r.type !== 'in'; }).sort(function (a, b) { return (b.paid - a.paid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    var paid = outs.filter(function (b) { return b.paid; }), left = outs.filter(function (b) { return !b.paid; }), late = left.filter(function (b) { return b.left < 0; }), next = left.filter(function (b) { return b.left >= 0; })[0];
+    function sum(l) { return l.reduce(function (s, b) { return s + b.r.amount; }, 0); }
+    function n(l) { return L(l.length + ' tagihan', l.length + (l.length === 1 ? ' bill' : ' bills')); }
+    return sumBox(L(paid.length + ' dari ' + outs.length + ' lunas', paid.length + ' of ' + outs.length + ' paid'), function () {
+      return sumBig(L('Sisa yang harus dibayar', 'Left to pay'), M(sum(left))) +
+        '<div class="units" aria-hidden="true">' + outs.map(function (b) { return '<i class="' + (b.paid ? 'on' : b.left < 0 ? 'late' : '') + '"></i>'; }).join('') + '</div><div class="sum-rs">' +
+        (late.length ? sumRow(L('Telat', 'Overdue'), M(sum(late)), n(late), 'out-t') : '') +
+        (next ? sumRow(L('Berikutnya', 'Next up'), M(next.r.amount), esc(next.r.note || L('Tagihan', 'Bill')) + ' · ' + billStatus(next)[0]) : '') +
+        sumRow(L('Sudah lunas', 'Paid'), M(sum(paid)), n(paid)) + sumRow(L('Total ', 'Total ') + C.monthName(ym), M(sum(outs)), n(outs)) + '</div>';
+    });
+  }
   function viewBills() {
     var bs = S.bills, ym = bs.ym;
-    var right = capsule('<button class="cap-period" data-act="bperiod" aria-label="' + L('Pilih bulan', 'Pick a month') + '"><b>' + C.monthLabel(ym, true) + '</b><span>' + L('Bulanan', 'Monthly') + icon('chevd') + '</span></button><span class="cap-sep"></span>' +
+    var right = capsule('<button class="cap-period" data-act="bperiod" aria-label="' + L('Pilih bulan', 'Pick a month') + '"><b>' + C.monthName(ym, true) + '</b><span>' + ym.slice(0, 4) + icon('chevd') + '</span></button><span class="cap-sep"></span>' +
       '<button class="cap-btn" data-act="bsort" aria-label="' + (bs.sort === 'due' ? L('Urutkan dari jumlah', 'Sort by amount') : L('Urutkan dari tanggal', 'Sort by date')) + '" style="position:relative">' + icon('sort') + (bs.sort === 'amount' ? '<span class="badge-dot"></span>' : '') + '</button>' +
-      '<button class="cap-btn' + (bs.view === 'list' ? ' on' : '') + '" data-act="bview" data-v="list" aria-label="' + L('Daftar', 'List') + '">' + icon('stackv') + '</button><button class="cap-btn' + (bs.view === 'cal' ? ' on' : '') + '" data-act="bview" data-v="cal" aria-label="' + L('Kalender', 'Calendar') + '">' + icon('calgrid') + '</button>');
+      // one button that switches to the other view: two of them pushed the capsule off a 360 px screen
+      (bs.view === 'cal' ? '<button class="cap-btn" data-act="bview" data-v="list" aria-label="' + L('Lihat daftar', 'Show list') + '">' + icon('stackv') : '<button class="cap-btn" data-act="bview" data-v="cal" aria-label="' + L('Lihat kalender', 'Show calendar') + '">' + icon('calgrid')) + '</button>');
     var html = header(L('Tagihan', 'Bills'), { right: right });
     var list = billsIn(ym);
-    var tot = 0, paid = 0; list.forEach(function (b) { tot += b.r.amount; if (b.paid) paid += b.r.amount; });
-    html += '<button class="pill-row' + (S.sumOpen ? ' open' : '') + '" data-act="sum" aria-expanded="' + S.sumOpen + '">' + icon('eye') + '<span>' + (S.sumOpen ? L('Sembunyikan ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '</span>' + icon('chevd') + '</button>';
-    if (S.sumOpen) html += '<div class="card split split3 summary"><div><div class="cell-l">' + L('Total', 'Total') + '</div><div class="cell-v md">' + M(tot) + '</div><div class="cell-s">' + L(list.length + ' tagihan', list.length + ' bills') + '</div></div><i></i><div><div class="cell-l">' + L('Lunas', 'Paid') + '</div><div class="cell-v md" style="color:var(--green)">' + M(paid) + '</div></div><i></i><div><div class="cell-l">' + L('Sisa', 'Left') + '</div><div class="cell-v md out-t">' + M(tot - paid) + '</div></div></div>';
     if (!liveList(S.meta.recurring).length) return html + emptyCard(L('Belum ada tagihan', 'No bills yet'), L('Tagihan rutin seperti kost, catering, Spotify atau pulsa muncul di sini dengan pengingatnya.', 'Recurring bills like rent, catering, Spotify or phone credit show up here with reminders.'), '<button class="btn" data-act="rec-new">' + icon('plus', 'sm') + L('Tambah tagihan', 'Add a bill') + '</button>');
+    if (list.length) html += billSummary(ym, list);
     if (bs.sort === 'amount') list.sort(function (a, b) { return b.r.amount - a.r.amount; });
     else list.sort(function (a, b) { return (a.paid - b.paid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
     if (bs.view === 'cal') {
@@ -686,7 +724,7 @@
     for (var d = 1; d <= n; d++) {
       var k = ym + '-' + C.pad(d), items = by[k] || [], b0 = items[0];
       cells += '<button class="cal-d' + (k === td ? ' today' : '') + (S.bills.day === k ? ' sel' : '') + '" data-act="bday" data-v="' + k + '">' + d +
-        (b0 ? '<span class="mini' + (b0.paid ? ' paid' : '') + '" style="--bc:' + billColor(b0.r) + '">' + esc(monogram(b0.r.note)) + '</span>' : '') + (items.length > 1 ? '<span class="plus">+' + (items.length - 1) + '</span>' : '') + '</button>';
+        (b0 ? '<span class="mini f-bill' + (b0.paid ? ' paid' : '') + '" style="--bc:' + billColor(b0.r) + '">' + esc(monogram(b0.r.note)) + '</span>' : '') + (items.length > 1 ? '<span class="plus">+' + (items.length - 1) + '</span>' : '') + '</button>';
     }
     var tail = (7 - ((first + n) % 7)) % 7;
     for (var t = 1; t <= tail; t++) cells += '<span class="cal-d out">' + t + '</span>';

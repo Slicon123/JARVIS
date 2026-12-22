@@ -92,3 +92,10 @@ Related: [[feedback-self-correct-and-verify]]
 - The dock is now five fixed buttons (Dompet, Riwayat, +, Tagihan, ⋯); page titles are plain, no title menu.
 - `web/scale.css` loads after `styles.css` and overrides every font-size and border-radius onto one scale. After changing a size in `styles.css`, rerun `python tools/gen_scale.py web/styles.css web/scale.css`, or the change has no effect.
 - Open points he has not decided: in Riwayat the "Masuk" view still lists expenses under the income donut; Transfer opens with only one wallet; the transfer toast doesn't name the target wallet.
+
+**Montra wallet + bills redesign (22 December 2026).** Bryan's rules for the coloured boxes, modelled on Apple Wallet:
+- No white gradients, sheen or haze on wallets or bills. Solid white (text, a button, a label) is fine.
+- Wallets look like a real debit card: chip, contactless mark, balance where the number sits, DEBIT / E-WALLET bottom right. Never show an invented card number or a bank logo.
+- Bills are not debit cards: one flat solid colour, every closed box the same height (96 px).
+- Summary is one shared card (`sumBox` in `web/app.js`) on Dompet and Tagihan.
+- Not released over the air until he approves the design. After that he wants a stress test of the app with personas (a student, a working person and others).
