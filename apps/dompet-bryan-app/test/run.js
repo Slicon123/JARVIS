@@ -620,6 +620,29 @@ test('all 24 wallet colours carry white text, look different, and a new wallet g
   t.DBX.ACT['wallet-new'](); await sleep(5); assert.strictEqual(t.$$('input[name="color"]').length, 24); assert.strictEqual(t.$$('input[name="color"]:checked').length, 1);
 });
 
+test('holding a wallet card turns it over: unpaid bills are taken off, a tap turns it back', async () => {
+  const t = await at('2026-11-10'), front = () => t.$('.wcard[aria-current="true"]'), S = t.DB.S;
+  t.DB.go('wallet'); const id = S.wsel, bal = S.bal[id];
+  const ev = (type, el, o) => { const e = new t.w.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { pointerId: 1, button: 0, clientX: 50, clientY: 50 }, o); el.dispatchEvent(e); };
+  const press = async (el, ms) => { ev('pointerdown', el); await sleep(ms); ev('pointerup', el); el.dispatchEvent(new t.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(5); };
+  assert.ok(/Gak ada tagihan yang menunggu/.test(t.$('.w-back').textContent), t.$('.w-back').textContent);
+  await press(front(), 430);
+  assert.ok(front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet', 'lifting the finger must not open History');
+  assert.ok(/menunggu/.test(front().getAttribute('aria-label')));
+  t.DB.render(); assert.ok(front().classList.contains('flip'), 'a sync keeps it turned');
+  await press(front(), 20); assert.ok(!front().classList.contains('flip')); assert.strictEqual(S.page, 'wallet');
+  assert.ok(/saldo/.test(front().getAttribute('aria-label')));
+  // a finger that moves is scrolling, not holding
+  ev('pointerdown', front()); ev('pointermove', front(), { clientY: 80 }); await sleep(420); ev('pointerup', front()); assert.ok(!front().classList.contains('flip'));
+  await newBill(t, 'Kost', 200000, 25); const r = Object.keys(S.meta.recurring)[0]; t.DB.saveMeta('recurring', r, { wallet: id }); t.DB.go('wallet');
+  assert.ok(t.$('.w-back').textContent.includes(t.DB.M(Math.abs(bal - 200000))) && /1 tagihan belum dibayar/.test(t.$('.w-back').textContent), t.$('.w-back').textContent);
+  // a card from behind comes to the front and turns
+  const other = t.$('.wstack .wcard:not([aria-current])').dataset.id; await press(t.$('.wstack .wcard:not([aria-current])'), 430); await sleep(450);
+  assert.strictEqual(S.wsel, other); assert.ok(front().classList.contains('flip'));
+  S.hide = true; t.DB.render(); assert.ok(!/\d{3}/.test(t.$('.w-back').textContent), 'the eye button hides the back too');
+  t.DB.go('hist'); t.DB.go('wallet'); assert.ok(!front().classList.contains('flip')); assert.deepStrictEqual(t.errors, []);
+});
+
 // ---------------------------------------------------------------------------
 // `npm test` splits the tests over 4 processes that run at the same time; `node test/run.js some words` runs only the
 // tests whose name contains those words.

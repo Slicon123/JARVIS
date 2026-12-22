@@ -51,6 +51,10 @@ body { font-size: 16px; }
 .wcard .w-last small { font-size: 12px; }
 .wcard .w-type { font-size: 22px; }
 .wcard .w-neg { font-size: 14px; border-radius: 999px; }
+.w-back small { font-size: 14px; }
+.w-stripe { font-size: 16px; }
+.w-free b { font-size: 28px; }
+.w-cells b { font-size: 16px; }
 .wcard.add { font-size: 18px; }
 .wd-acts button { border-radius: 22px; font-size: 14px; }
 .heat-col .mh { font-size: 14px; }

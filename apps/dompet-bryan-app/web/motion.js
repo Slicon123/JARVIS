@@ -8,6 +8,7 @@
    - Sheet: drag the header down to dismiss; a fling closes it with the finger's speed.
    - Wallet stack: the front card tilts under the finger with a moving glare; pulling the stack down at
      the top of the page fans the cards apart and they spring back.
+   - Wallet card: hold it to turn it over; a tap turns it back.
    - Segmented controls: one thumb slides between options. */
 (function () {
   'use strict';
@@ -258,6 +259,48 @@
   document.addEventListener('pointerup', endTilt);
   document.addEventListener('pointercancel', endTilt);
 
+  // ================= wallet card: hold to turn it over =================
+  // Two halves: the card turns edge-on, changes side while nothing of it shows, and turns on. No 3D layers are kept.
+  var hold = null, turning = false;
+  function frontCard(id) { return Array.prototype.filter.call(document.querySelectorAll('.wstack .wcard'), function (c) { return c.dataset.id === id; })[0]; }
+  Motion.flip = function (id) {
+    if (turning) return;
+    var S = D.S, on = S.flip !== id, card = frontCard(id), p = 'perspective(900px) rotateY('; if (!card) return;
+    S.flip = on ? id : '';
+    function side() {
+      var c = frontCard(id); if (!c || c.classList.contains('flip') === on) return c;
+      var l = c.getAttribute('aria-label'); c.setAttribute('aria-label', c.dataset.other || l); c.dataset.other = l;
+      c.classList.toggle('flip', on); return c;
+    }
+    var a = anim(card, [{ transform: p + '0deg)' }, { transform: p + (on ? 90 : -90) + 'deg)' }], { duration: 170, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    if (!a) { side(); return; }
+    turning = true;
+    setTimeout(function () {
+      var c = side(); a.cancel(); turning = false;
+      if (c) anim(c, [{ transform: p + (on ? -90 : 90) + 'deg)' }, { transform: p + '0deg)' }], { duration: 460, easing: ease('spring') });
+    }, 170);
+  };
+  function turn(id) {
+    if (D.S.wsel === id) { Motion.flip(id); return; }
+    X.ACT.wsel(frontCard(id)); setTimeout(function () { if (D.S.wsel === id) Motion.flip(id); }, RM ? 0 : 400); // a card from behind comes to the front first
+  }
+  function letGo(e) {
+    if (!hold || (e && e.pointerId !== hold.id)) return;
+    clearTimeout(hold.t);
+    if (hold.done) { eatClick = true; setTimeout(function () { eatClick = false; }, 60); } // lifting the finger is not a tap
+    hold = null;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var c = e.target.closest && e.target.closest('.wstack .wcard'); if (!c || e.button > 0 || hold) return;
+    var h = hold = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false };
+    h.t = setTimeout(function () { h.done = true; endTilt(); turn(c.dataset.id); }, 380);
+  });
+  document.addEventListener('pointermove', function (e) { if (hold && !hold.done && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 9) letGo(e); });
+  document.addEventListener('pointerup', letGo);
+  document.addEventListener('pointercancel', letGo);
+  // the phone's own long-press menu stays away; a right click or the menu key turns the card too
+  document.addEventListener('contextmenu', function (e) { var c = e.target.closest && e.target.closest('.wstack .wcard'); if (!c) return; e.preventDefault(); if (!hold) turn(c.dataset.id); });
+
   var fan = null;
   document.addEventListener('touchstart', function (e) {
     if (RM || e.touches.length !== 1) return;
@@ -271,6 +314,7 @@
     if (!fan.on) {
       if (Math.abs(dy) < 8) return;
       if (dy < 0 || Math.abs(dx) > Math.abs(dy)) { fan = null; return; }
+      if (hold && hold.done) { fan = null; return; }
       fan.on = true; endTilt();
       fan.cards = Array.prototype.slice.call(fan.st.querySelectorAll('.wcard'));
       fan.after = []; for (var s = fan.st.nextElementSibling; s; s = s.nextElementSibling) fan.after.push(s);

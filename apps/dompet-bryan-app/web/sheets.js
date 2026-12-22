@@ -679,8 +679,9 @@
       recordNew(C.uid(), { date: D.today(), type: f.type, amount: f.amount, wallet: f.wallet, toWallet: null, category: f.category, fee: 0, note: f.note, debt: null, debtRole: null, recurring: null, adjust: false, createdAt: Date.now(), deleted: false });
     },
     wsel: function (el) {
+      if (S.flip === el.dataset.id) { if (window.Motion) window.Motion.flip(el.dataset.id); else { S.flip = ''; D.render(); } return; } // a tap turns the card back
       if (S.wsel === el.dataset.id) { walletHist(el.dataset.id); return; }
-      S.wsel = el.dataset.id; D.LS.set('wsel', S.wsel); D.render();
+      S.flip = ''; S.wsel = el.dataset.id; D.LS.set('wsel', S.wsel); D.render();
     },
     'wallet-hist': function (el) { walletHist(el.dataset.id); },
     'wallet-edit': function (el) { openWallet(el.dataset.id); },

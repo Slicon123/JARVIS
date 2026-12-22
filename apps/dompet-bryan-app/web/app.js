@@ -188,7 +188,7 @@
     meta: emptyMeta(), months: {}, txs: [], flows: [], bal: {}, txIndex: {},
     hist: { ym: thisYM(), kind: 'out', view: LS.get('hview', 'donut'), cat: '', wallet: '', q: '', day: '', limit: 120 },
     bills: { ym: thisYM(), view: LS.get('bview', 'list'), open: '', day: '', sort: 'due' },
-    wsel: LS.get('wsel', ''), sumOpen: false, ovYM: '', menu: null, debtTab: 'lent',
+    wsel: LS.get('wsel', ''), flip: '', sumOpen: false, ovYM: '', menu: null, debtTab: 'lent',
     caps: [], capStatus: null, flashId: null, enter: true, booting: true
   };
   if (PAGES.indexOf(S.page) < 0) S.page = 'wallet';
@@ -290,7 +290,7 @@
   function hasData() { return walletsList(true).length > 0; }
   function go(page, opts) {
     if (page !== S.page) S.catQ = '';
-    S.page = page; LS.set('page', page); S.enter = true; S.menu = null;
+    S.page = page; LS.set('page', page); S.enter = true; S.menu = null; S.flip = '';
     if (opts) for (var k in opts) S[k] = opts[k];
     render(); window.scrollTo(0, 0);
   }
@@ -500,11 +500,12 @@
     var order = ws.filter(function (w) { return w.id !== S.wsel; }).concat(ws.filter(function (w) { return w.id === S.wsel; }));
     var cards = order.map(function (w, i) {
       var b = S.bal[w.id] || 0, front = i === order.length - 1, last = front ? walletTx(w.id)[0] : null;
-      return '<button class="wcard f-' + esc(w.color || 'biru') + '" data-act="wsel" data-id="' + esc(w.id) + '" style="--i:' + i + ';z-index:' + (i + 1) + '" aria-label="' + esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b)) + '"' + (front ? ' aria-current="true"' : '') + '>' +
+      var back = front ? walletBack(w, b) : null, turned = front && S.flip === w.id, said = esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b));
+      return '<button class="wcard f-' + esc(w.color || 'biru') + (turned ? ' flip' : '') + '" data-act="wsel" data-id="' + esc(w.id) + '" style="--i:' + i + ';z-index:' + (i + 1) + '" aria-label="' + (turned ? back.said : said) + '"' + (front ? ' data-other="' + (turned ? said : back.said) + '"' : '') + (front ? ' aria-current="true"' : '') + '>' +
         '<span class="face"></span>' +
         '<span class="w-top"><span class="c-tile">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
         (front ? '<span class="w-mid">' + CHIP + icon('nfc') + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '') + '</span><span class="w-bal num">' + M(b) + '</span>' +
-          '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' : '') + '</button>';
+          '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' + back.html : '') + '</button>';
     }).join('');
     html += dueTop + '<div class="wstack" style="--n:' + Math.max(0, order.length - 1) + '">' + cards + '</div>';
     var w = S.meta.wallets[S.wsel];
@@ -522,6 +523,23 @@
     html += '<button class="wcard add" data-act="wallet-new">' + icon('plus') + L('Tambah wallet', 'Add wallet') + '</button>';
     if (walletsList(true).length > ws.length || ws.length > 1) html += '<div style="text-align:center;margin-top:6px"><button class="link" data-act="go" data-v="wallets">' + L('Kelola & urutkan wallet', 'Manage & reorder wallets') + '</button></div>';
     return html;
+  }
+  // the back of the front card (hold it to turn it over): what the front and the list below do not say.
+  // First what is really free once this wallet's unpaid bills of the month are gone, then where the money went.
+  function walletBack(w, b) {
+    var ym = thisYM(), name = C.monthName(ym, true), mine = S.txs.filter(function (t) { return (t.wallet === w.id || t.toWallet === w.id) && t.date.slice(0, 7) === ym; });
+    var due = billsIn(ym).filter(function (x) { return x.r.type !== 'in' && x.r.wallet === w.id && !x.paid && !x.skip && !x.soon; });
+    var sum = due.reduce(function (s, x) { return s + x.amount; }, 0), left = b - sum;
+    var ch = b - (C.balances(S.meta.wallets, S.txs.filter(function (t) { return t.date < ym + '-01'; }))[w.id] || 0), chT = (ch > 0 && !S.hide ? '+' : '') + M(ch);
+    var out = C.summarize(S.flows, function (f) { return f.wallet === w.id && f.date.slice(0, 7) === ym; }).byCat.out, top = topCat(out);
+    var since = L('Sejak 1 ' + name, 'Since 1 ' + name);
+    var big = due.length ? [left < 0 ? L('Kurang buat tagihan', 'Short for bills') : L('Sisa setelah tagihan', 'Left after bills'), M(Math.abs(left)), L(due.length + ' tagihan belum dibayar, ', due.length + (due.length === 1 ? ' unpaid bill, ' : ' unpaid bills, ')) + M(sum)]
+      : [L('Saldo berubah sejak 1 ' + name, 'Balance change since 1 ' + name), chT, L('Gak ada tagihan yang menunggu', 'No bills waiting')];
+    var c1 = top ? [L('Paling banyak', 'Most spent on'), esc(catName(top)), M(out[top])] : [L('Paling banyak', 'Most spent on'), L('Belum ada', 'Nothing yet'), ''];
+    var c2 = due.length ? [since, chT, L('perubahan saldo', 'balance change')] : [L('Dipakai', 'Used'), L(mine.length + ' kali', mine.length + (mine.length === 1 ? ' time' : ' times')), L('bulan ini', 'this month')];
+    function cell(c) { return '<span><small>' + c[0] + '</small><b>' + c[1] + '</b><small class="num">' + c[2] + '</small></span>'; }
+    return { said: esc(w.name) + ', ' + [big, c1, c2].map(function (x) { return x.join(' '); }).join('. '),
+      html: '<span class="w-back"><span class="w-stripe">' + esc(w.name) + '</span><span class="w-free"><small>' + big[0] + '</small><b class="num">' + big[1] + '</b><small class="num">' + big[2] + '</small></span><span class="w-cells">' + cell(c1) + cell(c2) + '</span></span>' };
   }
   function walletTx(id) {
     return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
