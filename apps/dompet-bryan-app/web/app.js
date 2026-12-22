@@ -304,7 +304,7 @@
   function pageMeta(p) { var all = MAIN.concat(MORE); for (var i = 0; i < all.length; i++) if (all[i][0] === p) return all[i]; return all[0]; }
   function pendingCaps() { return S.caps.filter(function (c) { return c.status === 'pending' || c.status === 'manual'; }); }
   function dockGo(m) {
-    var n = m[0] === 'bills' ? dueBills().length : 0; // bills due today or late: the reminder cards sit below the fold on Dompet
+    var n = m[0] === 'bills' ? dueBills().length : 0; // bills due today or late: the badge shows it from every page
     return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + (n ? ', ' + L(n + ' jatuh tempo', n + ' due') : '') + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + icon(m[1]) + (n && S.page !== m[0] ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
   }
   function renderDock() {
@@ -455,7 +455,7 @@
     var ws = walletsList(), td = today(), ym = C.ymOf(td);
     if (!ws.some(function (w) { return w.id === S.wsel; })) S.wsel = ws.length ? ws[ws.length - 1].id : '';
     var right = capsule('<button class="cap-btn" data-act="streak" aria-label="' + L('Hari beruntun mencatat: ', 'Days in a row: ') + streak() + '">' + icon('flame') + '<span>' + streak() + '</span></button><button class="cap-btn" data-act="favs" aria-label="' + L('Sering dicatat', 'Frequent') + '">' + icon('star') + '</button>') + eyeBtn();
-    var html = header(L('Dompet', 'Wallets'), { right: right });
+    var html = header(L('Dompet', 'Wallets'), { right: right }), dueTop = dueRow();
 
     var total = ws.reduce(function (s, w) { return s + (S.bal[w.id] || 0); }, 0);
     var ms = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym; });
@@ -488,7 +488,7 @@
         (front ? '<span class="w-mid">' + CHIP + icon('nfc') + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '') + '</span><span class="w-bal num">' + M(b) + '</span>' +
           '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' : '') + '</button>';
     }).join('');
-    html += '<div class="wstack" style="--n:' + Math.max(0, order.length - 1) + '">' + cards + '</div>';
+    html += dueTop + '<div class="wstack" style="--n:' + Math.max(0, order.length - 1) + '">' + cards + '</div>';
     var w = S.meta.wallets[S.wsel];
     if (w) {
       var wm = C.summarize(S.flows, function (f) { return f.date.slice(0, 7) === ym && f.wallet === S.wsel; });
@@ -507,6 +507,16 @@
   }
   function walletTx(id) {
     return S.txs.filter(function (t) { return t.wallet === id || t.toWallet === id; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
+  }
+  // one line above the cards while something is due today or late; it opens Tagihan
+  function dueRow() {
+    var td = today(), due = dueBills().filter(function (r) { return r.type !== 'in'; }), n = due.length;
+    if (!n) return '';
+    var late = due.filter(function (r) { return r.dueDate < td; }).length, now = n - late;
+    var sub = n === 1 ? (late ? '<i class="out-t">' + L('Telat sejak ', 'Overdue since ') + dm(due[0].dueDate) + '</i>' : L('Jatuh tempo hari ini', 'Due today')) :
+      (late ? '<i class="out-t">' + late + L(' telat', ' late') + '</i>' : '') + (late && now ? ', ' : '') + (now ? now + L(' hari ini', ' today') : '');
+    return '<button class="pill-row due-row" data-act="go" data-v="bills">' + icon('calclock') + '<span class="two"><b>' + (n === 1 ? esc(due[0].note || L('Tagihan', 'Bill')) : n + L(' tagihan', ' bills')) + '</b><small>' + sub + '</small></span><b class="num">' +
+      M(due.reduce(function (s, r) { return s + r.amount; }, 0)) + '</b>' + icon('chevr') + '</button>';
   }
   function reminders() {
     var td = today(), out = [], due = dueBills();

@@ -118,6 +118,13 @@ input, select, textarea { font: inherit; color: inherit; }
 .pill-row .ic { color: var(--ink-2); }
 .pill-row > .ic:last-child { margin-left: auto; color: var(--muted); }
 .pill-row.open > .ic:last-child { transform: rotate(180deg); }
+.pill-row.due-row { gap: 10px; padding: 9px 18px; }
+.due-row .two { flex: 1; min-width: 0; text-align: left; line-height: 1.3; }
+.due-row .two b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due-row .two small { font-size: 14px; }
+.due-row .two i { font-style: normal; }
+.due-row > .num { flex: none; font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.due-row > .ic:last-child { margin-left: 0; }
 .pill-row .cnt { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; }
 .sumbox { padding: 0; margin-bottom: 12px; overflow: hidden; }
 .sum-h { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 0 22px; font-size: 18px; color: var(--ink-2); }
