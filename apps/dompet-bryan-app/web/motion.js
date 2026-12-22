@@ -174,7 +174,7 @@
   sheet.addEventListener('pointerdown', function (e) {
     if (RM || !sheet.classList.contains('on') || e.button > 0) return;
     if (!e.target.closest('.sh-top')) return;
-    drag = { id: e.pointerId, y0: e.clientY, x0: e.clientX, on: false, pts: [[e.timeStamp, e.clientY]] };
+    drag = { id: e.pointerId, y0: e.clientY, x0: e.clientX, on: false, h: sheet.offsetHeight, y: 0, raf: 0, pts: [[e.timeStamp, e.clientY]] };
   });
   window.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -182,21 +182,39 @@
     if (!drag.on) {
       if (Math.abs(dy) < 6) return;
       if (Math.abs(dx) > Math.abs(dy)) { drag = null; return; }
-      drag.on = true; sheet.style.transition = 'none'; scrim.style.transition = 'none';
+      drag.on = true; drag.back = flattenSelects(); sheet.style.transition = 'none'; scrim.style.transition = 'none';
     }
-    var y = dy > 0 ? dy : -rubber(-dy);
-    sheet.style.transform = 'translateY(' + y + 'px)';
-    scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / Math.max(200, sheet.offsetHeight)));
+    drag.y = dy;
+    if (!drag.raf) drag.raf = requestAnimationFrame(paintDrag);
     drag.pts.push([e.timeStamp, e.clientY]); if (drag.pts.length > 5) drag.pts.shift();
   });
+  // Chrome paints the whole form again on every move while a <select> is in it, so a plain copy stands in during the drag
+  function flattenSelects() {
+    var l = Array.prototype.filter.call(sheet.querySelectorAll('select'), function (s) { return s.offsetHeight > 0; }).map(function (s) {
+      var c = document.createElement('div'), o = s.options[s.selectedIndex];
+      c.className = s.className; c.textContent = o ? o.text : ''; c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'height:' + s.offsetHeight + 'px;display:flex;align-items:center';
+      return [s, c];
+    });
+    l.forEach(function (p) { p[0].parentNode.insertBefore(p[1], p[0]); p[0].style.display = 'none'; });
+    return function () { l.forEach(function (p) { p[1].remove(); p[0].style.display = ''; }); };
+  }
+  // one move per frame, and nothing is measured on the way: the height was taken when the finger landed
+  function paintDrag() {
+    if (!drag) return;
+    drag.raf = 0;
+    sheet.style.transform = 'translateY(' + (drag.y > 0 ? drag.y : -rubber(-drag.y)) + 'px)';
+    scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, drag.y) / Math.max(200, drag.h)));
+  }
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    var d = drag; drag = null;
+    var d = drag; if (d.raf) { cancelAnimationFrame(d.raf); paintDrag(); } drag = null; // let go from exactly where the finger is
     if (!d.on) return;
+    d.back();
     eatClick = true; setTimeout(function () { eatClick = false; }, 0);
     var p = d.pts, v = 0;
     if (p.length > 1) v = (p[p.length - 1][1] - p[0][1]) / Math.max(1, p[p.length - 1][0] - p[0][0]); // px per ms
-    var dy = e.clientY - d.y0, h = sheet.offsetHeight;
+    var dy = e.clientY - d.y0, h = d.h;
     sheet.style.transition = ''; scrim.style.transition = ''; scrim.style.opacity = '';
     if (e.type !== 'pointercancel' && (dy > h * 0.28 || (v > 0.45 && dy > 16))) {
       // keep the finger's momentum: the faster the fling, the shorter the exit

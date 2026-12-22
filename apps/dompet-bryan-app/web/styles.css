@@ -398,8 +398,9 @@ input, select, textarea { font: inherit; color: inherit; }
   background: var(--sheet); box-shadow: 0 10px 34px rgba(10, 10, 30, .26);
   transform: translateY(110%); transition: transform .34s cubic-bezier(.32, .72, 0, 1), visibility 0s linear .34s; visibility: hidden;
 }
-#sheet.on { transform: none; visibility: visible; transition: transform .56s var(--spring), visibility 0s; }
-#sheet::before { content: ''; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+#sheet.on { transform: none; visibility: visible; transition: transform .56s var(--spring), visibility 0s;
+  will-change: transform; } /* its own layer while open: without it the whole form is painted again for every pixel it is dragged */
+#sheet::before { content: ''; pointer-events: none; /* a finger on the line must reach .sh-top below it, or the browser takes the drag away */ position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .sh-top { touch-action: none; }
 /* the form fills the sheet so only .sh-body scrolls; header and keypad stay put */
 #sheet { max-height: calc(100dvh - var(--sa-t) - 24px); overscroll-behavior: contain; }
@@ -410,7 +411,7 @@ input, select, textarea { font: inherit; color: inherit; }
 /* page behind an open sheet does not scroll */
 html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: none; }
 #sheet-scrim { position: fixed; inset: 0; z-index: 39; background: rgba(20, 20, 30, .28); opacity: 0; pointer-events: none; transition: opacity .3s cubic-bezier(.32, .72, 0, 1); }
-#sheet-scrim.on { opacity: 1; pointer-events: auto; }
+#sheet-scrim.on { opacity: 1; pointer-events: auto; will-change: opacity; }
 .sh-top { display: flex; align-items: center; gap: 10px; padding: 14px 14px 4px; }
 .sh-top h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-x, .sh-ok { width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
