@@ -303,9 +303,10 @@
     ['cats', 'tag', ['Kategori', 'Categories']], ['auto', 'zap', ['Auto-catat', 'Auto-capture']], ['settings', 'gear', ['Pengaturan', 'Settings']]];
   function pageMeta(p) { var all = MAIN.concat(MORE); for (var i = 0; i < all.length; i++) if (all[i][0] === p) return all[i]; return all[0]; }
   function pendingCaps() { return S.caps.filter(function (c) { return c.status === 'pending' || c.status === 'manual'; }); }
+  function dockIn(inner, label) { return '<span class="dk">' + inner + '</span><span class="dk-t">' + label + '</span>'; }
   function dockGo(m) {
     var n = m[0] === 'bills' ? dueBills().length : 0; // bills due today or late: the badge shows it from every page
-    return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + (n ? ', ' + L(n + ' jatuh tempo', n + ' due') : '') + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + icon(m[1]) + (n && S.page !== m[0] ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+    return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + (n ? ', ' + L(n + ' jatuh tempo', n + ' due') : '') + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + dockIn(icon(m[1]) + (n && S.page !== m[0] ? '<span class="cnt">' + n + '</span>' : ''), L(m[2][0], m[2][1])) + '</button>';
   }
   function renderDock() {
     var dock = document.getElementById('dock');
@@ -313,8 +314,8 @@
     var np = pendingCaps().length;
     // one tap to each main page; the icons never change, the current page is marked instead
     dock.innerHTML = MAIN.slice(0, 2).map(dockGo).join('') +
-      '<button class="dock-b main" data-act="add" aria-label="' + L('Catat transaksi baru', 'Add a transaction') + '">' + icon('plus') + '</button>' + dockGo(MAIN[2]) +
-      '<button class="dock-b" data-act="menu" data-v="more" aria-label="' + L('Menu lainnya', 'More') + '" aria-expanded="' + (S.menu === 'more') + '">' + icon(S.menu === 'more' ? 'x' : 'grid') + (np && S.menu !== 'more' ? '<span class="cnt">' + np + '</span>' : '') + '</button>';
+      '<button class="dock-b main" data-act="add" aria-label="' + L('Catat transaksi baru', 'Add a transaction') + '">' + dockIn(icon('plus'), L('Catat', 'Add')) + '</button>' + dockGo(MAIN[2]) +
+      '<button class="dock-b" data-act="menu" data-v="more" aria-label="' + L('Menu lainnya', 'More') + '" aria-expanded="' + (S.menu === 'more') + '">' + dockIn(icon(S.menu === 'more' ? 'x' : 'grid') + (np && S.menu !== 'more' ? '<span class="cnt">' + np + '</span>' : ''), L('Lainnya', 'More')) + '</button>';
     var menu = document.getElementById('menu'), scrim = document.getElementById('scrim');
     clearTimeout(renderDock.t);
     if (!S.menu) {

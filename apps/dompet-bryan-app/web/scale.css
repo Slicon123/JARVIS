@@ -90,7 +90,8 @@ body { font-size: 16px; }
 .cal-d { border-radius: 14px; font-size: 14px; }
 .cal-d .mini { border-radius: 8px; font-size: 12px; }
 .cal-d .plus { border-radius: 8px; font-size: 12px; }
-.dock-b { border-radius: 50%; }
+.dk { border-radius: 50%; }
+.dk-t { font-size: 12px; }
 .dock-b .cnt { border-radius: 14px; font-size: 12px; }
 .menu-i { border-radius: 999px; font-size: 18px; }
 .menu-i .mi-ic { border-radius: 50%; }
