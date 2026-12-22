@@ -104,6 +104,14 @@ body { font-size: 16px; }
 .amt-big { font-size: 52px; }
 .amt-expr { font-size: 16px; }
 .amt-hint { font-size: 14px; }
+.lbl-r .link { font-size: 14px; }
+.pk { border-radius: 38px; }
+.pk-top b { font-size: 18px; }
+.pk-grid button { font-size: 14px; }
+.pk .tile { border-radius: 22px; }
+.pk-list button { font-size: 16px; }
+.pk-list .tile { border-radius: 14px; }
+.pk-list .num { font-size: 14px; }
 .lbl, .field > label { font-size: 14px; }
 .input { border-radius: 14px; font-size: 18px; }
 .money { border-radius: 14px; }

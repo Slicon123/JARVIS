@@ -405,6 +405,25 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .amt-expr { min-height: 20px; font-size: 15px; color: var(--muted); }
 .amt-hint { font-size: 14px; color: var(--muted); margin-top: 2px; }
 .field { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.lbl-r { display: flex; align-items: center; justify-content: space-between; }
+.lbl-r .link { min-height: 44px; min-width: 56px; margin: -14px 0; padding: 0 4px; text-align: right; font-size: 14px; }
+/* every choice at once, laid over the form it belongs to */
+.picker { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(20, 20, 30, .4); animation: pkBg .2s ease both; }
+.pk { display: flex; flex-direction: column; max-height: calc(100% - 24px); border-radius: 38px; background: var(--card); animation: pkUp .4s var(--spring) both; }
+.pk-top { display: flex; align-items: center; padding: 14px 66px 4px 14px; }
+.pk-top b { flex: 1; text-align: center; font-size: 18px; font-weight: 700; }
+.pk-b { overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 24px; }
+.pk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; margin: 0 -8px; }
+.pk-grid button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; font-size: 13px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.pk .tile { --c: var(--ink); width: 56px; height: 56px; border-radius: 18px; }
+.pk-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 6px; font-size: 16px; font-weight: 600; text-align: left; }
+.pk-list button + button { border-top: 1px solid var(--line); }
+.pk-list .tile { width: 44px; height: 44px; border-radius: 14px; }
+.pk-list .grow { overflow-wrap: anywhere; }
+.pk-list .num { flex: none; font-size: 14px; font-weight: 500; }
+.pk [aria-pressed="true"] .tile, .pk [aria-pressed="true"] .tile .ic { background: var(--ink); color: var(--card); }
+@keyframes pkBg { from { opacity: 0; } }
+@keyframes pkUp { from { transform: translateY(40%); opacity: 0; } }
 .lbl, .field > label { font-size: 14px; font-weight: 600; color: var(--ink-2); padding-left: 4px; }
 .input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
 .input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); }

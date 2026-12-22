@@ -74,6 +74,28 @@
       return '<label class="chip"><input type="radio" name="cat-' + type + '" value="' + esc(c.id) + '"' + (cur === c.id ? ' checked' : '') + '><span><span class="dot" style="--c:' + D.cvar(0) + '">' + D.catIcon(c.icon) + '</span>' + esc(D.catName(c.id, c)) + '</span></label>';
     }).join('') + '<button type="button" class="chip-add" data-act="cat-new" data-v="' + type + '" data-inline="1">' + icon('plus', 'sm') + L('Baru', 'New') + '</button></div>';
   }
+  // the label of a sideways row, with "Semua" that shows every choice at once
+  function rowLbl(text, id, n) {
+    return '<div class="lbl-r"><span class="lbl"' + (id ? ' id="' + id + '"' : '') + '>' + text + '</span>' + (n > 2 ? '<button type="button" class="link" data-act="pick-all">' + L('Semua', 'All') + '<span class="sr"> ' + text + '</span></button>' : '') + '</div>';
+  }
+  // the list is read from the chips of that row, so both always offer the same choices
+  function openPick(btn) {
+    var box = btn.closest('.field').querySelector('.chips.scroll:not([hidden])'); if (!box) return;
+    var ins = Array.prototype.slice.call(box.querySelectorAll('input')), cats = !!box.dataset.cats, add = box.querySelector('.chip-add');
+    var tile = function (i, inner) { return '<button type="button" data-act="pick" data-v="' + esc(i.value) + '" aria-pressed="' + i.checked + '">' + inner + '</button>'; };
+    var list = cats ? '<div class="pk-grid">' + ins.map(function (i) { var c = S.meta.categories[i.value] || {}; return tile(i, '<span class="tile">' + D.catIcon(c.icon) + '</span>' + esc(D.catName(i.value, c))); }).join('') +
+        (add ? '<button type="button" data-act="pick-new"><span class="tile">' + icon('plus') + '</span>' + L('Baru', 'New') + '</button>' : '') + '</div>' :
+      '<div class="pk-list">' + ins.map(function (i) { var w = S.meta.wallets[i.value] || {}; return tile(i, '<span class="tile">' + D.catIcon((D.WK[w.kind] || D.WK.lainnya)[1]) + '</span><span class="grow">' + esc(w.name || '') + '</span>' + (S.hide ? '' : '<span class="num muted">' + D.rp(S.bal[i.value] || 0) + '</span>') + (i.checked ? icon('check', 'sm') : '')); }).join('') + '</div>';
+    closePick();
+    sheet.insertAdjacentHTML('beforeend', '<div class="picker" role="dialog" aria-modal="true" aria-label="' + (cats ? L('Pilih kategori', 'Choose a category') : L('Pilih wallet', 'Choose a wallet')) + '"><div class="pk"><div class="pk-top"><button type="button" class="sh-x" data-act="pick-close" aria-label="' + L('Kembali', 'Back') + '">' + icon('x') + '</button><b>' + (cats ? L('Pilih kategori', 'Choose a category') : L('Pilih wallet', 'Choose a wallet')) + '</b></div><div class="pk-b">' + list + '</div></div></div>');
+    var p = sheet.querySelector('.picker'); p.box = box; p.from = btn;
+    var f = p.querySelector('[aria-pressed="true"]') || p.querySelector('.sh-x'); if (f) f.focus({ preventScroll: true });
+  }
+  function closePick() {
+    var p = sheet.querySelector('.picker'); if (!p) return false;
+    var from = p.from; p.remove(); if (from && sheet.contains(from)) from.focus({ preventScroll: true });
+    return true;
+  }
   // keep: the category an existing record already has, listed even when it is archived
   function catsFor(type, keep) { return D.catsList(type, true).filter(function (c) { return !c.archived || c.id === keep; }); }
   function catsByUse(type, keep) {
@@ -100,9 +122,9 @@
     var capNote = o.cap ? '<div class="banner" style="box-shadow:none;background:var(--card-2);margin:10px 0 0">' + icon('zap') + '<div class="grow"><p style="font-size:14px"><b>' + L('Dari notifikasi ', 'From a notification · ') + esc(o.cap.app || D.srcLabel(o.cap.source)) + '</b></p><p class="ink2" style="font-size:13px;white-space:pre-wrap">' + esc((o.cap.title ? o.cap.title + '\n' : '') + (o.cap.text || '')) + '</p></div></div>' : '';
     var body = capNote + (locked ? '<p class="banner" style="box-shadow:none;background:var(--card-2)">' + icon('info', 'sm') + '<span>' + (base.adjust ? L('Ini penyesuaian saldo.', 'This is a balance adjustment.') : L('Terhubung ke catatan utang-piutang.', 'Linked to a debt record.')) + '</span></p>' : '') +
       '<div class="amt-view" role="group" aria-label="' + L('Jumlah', 'Amount') + '"><div class="amt-expr" id="t-expr"></div><div class="amt-big"><span class="rp">Rp</span><output id="t-amt" aria-live="polite">0</output></div>' + D.errEl('t-amount') + '</div>' +
-      '<div class="field" id="f-cat"' + (type === 'transfer' || locked ? ' hidden' : '') + '><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', catsByUse('out', ed && ed.category), base.category, type === 'out') + catChips('in', catsByUse('in', ed && ed.category), base.category, type === 'in') + D.errEl('t-cat') + '</div>' +
-      '<div class="field"><span class="lbl" id="t-wallet-l">' + (type === 'in' ? L('Ke wallet', 'To wallet') : L('Dari wallet', 'From wallet')) + '</span><div class="chips scroll" role="radiogroup" aria-labelledby="t-wallet-l">' + wsAll.map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('t-wallet') + '</div>' +
-      '<div class="field" id="f-to"' + (type === 'transfer' ? '' : ' hidden') + '><span class="lbl">' + L('Ke wallet', 'To wallet') + '</span><div class="chips scroll" role="radiogroup">' + wsAll.map(function (w) { return walletChip('toWallet', w, base.toWallet || ''); }).join('') + '</div>' + D.errEl('t-to') + '</div>' +
+      '<div class="field" id="f-cat"' + (type === 'transfer' || locked ? ' hidden' : '') + '>' + rowLbl(L('Kategori', 'Category'), '', 9) + catChips('out', catsByUse('out', ed && ed.category), base.category, type === 'out') + catChips('in', catsByUse('in', ed && ed.category), base.category, type === 'in') + D.errEl('t-cat') + '</div>' +
+      '<div class="field">' + rowLbl(type === 'in' ? L('Ke wallet', 'To wallet') : L('Dari wallet', 'From wallet'), 't-wallet-l', wsAll.length) + '<div class="chips scroll" role="radiogroup" aria-labelledby="t-wallet-l">' + wsAll.map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('t-wallet') + '</div>' +
+      '<div class="field" id="f-to"' + (type === 'transfer' ? '' : ' hidden') + '>' + rowLbl(L('Ke wallet', 'To wallet'), '', wsAll.length) + '<div class="chips scroll" role="radiogroup">' + wsAll.map(function (w) { return walletChip('toWallet', w, base.toWallet || ''); }).join('') + '</div>' + D.errEl('t-to') + '</div>' +
       '<div id="f-fee"' + (type === 'transfer' ? '' : ' hidden') + '>' + moneyField('t-fee', 'fee', L('Biaya admin', 'Admin fee') + D.optional(), base.fee, L('Dihitung sebagai pengeluaran "Biaya Admin".', 'Counts as an "Admin Fees" expense.')) + '</div>' +
       '<details class="more-f"' + (ed || date !== D.today() || base.note ? ' open' : '') + '><summary>' + icon('calendar', 'sm') + '<span class="grow">' + L('Tanggal & catatan', 'Date & note') + '</span><span class="muted" id="t-more-v">' + D.dayHead(date) + '</span>' + icon('chevd', 'sm') + '</summary><div>' +
       '<div class="field"><label for="t-date">' + L('Tanggal', 'Date') + '</label><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn sm soft" data-act="t-date" data-v="' + D.today() + '">' + L('Hari ini', 'Today') + '</button><button type="button" class="btn sm soft" data-act="t-date" data-v="' + C.addDays(D.today(), -1) + '">' + L('Kemarin', 'Yesterday') + '</button><input type="date" id="t-date" name="date" class="input" style="flex:1;min-width:150px" max="' + D.today() + '" value="' + date + '" data-input="t-date"></div>' + D.errEl('t-date') + '</div>' +
@@ -307,8 +329,8 @@
     var body = D.segHtml('rtype', [['out', L('Pengeluaran', 'Expense')], ['in', L('Pemasukan', 'Income')]], type, L('Jenis', 'Type'), 'r-type') +
       '<div class="field"><label for="r-note">' + L('Nama', 'Name') + '</label><input class="input" id="r-note" name="note" maxlength="60" autocomplete="off" value="' + esc(r ? r.note : '') + '" placeholder="Kost, Catering, Spotify"' + (r ? '' : ' data-autofocus') + '>' + D.errEl('r-note') + '</div>' +
       moneyField('r-amount', 'amount', L('Jumlah tiap kali bayar', 'Amount each time'), r && r.amount) +
-      '<div class="field"><span class="lbl">Wallet</span><div class="chips scroll">' + D.walletsList(true).filter(function (w) { return !w.archived || (r && w.id === r.wallet); }).map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('r-wallet') + '</div>' +
-      '<div class="field"><span class="lbl">' + L('Kategori', 'Category') + '</span>' + catChips('out', catsFor('out', r && r.category), r && r.category, type === 'out') + catChips('in', catsFor('in', r && r.category), r && r.category, type === 'in') + D.errEl('r-cat') + '</div>' +
+      '<div class="field">' + rowLbl('Wallet', '', D.walletsList().length) + '<div class="chips scroll">' + D.walletsList(true).filter(function (w) { return !w.archived || (r && w.id === r.wallet); }).map(function (w) { return walletChip('wallet', w, wSel); }).join('') + '</div>' + D.errEl('r-wallet') + '</div>' +
+      '<div class="field">' + rowLbl(L('Kategori', 'Category'), '', 9) + catChips('out', catsFor('out', r && r.category), r && r.category, type === 'out') + catChips('in', catsFor('in', r && r.category), r && r.category, type === 'in') + D.errEl('r-cat') + '</div>' +
       '<div class="field"><span class="lbl">' + L('Warna kartu', 'Card colour') + '</span><div class="colorpick">' + D.BILL_HEX.map(function (h, i) { return '<label><input type="radio" name="bc" value="' + i + '"' + (bc === i ? ' checked' : '') + ' aria-label="' + h + '"><span class="f-bill" style="--bc:' + h + '">' + icon('check') + '</span></label>'; }).join('') + '</div></div>' +
       '<div class="field"><span class="lbl">' + L('Seberapa sering', 'How often') + '</span>' + D.segHtml('rfreq', [['monthly', L('Tiap bulan', 'Monthly')], ['days', L('Tiap beberapa hari', 'Every few days')]], freq, L('Seberapa sering', 'How often'), 'r-freq') + '</div>' +
       '<div class="field" id="r-monthly"' + (freq === 'monthly' ? '' : ' hidden') + '>' + D.selectHtml('r-day', L('Tiap tanggal', 'Day of month'), dayOpts, ' name="day"') + '</div>' +
@@ -368,7 +390,7 @@
     var body = '<div class="amt-view"><div class="amt-sub">' + esc(r.note) + '</div><div class="muted" style="font-size:14px">' + C.dayLabel(due) + '</div>' +
       '<div class="amt-big" style="margin-top:12px"><span class="rp">Rp</span><input id="p-amt" name="amount" inputmode="numeric" autocomplete="off" value="' + C.num(r.amount) + '" data-input="money"' + (S.hide ? ' class="mask"' : '') + ' style="width:' + Math.max(4, C.num(r.amount).length + 1) + 'ch;border:0;background:none;font:inherit;letter-spacing:inherit;text-align:left;outline:none;color:inherit" aria-label="' + L('Jumlah', 'Amount') + '"></div>' +
       '<div class="amt-hint">' + L('Ubah kalau jumlah bulan ini beda', 'Edit if this month’s amount differs') + '</div>' + D.errEl('p-amt') + '</div>' +
-      '<div class="field"><span class="lbl">' + L('Dibayar dari', 'Paid from') + '</span><div class="chips scroll">' + ws.map(function (w) { return walletChip('wallet', w, r.wallet); }).join('') + '</div>' + D.errEl('p-wallet') + '</div>' +
+      '<div class="field">' + rowLbl(L('Dibayar dari', 'Paid from'), '', D.walletsList().length) + '<div class="chips scroll">' + ws.map(function (w) { return walletChip('wallet', w, r.wallet); }).join('') + '</div>' + D.errEl('p-wallet') + '</div>' +
       '<div class="field"><label for="p-date">' + L('Tanggal bayar', 'Paid on') + '</label><input type="date" class="input" id="p-date" name="date" max="' + D.today() + '" value="' + D.today() + '"></div>';
     openSheet({ title: L('Tandai lunas', 'Mark as paid'), body: body, submit: submitPay, ctx: { id: id, due: due }, cls: 'pay' });
     fitBig();
@@ -710,6 +732,14 @@
     },
     kp: function (el) { kpPress(el.dataset.v); },
     't-date': function (el) { var i = document.getElementById('t-date'); if (i) { i.value = el.dataset.v; document.getElementById('t-more-v').textContent = D.dayHead(el.dataset.v); keepDraft(); } },
+    'pick-all': openPick,
+    'pick-close': closePick,
+    pick: function (el) {
+      var p = sheet.querySelector('.picker'), on = p && Array.prototype.filter.call(p.box.querySelectorAll('input'), function (i) { return i.value === el.dataset.v; })[0];
+      closePick(); if (!on) return;
+      on.checked = true; on.dispatchEvent(new Event('change', { bubbles: true })); showPicked();
+    },
+    'pick-new': function () { var b = sheet.querySelector('.picker').box.querySelector('.chip-add'); closePick(); ACT['cat-new'](b); },
     'cat-new': function (el) {
       if (el.dataset.inline && ctx) {
         // a category made from inside a form comes back selected in that same form
@@ -851,6 +881,7 @@
   document.addEventListener('click', function (e) {
     if (e.target === document.getElementById('scrim')) { S.menu = null; D.renderDock(); return; }
     if (e.target === sheetScrim) { closeSheet(); return; }
+    if (e.target.classList.contains('picker')) { closePick(); return; }
     var el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
     var fn = ACT[el.dataset.act];
@@ -904,8 +935,8 @@
   });
   // laptop keyboard on the number pad
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if (sheetOpen()) closeSheet(); else if (S.menu) { S.menu = null; D.renderDock(); } return; }
-    if (!sheetOpen() || !ctx || ctx.expr == null) return;
+    if (e.key === 'Escape') { if (closePick()) return; if (sheetOpen()) closeSheet(); else if (S.menu) { S.menu = null; D.renderDock(); } return; }
+    if (!sheetOpen() || !ctx || ctx.expr == null || sheet.querySelector('.picker')) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' && ['radio', 'checkbox'].indexOf(t.type) < 0 || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
     var map = { '/': '÷', '*': '×', 'x': '×', '-': '−', '+': '+', Backspace: '⌫' };
@@ -925,6 +956,7 @@
   var P = D.Plugins;
   if (P.App && P.App.addListener) {
     P.App.addListener('backButton', function () {
+      if (closePick()) return;
       if (sheetOpen()) closeSheet();
       else if (S.menu) { S.menu = null; D.renderDock(); }
       else if (S.page !== 'wallet') D.go('wallet');
