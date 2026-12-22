@@ -550,6 +550,63 @@ test('archiving the only wallet offers the way back, and a save shows its own wa
   assert.ok(t.$('#view [data-act="wallet-unarchive"]'));
 });
 
+// The six ideas Bryan approved on 22 Dec 2026
+test('a bill never gets red by itself, but a red picked by hand stays', async () => {
+  const t = await at('2026-11-10'), red = ['#D73E3E', '#E23B46', '#D27C5E'], seen = [];
+  for (let i = 0; i < 12; i++) { const id = await newBill(t, 'Tagihan ' + i, 1000, 28); seen.push(t.DB.billColor(t.DB.S.meta.recurring[id])); }
+  assert.ok(!seen.some((c) => red.includes(c)), seen.join()); assert.strictEqual(new Set(seen).size, 11, 'all 11 colours are used before one repeats');
+  for (let i = 0; i < 300; i++) assert.ok(!red.includes(t.DB.billColor({ id: 'x' + i })), 'an old bill without a colour');
+  assert.strictEqual(t.DB.billColor({ id: 'a', bc: 1 }), '#D73E3E');
+});
+test('due bills and the total stand above the cards, and both obey the eye button', async () => {
+  const t = await at('2026-10-20'); await newBill(t, 'KPR', 2100000, 30); t.DB.go('wallet');
+  assert.ok(!t.$('.due-row'), 'nothing due, no row');
+  t.day('2026-11-02'); t.DB.go('wallet');
+  assert.ok(/KPR.*Telat sejak 30 Okt.*2\.100\.000/.test(t.$('.due-row').textContent), t.$('.due-row').textContent);
+  assert.strictEqual(t.$('.home-t .sum-big').textContent, 'Rp1.200.000');
+  const before = (a, b) => !!(t.$(a).compareDocumentPosition(t.$(b)) & 4);
+  assert.ok(before('.home-t', '.due-row') && before('.due-row', '.wstack'));
+  await newBill(t, 'Internet', 350000, 2); t.DB.go('wallet');
+  assert.ok(/2 tagihan1 telat, 1 hari ini/.test(t.$('.due-row').textContent), t.$('.due-row').textContent);
+  t.DB.S.hide = true; t.DB.render();
+  assert.ok(!/\d{3}/.test(t.$('.due-row').textContent + t.$('.home-t').textContent));
+  t.click('.due-row'); assert.strictEqual(t.DB.S.page, 'bills'); assert.deepStrictEqual(t.errors, []);
+});
+test('"Semua" picks a category and a wallet without touching the rest of the form', async () => {
+  const t = await at('2026-11-10'); t.click('#dock [data-act="add"]'); await sleep(5);
+  for (const k of ['2', '5', '000']) t.click('.key[data-v="' + k + '"]');
+  assert.strictEqual(t.$$('#sheet [data-act="pick-all"]').length, 1, 'two wallets fit in their row, so only the categories get the button');
+  t.click('#f-cat [data-act="pick-all"]');
+  assert.strictEqual(t.$$('.pk [data-act="pick"]').length, t.$$('[data-cats="out"] input').length);
+  t.click('.pk [data-v="hiburan"]'); assert.ok(!t.$('.picker')); assert.strictEqual(t.$('input[name="cat-out"]:checked').value, 'hiburan');
+  t.click('#f-cat [data-act="pick-all"]'); t.click('.pk [data-act="pick-close"]'); assert.ok(t.$('#sheet-form') && !t.$('.picker'), 'closing the list keeps the form');
+  t.submit(); await sleep(5); assert.strictEqual(liveTx(t)[0].category, 'hiburan'); assert.strictEqual(liveTx(t)[0].amount, 25000);
+  t.DB.saveMeta('wallets', 'w3', { name: 'DANA', kind: 'ewallet', color: 'biru', initial: 0, order: 9, archived: false, createdAt: 1 }); t.DBX.openTx({}); await sleep(5);
+  t.$('#t-wallet-l').parentNode.querySelector('[data-act="pick-all"]').click(); t.click('.pk [data-v="w3"]');
+  assert.strictEqual(t.$('input[name="wallet"]:checked').value, 'w3'); assert.ok(/DANA/.test(t.$('#t-save').textContent));
+  assert.deepStrictEqual(t.errors, []);
+});
+test('a category made from the "Semua" list comes back selected, amount kept', async () => {
+  const t = await at('2026-11-10'); t.click('#dock [data-act="add"]'); await sleep(5); t.click('.key[data-v="7"]');
+  t.click('#f-cat [data-act="pick-all"]'); t.click('.pk [data-act="pick-new"]'); await sleep(5);
+  t.$('#sheet input[name="name"]').value = 'Laundry'; t.submit(); await sleep(30);
+  assert.ok(!t.$('.picker')); assert.strictEqual(t.$('#t-amt').textContent, '7');
+  assert.strictEqual(t.DB.S.meta.categories[t.$('input[name="cat-out"]:checked').value].name, 'Laundry');
+});
+test('every dock button shows its name', async () => {
+  const t = await at('2026-11-10');
+  assert.strictEqual(t.$$('#dock .dk-t').map((e) => e.textContent).join(), 'Dompet,Riwayat,Catat,Tagihan,Lainnya');
+});
+test('searching Kategori filters as you type, survives a redraw and is empty on the next visit', async () => {
+  const t = await at('2026-11-10'); t.DB.go('cats');
+  const type = (v) => { const i = t.$('#cat-q'); i.focus(); i.value = v; i.dispatchEvent(new t.w.Event('input', { bubbles: true })); };
+  const names = () => t.$$('#cat-list .li-t').map((e) => e.textContent).join();
+  type('KU'); assert.strictEqual(names(), 'Kuliah,Uang Saku / Kiriman');
+  t.DB.render(); assert.strictEqual(names(), 'Kuliah,Uang Saku / Kiriman'); assert.strictEqual(t.w.document.activeElement.id, 'cat-q');
+  type('<b>zz'); assert.ok(/Gak ada kategori “<b>zz”/.test(t.view()));
+  t.DB.go('wallet'); t.DB.go('cats'); assert.strictEqual(t.$('#cat-q').value, ''); assert.deepStrictEqual(t.errors, []);
+});
+
 // ---------------------------------------------------------------------------
 // `npm test` splits the tests over 4 processes that run at the same time; `node test/run.js some words` runs only the
 // tests whose name contains those words.
