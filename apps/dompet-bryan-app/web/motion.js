@@ -265,8 +265,10 @@
   // It turns like a ball on a fixed pin: n is where the card's front points, and each bit of finger movement turns n the same way
   // on the screen, whatever the card shows. The middle never moves. (Before, the turn was measured from where the finger went down
   // and the card slid along; past half way it answered sideways moves backwards, and he lost track of its middle.)
-  // Only n is kept, never a roll, so either side is upright when it faces you; edge-on the sides swap: one face, no 3D layers.
-  var press = null, card = null, HALF = 0.78; // half a turn, as a share of the card's width
+  // Only n is kept, never a roll, so either side is upright when it faces you; the sides swap exactly edge-on, when neither can be seen.
+  // In the hand the card has a body: thin slabs behind its face are the edge, and the print stands at different heights above it.
+  // The side that is turned away waits just under the face, so nothing has to be drawn at the moment of the swap.
+  var press = null, card = null, HALF = 0.78, THICK = 6; // half a turn, as a share of the card's width; thickness in px
   function spin(n, x, y, z) { // n turned by the rotation vector (x, y, z), in radians
     var a = Math.hypot(x, y, z); if (a < 1e-9) return n;
     x /= a; y /= a; z /= a;
@@ -295,12 +297,18 @@
   function wear(c) {
     c.el = frontCard(c.id); if (!c.el) return;
     if (c.el.getAnimations) c.el.getAnimations().forEach(function (x) { x.cancel(); });
-    c.el.classList.add('held');
-    c.shine = document.createElement('span'); c.shine.className = 'w-shine'; c.el.appendChild(c.shine);
+    c.el.classList.add('held'); c.body = c.el.querySelector('.w-body'); // the body turns, not the button: the button holds the colours, and changing it restyles everything inside
+    var add = function (cls, to, before) { var s = document.createElement('span'); s.className = cls; to.insertBefore(s, before || null); return s; };
+    c.extra = []; c.b = ''; c.sides = [c.el.querySelector('.w-front'), c.el.querySelector('.w-back')];
+    for (var i = THICK; i > 0; i -= 2) { var e = add('w-edge', c.body, c.body.firstChild); e.style.transform = 'translateZ(' + -i + 'px)'; if (i === THICK) e.classList.add('last'); c.extra.push(e); }
+    c.gloss = add('w-gloss', c.body, c.sides[0]); c.shine = add('w-shine', c.gloss); c.shade = add('w-shade', c.gloss);
+    c.shadow = add('w-shadow', c.el.parentNode, c.el); c.shadow.style.zIndex = c.el.style.zIndex; c.shadow.style.top = c.el.offsetTop + 'px';
+    c.extra.push(c.gloss, c.shadow);
   }
   function drop() {
     var c = card; card = null; if (!c || !c.el) return;
-    c.el.style.transform = ''; c.el.classList.remove('held'); if (c.shine) c.shine.remove();
+    c.body.style.transform = ''; c.el.classList.remove('held');
+    c.extra.forEach(function (x) { x.remove(); }); c.sides.forEach(function (x) { x.style.transform = ''; });
     side(c.el, D.S.flip === c.id);
   }
   function near(from, to, dt, tau) { return from + (to - from) * (1 - Math.exp(-dt / tau)); }
@@ -322,10 +330,14 @@
     c.up = near(c.up, c.held ? 1 : 0, dt, c.held ? 0.07 : 0.12);
     if (!c.held && Math.hypot(d[0], d[1], d[2]) < 0.005 && Math.hypot(c.w[0], c.w[1], c.w[2]) < 0.1 && c.up < 0.01) { drop(); return; }
     var back = c.n[2] < 0, mx = back ? -c.n[0] : c.n[0], my = back ? -c.n[1] : c.n[1], h = Math.hypot(mx, my), s = Math.atan2(h, Math.abs(c.n[2])) * 180 / Math.PI;
-    s -= 4 * Math.pow(s / 90, 4); // edge-on it keeps a visible rim, like a card with some thickness, instead of vanishing
+    var axis = h > 1e-6 ? (-my / h).toFixed(4) + ',' + (mx / h).toFixed(4) : '0,1', high = c.up * Math.max(0, Math.cos(s * Math.PI / 180) - 0.05); // the print sinks into the face as the card turns edge-on
     side(c.el, back);
-    c.el.style.transform = 'perspective(1800px) translateY(' + (-12 * c.up).toFixed(1) + 'px) rotate3d(' + (h > 1e-6 ? (-my / h).toFixed(4) + ',' + (mx / h).toFixed(4) : '0,1') + ',0,' + s.toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
+    c.sides[+back].style.transform = 'translateZ(.5px) scaleZ(' + Math.max(0.01, high).toFixed(2) + ')';
+    if (back !== c.b) { c.b = back; c.sides[+!back].style.transform = 'translateZ(-.5px) scaleZ(.01)'; }
+    c.body.style.transform = 'translateY(' + (-12 * c.up).toFixed(1) + 'px) perspective(1800px) translateZ(' + -THICK / 2 + 'px) rotate3d(' + axis + ',0,' + Math.min(s, 89.4).toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
     c.shine.style.transform = 'translateX(' + ((mx + my) * 75).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, s / 28 + 0.25 * c.up).toFixed(2);
+    c.shade.style.opacity = (0.5 * (1 - Math.cos(s * Math.PI / 180))).toFixed(2);
+    c.shadow.style.transform = 'translateY(' + (20 * c.up).toFixed(1) + 'px) perspective(1800px) rotate3d(' + axis + ',0,' + Math.min(s, 82).toFixed(2) + 'deg)'; c.shadow.style.opacity = c.up.toFixed(2);
     requestAnimationFrame(frame);
   }
   function settle(c, back) {

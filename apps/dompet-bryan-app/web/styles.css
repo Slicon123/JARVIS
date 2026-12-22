@@ -210,7 +210,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .f-bill { --f1: color-mix(in srgb, var(--bc) 68%, #050507); --f2: color-mix(in srgb, var(--bc) 52%, #050507); }
 .f-bill.is-paid { --f1: #3A3B41; --f2: #2C2D32; } /* paid: the colour goes, like a used pass in Apple Wallet */
 .face { background: linear-gradient(118deg, transparent 58%, rgba(0, 0, 0, .13) calc(58% + .5px) 80%, rgba(0, 0, 0, .28) calc(80% + .5px)), linear-gradient(180deg, var(--f1), var(--f2)); }
-.wcard > .face { position: absolute; inset: 0; border-radius: inherit; }
+.w-body, .w-body > .face { position: absolute; inset: 0; border-radius: inherit; }
 .c-tile { width: 34px; height: 34px; border-radius: 10px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .2); }
 .c-tile .ic { width: 20px; height: 20px; }
 .chip-m { display: inline-flex; flex: none; width: 46px; height: 35px; border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #E7C873, #C2963A 50%, #DDB95F); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
@@ -223,13 +223,26 @@ input, select, textarea { font: inherit; color: inherit; }
   box-shadow: 0 -2px 10px rgba(0, 0, 0, .32), 0 6px 16px rgba(0, 0, 0, .16);
   transition: transform .6s var(--bounce); transform-origin: 50% 60%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.wcard:active:not(.tilt) { transform: scale(.975); transition-duration: .12s; transition-timing-function: cubic-bezier(.3, 0, .5, 1); }
+.wcard:active:not(.tilt, .held) { transform: scale(.975); transition-duration: .12s; transition-timing-function: cubic-bezier(.3, 0, .5, 1); }
 .wcard.tilt { transition: transform .12s linear; }
 .wcard[aria-current="true"] { touch-action: pan-y; } /* sideways belongs to the card, up and down still scrolls */
-.wcard.held { transform-origin: 50% 50%; transition: none; will-change: transform; overflow: hidden; box-shadow: 0 22px 44px rgba(0, 0, 0, .34), 0 4px 12px rgba(0, 0, 0, .22); } /* in the hand: it floats above the stack */
+/* in the hand the card has a body (built in motion.js, gone when it lies down): edge slabs, print at different heights, a shadow on the stack */
+.wcard.held { transition: none; box-shadow: none; }
+.held > .w-body { transform-origin: 50% 50% -3px; transform-style: preserve-3d; will-change: transform; }
+.held .w-front, .held .w-back { overflow: visible; transform-style: preserve-3d; will-change: transform; }
+.held .w-top, .held .w-bot, .held .wb-name, .held .wb-l { transform: translateZ(9px); }
+.held .w-mid, .held .wb-foot { transform: translateZ(13px); }
+.held .w-bal { transform: translateZ(17px); }
+.held .wb-sig { transform: translateZ(6px); }
+.w-edge { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--f1) 87%, #fff); }
+.w-edge.last { background: var(--f2); box-shadow: 0 -2px 10px rgba(0, 0, 0, .32), 0 6px 16px rgba(0, 0, 0, .16); }
+.w-gloss { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.w-shade { position: absolute; inset: 0; background: #000; opacity: 0; will-change: opacity; }
+.w-shadow { position: absolute; left: 14px; right: 14px; height: calc(var(--cw) / 1.586); border-radius: var(--r-card); background: rgba(0, 0, 0, .34); box-shadow: 0 0 34px 8px rgba(0, 0, 0, .34); opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .w-shine { position: absolute; inset: 0 -30%; z-index: 2; pointer-events: none; will-change: transform, opacity; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .26) 50%, transparent 62%); }
 #view.enter .wcard:not(.add) { animation: deal .46s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 25ms + 90ms); }
 @keyframes deal { from { transform: translateY(28px); } }
+.w-front { position: absolute; inset: 0; }
 .wcard .w-top { position: absolute; left: 20px; right: 20px; top: 0; height: var(--peek); display: flex; align-items: center; gap: 12px; z-index: 1; }
 .wcard .w-name { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wcard .w-val { flex: none; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
@@ -243,8 +256,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .wcard .w-neg { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, .94); color: #B3261E; padding: 4px 9px; border-radius: 999px; }
 /* the back of the front card. The signature panel is the card's own colour made lighter, with fine rings (a cream panel looked stuck on) */
 .w-back { display: none; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
-.wcard.flip > .w-back { display: block; }
-.wcard.flip > .w-top, .wcard.flip > .w-mid, .wcard.flip > .w-bal, .wcard.flip > .w-bot { display: none; }
+.wcard.flip .w-back, .wcard.held .w-back { display: block; }
+.wcard.flip:not(.held) .w-front { display: none; }
 .wb-name { position: absolute; left: 22px; right: 22px; top: 8.5%; display: flex; align-items: center; gap: 12px; }
 .wb-name b { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb-name .ic { width: 26px; height: 26px; }
@@ -642,7 +655,7 @@ select.input { appearance: none; padding-right: 40px; background-image: none; }
 .chip:active > span { transform: scale(.94); transition-duration: .1s; transition-timing-function: cubic-bezier(.3, 0, .5, 1); }
 @media (hover: hover) and (pointer: fine) {
   :is(.pill-row, .tx, .card.rows .tx):hover { background-color: color-mix(in srgb, var(--ink) 3%, var(--card)); }
-  .wcard:hover:not(.tilt) { transform: translateY(-3px); }
+  .wcard:hover:not(.tilt, .held) { transform: translateY(-3px); }
   .dock-b:hover { transform: scale(1.05); }
 }
 /* segmented control: one thumb slides under the labels */

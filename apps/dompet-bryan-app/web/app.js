@@ -502,10 +502,9 @@
       var b = S.bal[w.id] || 0, front = i === order.length - 1, last = front ? walletTx(w.id)[0] : null;
       var back = front ? walletBack(w, b) : null, turned = front && S.flip === w.id, said = esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b));
       return '<button class="wcard f-' + esc(w.color || 'biru') + (turned ? ' flip' : '') + '" data-act="wsel" data-id="' + esc(w.id) + '" style="--i:' + i + ';z-index:' + (i + 1) + '" aria-label="' + (turned ? back.said : said) + '"' + (front ? ' data-other="' + (turned ? said : back.said) + '"' : '') + (front ? ' aria-current="true"' : '') + '>' +
-        '<span class="face"></span>' +
-        '<span class="w-top"><span class="c-tile">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
+        '<span class="w-body"><span class="face"></span><span class="w-front"><span class="w-top"><span class="c-tile">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
         (front ? '<span class="w-mid">' + CHIP + icon('nfc') + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '') + '</span><span class="w-bal num">' + M(b) + '</span>' +
-          '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' + back.html : '') + '</button>';
+          '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' : '') + '</span>' + (front ? back.html : '') + '</span></button>';
     }).join('');
     html += dueTop + '<div class="wstack" style="--n:' + Math.max(0, order.length - 1) + '">' + cards + '</div>';
     var w = S.meta.wallets[S.wsel];
