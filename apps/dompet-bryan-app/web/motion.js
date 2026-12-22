@@ -31,21 +31,26 @@
     if (el.classList.contains('tx')) return el.dataset.id ? 't:' + el.dataset.id : null;
     return null;
   }
+  function seen(o) { // a card still opening or closing: what counts is the height he sees
+    if (!o.el._cut) return o;
+    var cut = /inset\(\S+px \S+px ([\d.]+)px/.exec(getComputedStyle(o.el).clipPath), x = o.el.querySelector('.bill-x, .sum-b');
+    if (cut) o.h -= +cut[1];
+    if (x) o.fade = +getComputedStyle(x).opacity;
+    return o;
+  }
   function measure(view) {
     var out = {}, n = 0, vh = window.innerHeight || 800;
     Array.prototype.forEach.call(view.querySelectorAll(DEEP), function (el) {
       var k = deepKey(el); if (!k || out[k]) return;
       var r = el.getBoundingClientRect();
-      var cut = el._cut ? /inset\(\S+px \S+px ([\d.]+)px/.exec(getComputedStyle(el).clipPath) : null; // still opening or closing: what counts is the height he sees
-      out[k] = { el: el, x: r.left, y: r.top, w: r.width, h: r.height - (cut ? +cut[1] : 0), vis: r.bottom > -40 && r.top < vh + 40 }; n++;
-      if (el._cut) out[k].fade = +getComputedStyle(el.querySelector('.bill-x')).opacity;
+      out[k] = seen({ el: el, x: r.left, y: r.top, w: r.width, h: r.height, vis: r.bottom > -40 && r.top < vh + 40 }); n++;
     });
     // top-level blocks that hold no keyed element move as a whole
     Array.prototype.forEach.call(view.children, function (el, i) {
       if (el.querySelector(DEEP) || el.matches(DEEP)) return;
       var k = 'c:' + el.tagName + '.' + (el.className || '').split(' ')[0] + ':' + i;
       var r = el.getBoundingClientRect();
-      out[k] = { el: el, x: r.left, y: r.top, w: r.width, h: r.height, vis: r.bottom > -40 && r.top < vh + 40, block: true }; n++;
+      out[k] = seen({ el: el, x: r.left, y: r.top, w: r.width, h: r.height, vis: r.bottom > -40 && r.top < vh + 40, block: true }); n++;
     });
     out._n = n;
     return out;
@@ -79,17 +84,30 @@
     if (changed) node.parentNode.replaceChild(frag, node);
   }
 
-  // A bill closes the way it opened: its details stay drawn while the lower edge comes up, together with the cards below it.
+  // A bill or the summary closes the way it opened: its details stay drawn while the lower edge comes up, together with the cards below it.
   // The new layout is already in place (the extra height is taken back by a negative margin), so nothing else moves twice.
   function shut(el, dx, dy, h, b, sp) {
     var rad = getComputedStyle(el).borderTopLeftRadius || '0px', x = el.querySelector('.bill-x');
+    if (!x && (x = b.el.querySelector('.sum-b'))) { x.setAttribute('aria-hidden', 'true'); el.appendChild(x); } // a closed summary has no details of its own: the old ones are lent to it
+    if (!x) return;
     el.classList.add('shut');
-    var full = el.getBoundingClientRect().height; el.style.marginBottom = (h - full) + 'px';
+    var full = el.getBoundingClientRect().height; el.style.marginBottom = (parseFloat(getComputedStyle(el).marginBottom) || 0) + h - full + 'px';
     var go = anim(el, [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', clipPath: 'inset(0 0 ' + Math.max(0, full - b.h) + 'px 0 round ' + rad + ')' }, { transform: 'none', clipPath: 'inset(0 0 ' + (full - h) + 'px 0 round ' + rad + ')' }], { duration: 560, easing: sp, fill: 'forwards' });
-    var fade = null, end = function () { el._cut = false; el.classList.remove('shut'); el.style.marginBottom = ''; [go, fade].forEach(function (q) { if (q) q.cancel(); }); };
+    var fade = null, end = function () { el._cut = false; el.classList.remove('shut'); el.style.marginBottom = ''; [go, fade].forEach(function (q) { if (q) q.cancel(); }); if (x.parentNode === el && x.className === 'sum-b') x.remove(); };
     if (!go) { end(); return; }
     el._cut = true; go.onfinish = end;
     fade = anim(x, [{ opacity: b.fade === undefined ? 1 : b.fade, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+    chevron(el, (b.h - h) / (full - h), 0, sp);
+  }
+  function chevron(el, from, to, sp) { // the summary's arrow turns along
+    var i = el.querySelector('.sum-h > .ic:last-child');
+    if (i) anim(i, [{ transform: 'rotate(' + Math.max(0, Math.min(1, from)) * 180 + 'deg)' }, { transform: 'rotate(' + to * 180 + 'deg)' }], { duration: 560, easing: sp });
+  }
+  // The summary opens or closes: everything below it moves as one piece (rows sit in a card that would otherwise jump ahead of them).
+  function below(el, dh, sp) {
+    var vh = window.innerHeight || 800, l = [];
+    for (var n = el.nextElementSibling; n; n = n.nextElementSibling) { var r = n.getBoundingClientRect(); if (Math.min(r.top, r.top + dh) > vh + 40) break; l.push(n); }
+    l.forEach(function (n) { anim(n, [{ transform: 'translateY(' + dh + 'px)' }, { transform: 'none' }], { duration: 560, easing: sp }); });
   }
 
   var Motion = {
@@ -121,10 +139,15 @@
     },
     after: function (mo) {
       var view = mo.view, before = mo.rects, now = measure(view), sp = ease('spring');
-      var added = 0;
+      var added = 0, box = null;
+      Object.keys(now).forEach(function (k) { if (k !== '_n' && before[k] && now[k].el.classList.contains('sumbox') && Math.abs(before[k].h - now[k].h) >= 1) box = { el: now[k].el, dh: before[k].h - now[k].h }; });
+      // unless a bill is opening or closing at the same moment: then each card finds its own way
+      var whole = box && !Object.keys(now).some(function (k) { return k.charAt(0) === 'b' && before[k] && Math.abs(before[k].h - now[k].h) >= 1; });
+      if (whole) below(box.el, box.dh, sp);
       Object.keys(now).forEach(function (k) {
         if (k === '_n') return;
-        var a = now[k], b = before[k], el = a.el;
+        var a = now[k], b = before[k], el = a.el, sum = box && box.el === el;
+        if (whole && !sum && box.el.compareDocumentPosition(el) & 4) return; // moves with everything below the summary
         if (!b) {
           // something new appeared among things that were already there
           if (before._n > 0 && !a.block && a.vis) anim(el, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: ease('bounce'), delay: Math.min(added++, 6) * 40, fill: 'backwards' });
@@ -133,7 +156,7 @@
         var dx = b.x - a.x, dy = b.y - a.y, dh = b.h - a.h;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dh) < 1) return;
         if (!a.vis && !b.vis) return;
-        if (dh > 1 && k.charAt(0) === 'b') { shut(el, dx, dy, a.h, b, sp); return; }
+        if (dh > 1 && (sum || k.charAt(0) === 'b')) { shut(el, dx, dy, a.h, b, sp); return; }
         var t0 = 'translate(' + dx + 'px,' + dy + 'px)';
         var kf;
         if (k.charAt(0) === 'w' && dy < -40 && el.getAttribute('aria-current') === 'true') {
@@ -150,7 +173,8 @@
           kf[1].clipPath = 'inset(0 0 0 0 round ' + rad + ')';
         }
         var go = anim(el, kf, { duration: 560, easing: sp });
-        if (go && kf[0].clipPath && k.charAt(0) === 'b') { el._cut = true; go.onfinish = function () { el._cut = false; }; }
+        if (sum && dh < -1) { var top = el.firstElementChild.offsetHeight; chevron(el, (b.h - top) / (a.h - top), 1, sp); }
+        if (go && kf[0].clipPath && (sum || k.charAt(0) === 'b')) { el._cut = true; go.onfinish = function () { el._cut = false; }; }
       });
       var nr = rolls(view);
       Object.keys(nr).forEach(function (k) {
