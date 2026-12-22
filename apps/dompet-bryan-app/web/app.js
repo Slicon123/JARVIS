@@ -86,6 +86,8 @@
   // behind: a tile, a bill, a picked chip. .l = a line for handles. Keys match the stored icon names (piggy = a safe).
   // Keep it grown-up: no fat round shapes, no cute motifs (Bryan, 22 Dec 2026).
   var CAT_GLYPH = {
+    landmark: '<path d="M12 2.5 21.5 7.3v2.1h-19V7.3Z"/><path d="M4.5 11h2.2v6H4.5ZM8.8 11H11v6H8.8ZM13 11h2.2v6H13ZM17.3 11h2.2v6h-2.2Z"/><path d="M2.5 18.6h19v2.4h-19Z"/>',
+    banknote: '<path d="M2 6h20v12H2ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM4.6 11.2v1.6h1.8v-1.6ZM17.6 11.2v1.6h1.8v-1.6Z"/>',
     utensils: '<path d="M5 2.5v6.3a3.2 3.2 0 0 0 2.3 3.1v9.6h1.9v-9.6a3.2 3.2 0 0 0 2.3-3.1V2.5h-1.3V8H8.9V2.5H7.6V8H6.3V2.5Z"/><path d="M18.8 2.5c-2.7.9-4.3 4-4.3 7.6v3.3h2.4v8.1h1.9Z"/>',
     coffee: '<path d="M4 6h13v6.8a5.2 5.2 0 0 1-5.2 5.2H9.2A5.2 5.2 0 0 1 4 12.8Z"/><path d="M3 19.7h15v1.4h-15Z"/><path class="l" d="M17 8.2h1.2a2.6 2.6 0 0 1 0 5.2h-1.6"/>',
     bus: '<path d="M6 3h12a2 2 0 0 1 2 2v13h-1.3v2.4h-2.6V18H7.9v2.4H5.3V18H4V5a2 2 0 0 1 2-2ZM6 6.2v5.6h12V6.2ZM6.1 14.9a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0ZM15.7 14.9a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0Z"/><path d="M1.6 7.4h1.1v3.6h-1.1Z"/><path d="M21.3 7.4h1.1v3.6h-1.1Z"/>',
@@ -462,7 +464,7 @@
       var b = S.bal[w.id] || 0, front = i === order.length - 1, last = front ? walletTx(w.id)[0] : null;
       return '<button class="wcard f-' + esc(w.color || 'biru') + '" data-act="wsel" data-id="' + esc(w.id) + '" style="--i:' + i + ';z-index:' + (i + 1) + '" aria-label="' + esc(w.name) + ', ' + L('saldo ', 'balance ') + (S.hide ? L('disembunyikan', 'hidden') : rp(b)) + '"' + (front ? ' aria-current="true"' : '') + '>' +
         '<span class="face"></span>' +
-        '<span class="w-top"><span class="c-tile">' + icon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
+        '<span class="w-top"><span class="c-tile">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><span class="w-name">' + esc(w.name) + '</span>' + (front ? '' : '<span class="w-val num">' + M(b) + '</span>') + '</span>' +
         (front ? '<span class="w-mid">' + CHIP + icon('nfc') + (b < 0 ? '<span class="w-neg">' + icon('alert', 'sm') + L('Minus', 'Below 0') + '</span>' : '') + '</span><span class="w-bal num">' + M(b) + '</span>' +
           '<span class="w-bot"><span class="w-last">' + (last ? '<small>' + L('Terakhir dipakai', 'Last used') + '</small>' + dayHead(last.date) : '') + '</span><span class="w-type">' + cardType(w.kind) + '</span></span>' : '') + '</button>';
     }).join('');
@@ -489,7 +491,7 @@
   function reminders() {
     var td = today(), out = [];
     C.dueRecurring(S.meta.recurring, td).slice(0, 2).forEach(function (r) {
-      out.push('<div class="banner">' + icon('calclock') + '<div class="grow"><p><b>' + esc(r.note || L('Tagihan', 'Bill')) + '</b> · <span class="num">' + M(r.amount) + '</span></p><p class="ink2" style="font-size:14px">' + (r.dueDate < td ? L('Telat sejak ', 'Overdue since ') : L('Jatuh tempo ', 'Due ')) + C.dayLabel(r.dueDate) + ' · ' + esc(wname(r.wallet)) + '</p>' +
+      out.push('<div class="banner due"><div class="grow"><div class="due-h"><span class="tile">' + catIcon(cat(r.category).icon) + '</span><span class="tx-main"><span class="due-t">' + esc(r.note || L('Tagihan', 'Bill')) + '</span><span class="due-s' + (r.dueDate < td ? ' out-t' : '') + '">' + (r.dueDate < td ? L('Telat sejak ', 'Overdue since ') + dm(r.dueDate) : r.dueDate === td ? L('Jatuh tempo hari ini', 'Due today') : L('Jatuh tempo ', 'Due ') + dm(r.dueDate)) + '</span></span><b class="num">' + M(r.amount) + '</b></div>' +
         '<div class="acts"><button class="btn sm" data-act="bill-pay" data-id="' + esc(r.id) + '">' + icon('check', 'sm') + L('Tandai lunas', 'Mark as paid') + '</button><button class="btn sm soft" data-act="rec-skip" data-id="' + esc(r.id) + '">' + L('Lewati', 'Skip') + '</button></div></div></div>');
     });
     walletsList().filter(function (w) { return (S.bal[w.id] || 0) < 0; }).forEach(function (w) {
@@ -810,7 +812,7 @@
   function viewWallets() {
     var all = walletsList(true);
     return header(L('Kelola wallet', 'Wallets'), { back: true }) + '<div class="rows">' + all.map(function (w, i) {
-      return '<div class="li"' + (w.archived ? ' style="opacity:.55"' : '') + '><span class="tile" style="--c:var(--s1)">' + icon((WK[w.kind] || WK.lainnya)[1]) + '</span><button class="grow" style="text-align:left" data-act="wallet-edit" data-id="' + esc(w.id) + '"><div class="li-t">' + esc(w.name) + '</div><div class="li-s num">' + (w.archived ? L('Diarsipkan · ', 'Archived · ') : '') + M(S.bal[w.id] || 0) + '</div></button>' +
+      return '<div class="li"' + (w.archived ? ' style="opacity:.55"' : '') + '><span class="tile" style="--c:var(--s1)">' + catIcon((WK[w.kind] || WK.lainnya)[1]) + '</span><button class="grow" style="text-align:left" data-act="wallet-edit" data-id="' + esc(w.id) + '"><div class="li-t">' + esc(w.name) + '</div><div class="li-s num">' + (w.archived ? L('Diarsipkan · ', 'Archived · ') : '') + M(S.bal[w.id] || 0) + '</div></button>' +
         (w.archived ? '<button class="btn sm soft" data-act="wallet-unarchive" data-id="' + esc(w.id) + '">' + L('Pulihkan', 'Restore') + '</button>' : '<button class="cap-btn" data-act="wallet-move" data-id="' + esc(w.id) + '" data-v="-1" aria-label="' + L('Naikkan', 'Move up') + '"' + (i === 0 ? ' disabled' : '') + '>' + icon('chevu') + '</button><button class="cap-btn" data-act="wallet-move" data-id="' + esc(w.id) + '" data-v="1" aria-label="' + L('Turunkan', 'Move down') + '">' + icon('chevd') + '</button>') + '</div>';
     }).join('') + '</div><p class="hint" style="margin:12px 6px">' + L('Wallet paling bawah tampil paling depan di tumpukan kartu.', 'The last wallet sits in front of the card stack.') + '</p>';
   }

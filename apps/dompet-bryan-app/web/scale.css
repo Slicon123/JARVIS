@@ -114,6 +114,9 @@ body { font-size: 16px; }
 .bar { border-radius: 8px; }
 .bar i { border-radius: 8px; }
 .banner { border-radius: var(--r-row); }
+.due-t { font-size: 18px; }
+.due-s { font-size: 14px; }
+.due-h > b { font-size: 18px; }
 .cap-card .raw { font-size: 14px; border-radius: 14px; }
 .cap-card .acts .btn { font-size: 16px; }
 .status-l { font-size: 14px; border-radius: 999px; }

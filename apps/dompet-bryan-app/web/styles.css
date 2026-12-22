@@ -55,7 +55,7 @@ input, select, textarea { font: inherit; color: inherit; }
    Clean, no colour: always the ink colour on a flat neutral tile (Bryan, 17 and 22 Dec 2026); category colour stays in the charts only */
 .ic.cg { color: var(--ink); fill: currentColor; fill-rule: evenodd; stroke-width: .4; }
 .ic.cg .l { fill: none; stroke-width: 1.7; stroke-linecap: butt; stroke-linejoin: miter; }
-.iconpick input:checked + span .ic.cg { color: inherit; }
+.iconpick input:checked + span .ic.cg, .chip > span > .ic.cg, .c-tile .ic.cg { color: inherit; }
 .tile .ic.cg { width: 26px; height: 26px; }
 .iconpick .ic.cg { width: 25px; height: 25px; }
 .chip .dot .ic.cg { width: 20px; height: 20px; }
@@ -458,6 +458,12 @@ select.input { appearance: none; padding-right: 40px; background-image: none; }
 .banner > .ic { margin-top: 2px; color: var(--blue); }
 .banner.warn > .ic { color: var(--red); }
 .banner p { margin: 0; }
+.due-h { display: flex; align-items: center; gap: 14px; }
+.due-t { display: block; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due-s { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.due-s.out-t { color: var(--red); }
+.due-h > b { flex: none; font-size: 18px; font-weight: 600; }
+.banner.due .acts { display: grid; grid-template-columns: 1.6fr 1fr; margin-top: 14px; }
 .banner .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .cap-card { padding: 16px 18px; }
 .cap-card + .cap-card { border-top: 1px solid var(--line); }
