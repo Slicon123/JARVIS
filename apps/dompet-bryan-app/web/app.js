@@ -118,7 +118,13 @@
   // ================= language + constants =================
   function L(id, en) { return S.lang === 'en' ? en : id; }
   var WK = { cash: [['Cash', 'Cash'], 'banknote'], bank: [['Bank', 'Bank'], 'landmark'], ewallet: [['E-wallet', 'E-wallet'], 'smartphone'], tabungan: [['Tabungan', 'Savings'], 'piggy'], lainnya: [['Lainnya', 'Other'], 'wallet'] };
-  var WC = [['merah', 'Merah tua', 'Deep red'], ['biru', 'Biru malam', 'Night blue'], ['oranye', 'Oranye tua', 'Deep orange'], ['grafit', 'Grafit', 'Graphite'], ['hijau', 'Hijau', 'Green'], ['teal', 'Tosca', 'Teal'], ['ungu', 'Ungu', 'Purple'], ['pink', 'Pink', 'Pink']];
+  // wallet colours, in rainbow order for the picker; every one is dark enough for white text (a test checks it)
+  var WC = [['merah', 'Merah tua', 'Deep red'], ['marun', 'Marun', 'Maroon'], ['cabai', 'Merah cabai', 'Chili red'], ['oranye', 'Oranye tua', 'Deep orange'], ['cokelat', 'Cokelat', 'Brown'], ['emas', 'Emas tua', 'Old gold'],
+    ['zaitun', 'Zaitun', 'Olive'], ['daun', 'Hijau daun', 'Leaf green'], ['hijau', 'Hijau', 'Green'], ['botol', 'Hijau botol', 'Bottle green'], ['teal', 'Tosca', 'Teal'], ['laut', 'Biru laut', 'Ocean'],
+    ['langit', 'Biru langit', 'Sky blue'], ['royal', 'Biru royal', 'Royal blue'], ['biru', 'Biru malam', 'Night blue'], ['dongker', 'Dongker', 'Navy'], ['ungu', 'Ungu', 'Purple'], ['lavender', 'Lavender', 'Lavender'],
+    ['terong', 'Terong', 'Eggplant'], ['magenta', 'Magenta', 'Magenta'], ['pink', 'Pink', 'Pink'], ['abu', 'Abu-abu', 'Grey'], ['grafit', 'Grafit', 'Graphite'], ['hitam', 'Hitam', 'Black']];
+  // a new wallet starts with the first of these no other wallet has: far apart from each other, so the stack stays easy to read
+  var WC_NEW = ['biru', 'hijau', 'oranye', 'ungu', 'teal', 'pink', 'merah', 'grafit', 'langit', 'daun', 'cokelat', 'magenta'];
   var SLOT_HEX = ['#8E8E96', '#3D74D4', '#E07043', '#3AA58F', '#E2A232', '#DB7EA2', '#3A8A2C', '#5A47C8', '#D2504C'];
   var BILL_HEX = ['#3FA27A', '#D73E3E', '#4CB463', '#2F5FC7', '#1C2A8C', '#E23B46', '#3B6EA8', '#4AA3DE', '#2D4B9A', '#D27C5E', '#3349C8', '#8E5BD0', '#E08A2E', '#2E2E33'];
   // colours a bill may get by itself: no reds and no brick, because red means late. They can still be picked by hand.
@@ -745,6 +751,10 @@
     saveMeta('recurring', id, x);
   }
   function dueBills() { return C.dueRecurring(S.meta.recurring, today(), S.txs); }
+  function nextWalletColor() {
+    var ws = walletsList(true), used = ws.map(function (w) { return w.color; });
+    return WC_NEW.concat(WC.map(function (c) { return c[0]; })).filter(function (c) { return used.indexOf(c) < 0; })[0] || WC_NEW[ws.length % WC_NEW.length];
+  }
   function billStatus(b) {
     if (b.paid) return [L('Lunas', 'Paid'), 'paid', 'check'];
     if (b.skip) return [L('Dilewati', 'Skipped'), 'paid', ''];
@@ -1040,7 +1050,7 @@
   window.DB = {
     C: C, PC: PC, S: S, LS: LS, store: store, NATIVE: NATIVE, Plugins: Plugins,
     icon: icon, catIcon: catIcon, L: L, esc: esc, today: today, thisYM: thisYM, cvar: cvar, errEl: errEl, opt: opt, selectHtml: selectHtml, segHtml: segHtml, optional: optional,
-    rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
+    rp: rp, rpS: rpS, M: M, MS: MS, WK: WK, WC: WC, nextWalletColor: nextWalletColor, SLOT_HEX: SLOT_HEX, BILL_HEX: BILL_HEX, CAT_ICONS: CAT_ICONS, SUGGEST: SUGGEST, DEF_CATS: DEF_CATS, SOURCES: SOURCES,
     rebuild: rebuild, render: render, renderDock: renderDock, go: go, applyTheme: applyTheme, walletsList: walletsList, catsList: catsList, liveList: liveList, cat: cat, catName: catName, wname: wname, kindLabel: kindLabel,
     settings: settings, autoCfg: autoCfg, saveTx: saveTx, patchTx: patchTx, saveMeta: saveMeta, saveSettings: saveSettings, saveAuto: saveAuto,
     txRow: txRow, srcWallet: srcWallet, srcOn: srcOn, srcLabel: srcLabel, capTx: capTx, capReady: capReady, guessCat: guessCat, pendingCaps: pendingCaps, billsIn: billsIn, saveBill: saveBill, dueBills: dueBills, dayHead: dayHead, dm: dm, txMeta: txMeta, catBlocks: catBlocks, billColor: billColor, nextBillColor: nextBillColor, monogram: monogram, budgetRows: budgetRows

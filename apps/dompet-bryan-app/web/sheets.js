@@ -264,7 +264,7 @@
 
   // ================= wallet sheet =================
   function walletFields(w, isNew) {
-    var count = D.walletsList(true).length, color = w.color || D.WC[count % D.WC.length][0];
+    var color = w.color || D.nextWalletColor();
     return (isNew ? '<div class="field"><span class="lbl">' + L('Pilihan cepat', 'Quick picks') + '</span><div class="chips">' + D.SUGGEST.map(function (s, i) { return '<button type="button" class="btn sm soft" data-act="w-suggest" data-v="' + i + '">' + esc(s[0]) + '</button>'; }).join('') + '</div></div>' : '') +
       '<div class="field"><label for="w-name">' + L('Nama wallet', 'Wallet name') + '</label><input class="input" id="w-name" name="name" maxlength="30" autocomplete="off" value="' + esc(w.name || '') + '" placeholder="Cash, BCA, GoPay">' + D.errEl('w-name') + '</div>' +
       '<div class="field"><span class="lbl">' + L('Jenis', 'Type') + '</span><div class="chips">' + Object.keys(D.WK).map(function (k) { return '<label class="chip"><input type="radio" name="kind" value="' + k + '"' + ((w.kind || 'cash') === k ? ' checked' : '') + '><span>' + D.catIcon(D.WK[k][1], 'sm') + D.kindLabel(k) + '</span></label>'; }).join('') + '</div></div>' +

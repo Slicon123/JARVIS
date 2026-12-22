@@ -40,11 +40,16 @@ function getAll(table, order) {
   return page(0);
 }
 
+// the artifact only knows Montra's first eight card colours: newer ones go over as the nearest of those
+var NEAR = { marun: 'merah', cabai: 'merah', cokelat: 'oranye', emas: 'oranye', zaitun: 'hijau', daun: 'hijau', botol: 'hijau', laut: 'teal', langit: 'biru', royal: 'biru', dongker: 'biru', lavender: 'ungu', terong: 'ungu', magenta: 'pink', abu: 'grafit', hitam: 'grafit' };
+function oldColors(ws) { for (var id in ws) if (ws[id] && NEAR[ws[id].color]) ws[id].color = NEAR[ws[id].color]; }
+
 Promise.all([getAll('meta', 'key.asc'), getAll('tx', 'id.asc')]).then(function (res) {
   var docs = {}, lastU = 0;
   res[0].forEach(function (row) {
     if (row.key === 'settings') return; // phone-only settings (language, capture) stay on the phone
     if (since && !(+row.updated_at > since)) return;
+    if (row.key === 'wallets') oldColors(row.data);
     docs['meta/' + row.key] = { list: row.data || {} }; // the artifact keeps each meta list under `list`
     lastU = Math.max(lastU, +row.updated_at || 0);
   });

@@ -607,6 +607,19 @@ test('searching Kategori filters as you type, survives a redraw and is empty on 
   t.DB.go('wallet'); t.DB.go('cats'); assert.strictEqual(t.$('#cat-q').value, ''); assert.deepStrictEqual(t.errors, []);
 });
 
+test('all 24 wallet colours carry white text, look different, and a new wallet gets an unused one', async () => {
+  const t = await at('2026-11-10'), css = fs.readFileSync(path.join(WEB, 'styles.css'), 'utf8'), keys = t.DB.WC.map((c) => c[0]);
+  assert.strictEqual(new Set(keys).size, 24);
+  const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lab = (h) => { const [r, g, b] = rgb(h).map(lin), f = (x) => x > 0.008856 ? Math.cbrt(x) : 7.787 * x + 16 / 116, X = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), Y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), Z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+  const top = keys.map((k) => { const m = new RegExp('\\.f-' + k + ' \\{ --f1: (#[0-9A-F]{6}); --f2: (#[0-9A-F]{6}); \\}').exec(css); assert.ok(m, 'no card colour for ' + k); return m[1]; });
+  top.forEach((h, i) => { const [r, g, b] = rgb(h).map(lin), c = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05); assert.ok(c >= 4.5, keys[i] + ' white text ' + c.toFixed(2)); });
+  const near = []; top.forEach((h, i) => top.slice(0, i).forEach((o, j) => { const a = lab(h), b = lab(o), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d < 11) near.push(keys[i] + '/' + keys[j] + ' ' + d.toFixed(1)); }));
+  assert.strictEqual(near.join(), '');
+  for (let i = 0; i < 6; i++) { const used = t.DB.walletsList(true).map((w) => w.color), c = t.DB.nextWalletColor(); assert.ok(!used.includes(c)); t.DB.saveMeta('wallets', 'x' + i, { name: 'X' + i, kind: 'cash', color: c, initial: 0, order: i, archived: false }); }
+  t.DBX.ACT['wallet-new'](); await sleep(5); assert.strictEqual(t.$$('input[name="color"]').length, 24); assert.strictEqual(t.$$('input[name="color"]:checked').length, 1);
+});
+
 // ---------------------------------------------------------------------------
 // `npm test` splits the tests over 4 processes that run at the same time; `node test/run.js some words` runs only the
 // tests whose name contains those words.
