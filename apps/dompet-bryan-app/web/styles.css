@@ -418,6 +418,7 @@ input, select, textarea { font: inherit; color: inherit; }
   animation: menuIn .5s var(--bounce) backwards; transform-origin: right bottom;
 }
 #menu.m-main .menu-i { transform-origin: left bottom; }
+#menu.still .menu-i { animation: none; } /* new content in an open menu */
 #menu.out .menu-i { animation: menuOut .17s cubic-bezier(.4, 0, 1, 1) both; animation-delay: 0s !important; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(22px) scale(.6); } }
 @keyframes menuOut { to { opacity: 0; transform: translateY(12px) scale(.82); } }

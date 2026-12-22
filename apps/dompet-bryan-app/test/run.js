@@ -459,6 +459,14 @@ test('a deleted debt comes back whole from Baru dihapus, and the filled form sur
   assert.ok(/belum selesai/.test(u.$('#toast').textContent)); u.click('#toast [data-act="toast-act"]'); await sleep(5); assert.strictEqual(u.$('#t-amt').textContent, '35.000');
   assert.deepStrictEqual(t.errors.concat(u.errors), []);
 });
+test('a redraw while the More menu is open leaves the menu alone', async () => {
+  const t = await at('2026-11-10'), menu = t.$('#menu'), more = () => t.click('#dock [data-act="menu"]');
+  more(); await sleep(5); const first = menu.firstElementChild; assert.ok(first && !menu.hidden && !menu.classList.contains('still'));
+  t.DB.render(); t.DB.S.sumOpen = !t.DB.S.sumOpen; t.DB.render(); t.DB.renderDock(); assert.strictEqual(menu.firstElementChild, first, 'same buttons, so no second entrance');
+  t.DB.S.caps = [{ id: 'c1', status: 'pending', amount: 1000, at: Date.now() }]; t.DB.renderDock(); assert.ok(menu.querySelector('.cnt') && menu.classList.contains('still'), 'news comes in without the entrance');
+  t.DB.S.caps = []; more(); assert.ok(!t.DB.S.menu); more(); assert.ok(!menu.classList.contains('still') && !menu.classList.contains('out'), 'opened again it plays its entrance');
+  t.click('#menu [data-v="settings"]'); assert.strictEqual(t.DB.S.page, 'settings'); assert.deepStrictEqual(t.errors, []);
+});
 test('an unfinished entry is offered once, and never after he emptied or closed the form', async () => {
   const store = (t) => { const s = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); s[k] = t.w.localStorage.getItem(k); } return s; };
   const again = async (t) => { const u = boot({ day: '2026-11-10', storage: store(t) }); await sleep(20); return u; }, asks = (u) => /belum selesai/.test(u.$('#toast').textContent);

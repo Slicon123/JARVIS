@@ -323,6 +323,7 @@
     var n = m[0] === 'bills' ? dueBills().length : 0; // bills due today or late: the badge shows it from every page
     return '<button class="dock-b' + (S.page === m[0] ? ' cur' : '') + '" data-act="go" data-v="' + m[0] + '" aria-label="' + L(m[2][0], m[2][1]) + (n ? ', ' + L(n + ' jatuh tempo', n + ' due') : '') + '"' + (S.page === m[0] ? ' aria-current="page"' : '') + '>' + dockIn(icon(m[1]) + (n && S.page !== m[0] ? '<span class="cnt">' + n + '</span>' : ''), L(m[2][0], m[2][1])) + '</button>';
   }
+  var menuHtml = '';
   function renderDock() {
     var dock = document.getElementById('dock');
     if (!hasData()) { dock.innerHTML = dockHtml = ''; return; }
@@ -341,16 +342,18 @@
       else menu.hidden = true;
       return;
     }
-    menu.classList.remove('out'); menu.className = S.menu === 'main' ? 'm-main' : 'm-more';
+    // already open: a redraw (the first sync does a few right after the start) must not play its entrance again or swap a button under a finger
+    var open = !menu.hidden && !menu.classList.contains('out') && menu.classList.contains(S.menu === 'main' ? 'm-main' : 'm-more');
     var items = S.menu === 'main' ? MAIN : MORE;
     menu.style.right = ''; menu.style.left = '';
     if (S.menu === 'main') { menu.style.left = 'max(16px, calc(50vw - 125px))'; menu.style.right = 'auto'; menu.style.alignItems = 'flex-start'; }
     else menu.style.alignItems = 'flex-end';
-    menu.innerHTML = items.slice().reverse().map(function (m, i) {
+    var mh = items.slice().reverse().map(function (m, i) {
       var badge = m[0] === 'auto' && np ? ' <span class="cnt" style="position:static;min-width:22px;height:22px;border-radius:11px;background:var(--blue);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px">' + np + '</span>' : '';
       var inner = S.menu === 'main' ? '<span class="mi-ic">' + icon(m[1]) + '</span>' + L(m[2][0], m[2][1]) + badge : L(m[2][0], m[2][1]) + badge + '<span class="mi-ic">' + icon(m[1]) + '</span>';
       return '<button class="menu-i' + (S.page === m[0] ? ' cur' : '') + '" role="menuitem" data-act="go" data-v="' + m[0] + '" style="animation-delay:' + ((items.length - 1 - i) * 0.035) + 's' + (S.menu === 'main' ? ';padding:0 20px 0 8px' : '') + '">' + inner + '</button>';
     }).join('');
+    if (!open || mh !== menuHtml) { menu.className = (S.menu === 'main' ? 'm-main' : 'm-more') + (open ? ' still' : ''); menu.innerHTML = menuHtml = mh; }
     menu.hidden = false; scrim.classList.add('on');
   }
 
