@@ -262,10 +262,23 @@
   // ================= wallet card: pick it up and turn it =================
   // Drag the front card sideways or slantwise, or hold it and then move any way at all: it lifts and turns with the finger.
   // Let go and it falls upright on the nearer side; a flick is enough. One loop draws drag, spring and float, so nothing jumps.
-  // The turn is a vector (ax, ay) in degrees from the side it started on: its direction is where the finger went, its length how
-  // far the card has turned. Past 90 the other side is shown, turned back by 180 about the same line, so 180 is always upright,
-  // whichever way it went, and there is one face at a time: no 3D layers are kept.
-  var press = null, card = null, TX = 0.72, TY = 0.55; // half a turn, as a share of the card's width: sideways, up and down
+  // It turns like a ball on a fixed pin: n is where the card's front points, and each bit of finger movement turns n the same way
+  // on the screen, whatever the card shows. The middle never moves. (Before, the turn was measured from where the finger went down
+  // and the card slid along; past half way it answered sideways moves backwards, and he lost track of its middle.)
+  // Only n is kept, never a roll, so either side is upright when it faces you; edge-on the sides swap: one face, no 3D layers.
+  var press = null, card = null, HALF = 0.78; // half a turn, as a share of the card's width
+  function spin(n, x, y, z) { // n turned by the rotation vector (x, y, z), in radians
+    var a = Math.hypot(x, y, z); if (a < 1e-9) return n;
+    x /= a; y /= a; z /= a;
+    var c = Math.cos(a), s = Math.sin(a), d = (x * n[0] + y * n[1] + z * n[2]) * (1 - c);
+    var r = [n[0] * c + (y * n[2] - z * n[1]) * s + x * d, n[1] * c + (z * n[0] - x * n[2]) * s + y * d, n[2] * c + (x * n[1] - y * n[0]) * s + z * d], l = Math.hypot(r[0], r[1], r[2]);
+    return [r[0] / l, r[1] / l, r[2] / l];
+  }
+  function between(a, b) { // the rotation vector that takes a to b the short way
+    var x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], s = Math.hypot(x, y, z);
+    var k = s > 1e-9 ? Math.atan2(s, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / s : 0;
+    return [x * k, y * k, z * k];
+  }
   function frontCard(id) { return Array.prototype.filter.call(document.querySelectorAll('.wstack .wcard'), function (c) { return c.dataset.id === id; })[0]; }
   function side(c, back) {
     if (c.classList.contains('flip') === back) return;
@@ -275,7 +288,7 @@
   function lift(id) { // the card starts to move; it may still be settling from the last time
     if (card && card.id === id) return card;
     if (card) drop();
-    card = { id: id, el: null, base: D.S.flip === id, ax: 0, ay: 0, vx: 0, vy: 0, tx: 0, ty: 0, x: 0, y: 0, up: 0, held: false, gx: 0, gy: 0, t: 0 };
+    card = { id: id, el: null, n: [0, 0, D.S.flip === id ? -1 : 1], to: null, w: [0, 0, 0], up: 0, held: false, t: 0 }; // to: where n is going; w: its speed
     if (!RM && canAnimate) requestAnimationFrame(frame);
     return card;
   }
@@ -290,65 +303,63 @@
     c.el.style.transform = ''; c.el.classList.remove('held'); if (c.shine) c.shine.remove();
     side(c.el, D.S.flip === c.id);
   }
-  function rebase(c) { // measure from the side it shows now, so a turn is never more than half way round
-    var l = Math.hypot(c.ax, c.ay); if (l <= 90) return;
-    c.ax -= c.ax / l * 180; c.ay -= c.ay / l * 180; c.base = !c.base;
-  }
-  function soft(v, max) { return max * (1 - Math.exp(-Math.abs(v) / max)) * (v < 0 ? -1 : 1); }
   function near(from, to, dt, tau) { return from + (to - from) * (1 - Math.exp(-dt / tau)); }
   function frame(t) {
     var c = card; if (!c) return;
     if (!c.el || !c.el.isConnected) wear(c); // a sync may have drawn the page again
     if (!c.el || D.S.wsel !== c.id || D.S.page !== 'wallet') { drop(); return; }
     var dt = c.t ? Math.min(0.034, Math.max(0.001, (t - c.t) / 1000)) : 0.016; c.t = t;
+    var d, i, j;
     if (c.held) {
-      var nx = near(c.ax, c.tx, dt, 0.028), ny = near(c.ay, c.ty, dt, 0.028);
-      c.vx = near(c.vx, (nx - c.ax) / dt, dt, 0.03); c.vy = near(c.vy, (ny - c.ay) / dt, dt, 0.03); c.ax = nx; c.ay = ny;
-    } else for (var i = 0; i < 4; i++) {
-      c.vx += (-150 * (c.ax - c.tx) - 18 * c.vx) * dt / 4; c.vy += (-150 * (c.ay - c.ty) - 18 * c.vy) * dt / 4;
-      c.ax += c.vx * dt / 4; c.ay += c.vy * dt / 4;
+      var f = 1 - Math.exp(-dt / 0.028); d = between(c.n, c.to);
+      for (j = 0; j < 3; j++) c.w[j] = near(c.w[j], d[j] * f / dt, dt, 0.03);
+      c.n = spin(c.n, d[0] * f, d[1] * f, d[2] * f);
+    } else for (i = 0; i < 4; i++) {
+      d = between(c.n, c.to);
+      for (j = 0; j < 3; j++) c.w[j] += (150 * d[j] - 18 * c.w[j]) * dt / 4;
+      c.n = spin(c.n, c.w[0] * dt / 4, c.w[1] * dt / 4, c.w[2] * dt / 4);
     }
     c.up = near(c.up, c.held ? 1 : 0, dt, c.held ? 0.07 : 0.12);
-    c.x = near(c.x, c.held ? soft(c.gx * 0.2, 34) : 0, dt, 0.06); c.y = near(c.y, c.held ? soft(c.gy * 0.24, 34) : 0, dt, 0.06);
-    if (!c.held && Math.hypot(c.ax - c.tx, c.ay - c.ty) < 0.3 && Math.hypot(c.vx, c.vy) < 6 && c.up < 0.01) { drop(); return; }
-    var l = Math.hypot(c.ax, c.ay), k = l > 90 ? 1 - 180 / l : 1, sx = c.ax * k, sy = c.ay * k, s = Math.hypot(sx, sy);
-    side(c.el, l > 90 ? !c.base : c.base);
-    c.el.style.transform = 'perspective(900px) translate3d(' + c.x.toFixed(1) + 'px,' + (c.y - 12 * c.up).toFixed(1) + 'px,0) rotate3d(' + (s ? (-sy / s).toFixed(4) + ',' + (sx / s).toFixed(4) : '0,1') + ',0,' + s.toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
-    c.shine.style.transform = 'translateX(' + ((sx + sy) * 0.95).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, s / 28 + 0.25 * c.up).toFixed(2);
+    if (!c.held && Math.hypot(d[0], d[1], d[2]) < 0.005 && Math.hypot(c.w[0], c.w[1], c.w[2]) < 0.1 && c.up < 0.01) { drop(); return; }
+    var back = c.n[2] < 0, mx = back ? -c.n[0] : c.n[0], my = back ? -c.n[1] : c.n[1], h = Math.hypot(mx, my), s = Math.atan2(h, Math.abs(c.n[2])) * 180 / Math.PI;
+    s -= 4 * Math.pow(s / 90, 4); // edge-on it keeps a visible rim, like a card with some thickness, instead of vanishing
+    side(c.el, back);
+    c.el.style.transform = 'perspective(1800px) translateY(' + (-12 * c.up).toFixed(1) + 'px) rotate3d(' + (h > 1e-6 ? (-my / h).toFixed(4) + ',' + (mx / h).toFixed(4) : '0,1') + ',0,' + s.toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
+    c.shine.style.transform = 'translateX(' + ((mx + my) * 75).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, s / 28 + 0.25 * c.up).toFixed(2);
     requestAnimationFrame(frame);
   }
-  function settle(c, x, y) { // (0, 0) falls back; any other direction carries on to the other side
-    var l = Math.hypot(x, y);
-    c.held = false; c.tx = l ? x / l * 180 : 0; c.ty = l ? y / l * 180 : 0;
-    var back = l ? !c.base : c.base; D.S.flip = back ? c.id : '';
+  function settle(c, back) {
+    c.held = false; c.to = [0, 0, back ? -1 : 1]; D.S.flip = back ? c.id : '';
     if (RM || !canAnimate) { c.el = frontCard(c.id); if (c.el) side(c.el, back); card = null; }
   }
   Motion.flip = function (id) { // a tap, the menu key
     if (!frontCard(id)) return;
-    var c = lift(id), want = D.S.flip !== id; if (c.held) return;
-    rebase(c); if (want === c.base) settle(c, 0, 0); else if (Math.hypot(c.ax, c.ay) > 20) settle(c, c.ax, c.ay); else settle(c, want ? 1 : -1, 0);
+    var c = lift(id), back = D.S.flip !== id; if (c.held) return;
+    if (back ? c.n[2] > 0.99 : c.n[2] < -0.99) c.n = spin(c.n, 0, back ? 0.04 : -0.04, 0); // from flat it has to know which way round
+    settle(c, back);
   };
   function take() { // from here on the finger has the card
     var c = lift(press.card); press.on = true; endTilt();
-    rebase(c); c.held = true; c.vx = c.vy = c.gx = c.gy = 0; // caught in mid-turn it stops right there
-    c.tx = press.ax = c.ax; c.ty = press.ay = c.ay;
+    c.held = true; c.w = [0, 0, 0]; c.to = c.n; press.from = c.n[2] < 0 ? -1 : 1; // caught in mid-turn it stops right there
   }
   function letGo(e) {
     if (!press || (e && e.pointerId !== press.id)) return;
     var p = press; press = null; clearTimeout(p.t);
     if (!p.on || !card || card.id !== p.card) return;
-    var c = card, x = c.tx, y = c.ty, q = p.pts, a = q[0], b = q[q.length - 1], go = Math.hypot(x, y) > 75;
-    var dt = b[0] - a[0], vx = dt > 0 ? (b[1] - a[1]) / dt : 0, vy = dt > 0 ? (b[2] - a[2]) / dt : 0; // the finger's own speed, px per ms
-    if (e && e.timeStamp - b[0] < 60 && Math.hypot(vx, vy) > 0.3 && Math.hypot(b[1] - p.x, b[2] - p.y) > 18) { // a flick: on to the other side, or back where it came from
-      go = Math.hypot(x, y) < 20 || x * vx + y * vy > 0; if (go && Math.hypot(x, y) < 20) { x = vx; y = vy; }
-      var f = Math.min(400, 900 / Math.hypot(vx, vy)); c.vx = vx * f; c.vy = vy * f;
+    var c = card, n = c.to, off = Math.acos(Math.max(-1, Math.min(1, n[2] * p.from))) * 180 / Math.PI, go = off > 75;
+    var q = p.pts, a = q[0], b = q[q.length - 1], dt = b[0] - a[0], vx = dt > 0 ? (b[1] - a[1]) / dt : 0, vy = dt > 0 ? (b[2] - a[2]) / dt : 0, v = Math.hypot(vx, vy); // the finger's own speed, px per ms
+    if (e && e.timeStamp - b[0] < 60 && v > 0.3 && Math.hypot(b[1] - p.x, b[2] - p.y) > 18) { // a flick: on to the other side, or back where it came from
+      go = off < 4 || (n[0] * vx + n[1] * vy) * p.from > 0;
+      var g = Math.min(15, v * 1000 * Math.PI / (p.w * HALF)) / v; c.w = [-vy * g, vx * g, 0];
+      if (go && off < 4) c.n = spin(c.n, -vy / v * 0.05, vx / v * 0.05, 0);
     }
-    if (go && !(e && e.type === 'pointercancel')) settle(c, x, y); else settle(c, 0, 0);
+    if (e && e.type === 'pointercancel') go = false;
+    settle(c, (p.from < 0) !== go);
     if (p.moved || Date.now() - p.at > 450) { eatClick = true; setTimeout(function () { eatClick = false; }, 60); } // that was not a tap
   }
   document.addEventListener('pointerdown', function (e) {
     var c = e.target.closest && e.target.closest('.wstack .wcard[aria-current="true"]'); if (!c || e.button > 0 || press) return;
-    var p = press = { id: e.pointerId, card: c.dataset.id, w: c.offsetWidth || 360, x: e.clientX, y: e.clientY, at: Date.now(), on: false, moved: false, pts: [[e.timeStamp, e.clientX, e.clientY]] };
+    var p = press = { id: e.pointerId, card: c.dataset.id, w: c.offsetWidth || 360, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: Date.now(), on: false, moved: false, pts: [[e.timeStamp, e.clientX, e.clientY]] };
     if (card && card.id === p.card && !card.held) { take(); p.moved = true; return; }
     p.t = setTimeout(function () { if (press === p && !p.on) take(); }, 240);
   });
@@ -359,12 +370,12 @@
     if (!p.on) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       if (Math.abs(dx) < Math.abs(dy) * 0.7) { clearTimeout(p.t); press = null; return; } // scrolling the page, or fanning the cards
-      p.x = e.clientX; p.y = e.clientY; dx = dy = 0; take(); p.moved = true;
+      p.x = p.lx = e.clientX; p.y = p.ly = e.clientY; dx = dy = 0; take(); p.moved = true;
     }
     if (Math.abs(dx) > 6 || Math.abs(dy) > 6) p.moved = true;
-    var x = p.ax + dx / (p.w * TX) * 180, y = p.ay + dy / (p.w * TY) * 180, l = Math.hypot(x, y);
-    if (l > 180) { var m = (180 + 30 * (1 - Math.exp((180 - l) / 60))) / l; x *= m; y *= m; } // past the other side it resists
-    if (card) { card.tx = x; card.ty = y; card.gx = dx; card.gy = dy; }
+    var g = Math.PI / (p.w * HALF);
+    if (card) card.to = spin(card.to, -(e.clientY - p.ly) * g, (e.clientX - p.lx) * g, 0);
+    p.lx = e.clientX; p.ly = e.clientY;
   });
   document.addEventListener('pointerup', letGo);
   document.addEventListener('pointercancel', letGo);

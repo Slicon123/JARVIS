@@ -226,7 +226,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .wcard:active:not(.tilt) { transform: scale(.975); transition-duration: .12s; transition-timing-function: cubic-bezier(.3, 0, .5, 1); }
 .wcard.tilt { transition: transform .12s linear; }
 .wcard[aria-current="true"] { touch-action: pan-y; } /* sideways belongs to the card, up and down still scrolls */
-.wcard.held { transition: none; will-change: transform; overflow: hidden; box-shadow: 0 22px 44px rgba(0, 0, 0, .34), 0 4px 12px rgba(0, 0, 0, .22); } /* in the hand: it floats above the stack */
+.wcard.held { transform-origin: 50% 50%; transition: none; will-change: transform; overflow: hidden; box-shadow: 0 22px 44px rgba(0, 0, 0, .34), 0 4px 12px rgba(0, 0, 0, .22); } /* in the hand: it floats above the stack */
 .w-shine { position: absolute; inset: 0 -30%; z-index: 2; pointer-events: none; will-change: transform, opacity; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .26) 50%, transparent 62%); }
 #view.enter .wcard:not(.add) { animation: deal .46s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 25ms + 90ms); }
 @keyframes deal { from { transform: translateY(28px); } }
