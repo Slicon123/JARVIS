@@ -87,3 +87,4 @@
 - [HyperFrames](reference-hyperframes.md) — audited 18 Dec 2026, clean; test CLI in Animasi\hyperframes-test, telemetry off, no plugin/login; vs animate + Manim verdict
 - [Channel US story](project-channel-us-story.md) — planned 18 Dec 2026: English animated story series (Part 1/2/3) for US viewers, separate from @rupanya.gini; plan in Animasi\channel-us\WORKPLAN.md; separate voice key/accounts, YouTube first, no VPN; genre/name/voice undecided
 - [Cinetic](reference-cinetic.md) — permanent `cinetic-studio` skill since 23 Dec 2026 for app/product promo films (not sekitar, no voiceover); films in Animasi\cinetic\<slug>, worked example in Animasi\cinetic-test; never his real money data
+- [Stack gym app](project-stack-gym-app.md) — private offline Android gym tracker (was IronLog), Expo + GitHub Actions APK; Milestone 1 on his phone 23 Dec 2026, next Milestone 2; read its HANDOVER.md first
