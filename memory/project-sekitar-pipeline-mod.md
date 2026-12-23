@@ -24,3 +24,5 @@ Built 17 Nov 2026 as Bryan's first try of Claude Code mods: a pane listing each 
 
 **Why:** he wanted to learn mods and see the 5-film pipeline at a glance.
 **How to apply:** if the panel stays empty, check the mod is installed in that session first; on another device the skills skip the tool silently.
+
+Detail moved from the index (23 Dec 2026): Desktop panel: film stages + session state + Gemini quota (17 Nov 2026); installed locally from ~/.claude/local-mods (edit there + /reload-plugins); ideas go on it only from their own film chat, never from research; finished films stay until Bryan confirms hapus (18 Nov)

@@ -54,3 +54,5 @@ Files in `Laporan Sinergi\Seragam\Baju Engineer Lapangan\`: `Usulan Baju Enginee
 (`--hanya-paket` = only the Mbak Didi page + vendor pack) (overwrites; move old to
 `_Arsip\` first). Colours, yoke curves (`YOKE_F`/`YOKE_B`), raglan split and texts are constants/`DESIGNS` in the script; it
 imports `buat_seragam.py` and swaps its `insets`/`KICK`/`DESIGNS`, so don't break that file's helpers.
+
+Detail moved from the index (23 Dec 2026): mbak Didi 17 Dec 2026: blue, 2 chest pockets, SSS/flag/K3, "sedikit beda" from the old SSS jacket; her first photo is another company's shirt, never copy; 3 options built 17 Dec (Yoke Lengkung, Bahu Raglan, Biru Polos) after v3 side panels didn't suit him; design 1 redrawn (collar, buttons) + a simple page for Mbak Didi and a vendor tech pack + 1:1 embroidery artwork; no name patch (Bryan confirmed)

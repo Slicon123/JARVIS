@@ -77,3 +77,5 @@ Plus **Tugas Pertama** (also done): watch *The Imitation Game* and write a kesim
 **Google Sites tugas (given 22 October 2026, due 29 October 2026):** see [[project-pti-google-sites-jejak-bryan]].
 
 Related: [[project-uksw-digital-business]], [[feedback-remind-materials-after-class]]
+
+Detail moved from the index (23 Dec 2026): PTI chapters 1 and 3 covered; chapter 2 not uploaded; group TTS/TAS (Excel+Word+PPT) due 12 Nov 2026, advice only (AI banned); kelompok 9 kelas A; Excel final; Word final 3 Nov; PPT final 3 Nov 23.07 (strip " (1)" from the name before zipping)

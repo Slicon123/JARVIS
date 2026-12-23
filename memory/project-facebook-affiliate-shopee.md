@@ -44,3 +44,5 @@ metadata:
 
 **Why:** extra income on a platform that suddenly carries most of his views, without changing how films are made.
 **How to apply:** when he makes the next film, ask whether it has a product that fits; put the tag in at Buat reel. Add these numbers to the sosmed-audit. See [[project-sosmed-audit]] and [[project-konten-edukasi-sekitar]].
+
+Detail moved from the index (23 Dec 2026): linked 13 Nov 2026; tag product only at Buat reel > Tambahkan produk; Facebook 1,36 jt tayangan/30 hari; 5-film test plan, product picks (Deli/Isku tespen); NPWP made 16 Nov 2026 (KLU 47909, check not 47901), Shopee payment form still to fill; first links 17 Nov; Facebook text never says "(link afiliasi)" (18 Nov); product films build the 3D object identical to the linked product, no logo or brand text (18 Nov); picks only from Shopee Affiliate Penawaran Produk, never Tokopedia (22 Nov)

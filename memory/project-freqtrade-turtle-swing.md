@@ -55,3 +55,5 @@ and show him the table.
 **How to apply:** if he changes a rule, change one at a time and warn about overfitting. After any
 config or bat change, restart the robots and check both logs for heartbeat and Telegram errors.
 Ties to [[user-investing-approach]] (fundamentals, bear cases).
+
+Detail moved from the index (23 Dec 2026): crypto swing bot in Trading\freqtrade (16 Nov 2026); only Gate.io reachable; 1% card +179% / 2% card +479% vs hold +1054% (drop 15–20% vs 78%); 2% best in bear test too; both dry-runs live since 16 Nov 13:12, each with its own Telegram bot, auto-start at login; compare ~16 Dec 2026

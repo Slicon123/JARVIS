@@ -29,3 +29,5 @@ emotion-*` bundle on every render, still and look board, and never deleted it (2
 
 **Why:** the stock of ideas and production hours were already known limits; the voice quota is the hard daily cap, and an unplanned 429 mid-film wastes the take budget of the whole day.
 **How to apply:** at session start on a film day, check the clock against the 15.00 anchor and the guard file `~/.claude/sekitar-gemini-usage.json`; start the voice batch only for finished scripts; fill the table in `jadwal.md` ("Permintaan Gemini terpakai") as films finish. Related: [[feedback-say-time-before-long-steps]].
+
+Detail moved from the index (23 Dec 2026): 3 films/day since 16 Dec 2026 (was 5) around Gemini's 10 requests per quota day (reset 15.00 WIB): scripts before 15.00, one voice batch, publish next day; renders queued one at a time via render_queue.py, first ready first; bundles slim + auto-cleaned after disk C filled (18 Nov)

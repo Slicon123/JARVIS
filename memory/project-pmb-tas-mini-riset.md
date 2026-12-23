@@ -114,3 +114,5 @@ transcription (see [[reference-local-transcription]]), rubric/format/APA/EYD che
 invent interview data.
 
 Related: [[project-uksw-digital-business]], [[project-pmb-tugas-badan-usaha]], [[feedback-self-correct-and-verify]]
+
+Detail moved from the index (23 Dec 2026): individual journal on a digital UMKM, real interview + transcript appendix, AI grammar only, docx+pdf via GForm by Fri 11 Dec 2026; Tema 2 Pemasaran Digital; subject switched 30 Nov from D'Kriuk to his sibling's website-dev service (Meta Ads + 10% referral); new 7-question guide; interview answered by WA text 2 Dec (Transkrip Wawancara.md), client names disguised, numbers shown; Bryan sends interview photo + Meta Ads screenshots

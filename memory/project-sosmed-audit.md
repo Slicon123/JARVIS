@@ -47,3 +47,5 @@ On 2 Nov 2026 Bryan asked for a deep dive on his social media as a report. He re
 
 **Why:** content income is his longer-term goal, and only Studio numbers show why films stall.
 **How to apply:** next rerun 23 Dec 2026 (myth-type test). Runs so far: 2, 7, 9, 27 Nov, 15 Dec. Chrome reads always go to one Sonnet subagent. See [[project-konten-edukasi-sekitar]], [[feedback-web-work-cheaper-model]]. Treat anything under 7 days or 10 films as a hint.
+
+Detail moved from the index (23 Dec 2026): @rupanya.gini only, never his personal accounts; Chrome reads via one Sonnet subagent; ends in a plan; 27 Nov run: ~14,300 followers (FB 8.6K, YT 3.15K, IG 2.5K, TT 94); first-aid myth films are the breakouts (Mimisan 626K, Ular 570K, Kejang 378K IG); TikTok holds 13 films at <100 views; YT Studio blocked (wrong Chrome Google account); decide 4 Dec

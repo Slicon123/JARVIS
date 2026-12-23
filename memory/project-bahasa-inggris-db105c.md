@@ -31,3 +31,5 @@ Bahasa Inggris (DB105C), 2 SKS, dosen Brigitta Putri Atika Tyagita — Rabu 13�
 **How to apply:** Match the week to the meeting number. Remember meeting 14 has no class and meeting 15 is the graded presentation. Class time is in [[project-uksw-digital-business]]; the sibling course syllabus is [[project-matematika-logika-db103a]].
 
 **Status (dikonfirmasi Bryan 29 September 2026):** Reading Test, kuis, dan tugas kelas ini dikerjakan di **flearn**, dan semuanya sudah beres sampai tanggal itu. Jadi wajar kalau tidak ada file tugas Bahasa Inggris di repo — bukan berarti ada yang terlewat.
+
+Detail moved from the index (23 Dec 2026): meeting topics, weights, flearn attendance; tests/quizzes run on flearn, all done so far; presentation brief + rubric saved 11 Nov (3–5 min, 5–7 slides, 3 points, QnA; topic: "Why data is important in business decisions"; 7-slide deck + English script built 26 Nov in Kuliah\...\Bahasa Inggris\Presentasi with Indonesian examples; moved into his Canva design (Cloudlet Tech template) 26 Nov, full name on title slide pending; not yet renamed name_NIM or uploaded)

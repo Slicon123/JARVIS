@@ -115,3 +115,5 @@ Related: [[feedback-self-correct-and-verify]]
 - `lastDone` alone no longer counts as proof of payment. It and `next` are still written only so Dompet Bryan keeps working.
 - Checked read-only against his real bills the same day: nothing turned late by the change.
 - `npm test` runs 4 parallel parts; `node test/run.js <words>` runs only tests whose name matches.
+
+Detail moved from the index (23 Dec 2026): expense-tracker artifact + Montra Android app (apps/dompet-bryan-app, Supabase sync, phone is source of truth); never sync demo data with his real keys (16 Dec 2026 incident); Samsung adb: USB debugging + Auto Blocker; how to read spending; Montra→artifact mirror: run tools/mirror.js --since meta/mirror.through before answering spending (17 Dec 2026); Montra category glyphs are its own duotone set; UI tidy-up 19 Dec 2026 = commits "Montra rapi 1–7", scale.css must be regenerated after a size change; bill model + persona fixes shipped as OTA 2026.12.22.1 (22 Dec), six approved ideas as 2026.12.22.2

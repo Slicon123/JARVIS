@@ -24,3 +24,5 @@ Set up 16 Dec 2026 to cut Claude usage on research. Gemini 4 Hydrogen in Google 
 - riset-sekitar, riset-produk, sekitar, hook-shorts, sosmed-audit stay as the fallback.
 
 **Why:** research was eating his Claude usage. **How to apply:** for idea work, prefer this flow; never build an unapproved file; never post. Related: [[project-konten-edukasi-sekitar]], [[feedback-web-work-cheaper-model]], [[feedback-make-affiliate-link]].
+
+Detail moved from the index (23 Dec 2026): since 16 Dec 2026 Gemini (Antigravity) researches into JARVIS/handoff, Claude checks with /cek-inbox, builds with /build-approved; stock of 10 = 5 with product + 5 without, a run fills only the missing kind (handoff/stok.py, 18 Dec), vehicle myths first; Antigravity built-in browser; 18 Dec 2026: trial, Gemini rules lead, /build-approved confirms affiliate links, (handoff) log rows never built by riset-sekitar/ide5
