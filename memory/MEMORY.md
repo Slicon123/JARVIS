@@ -86,3 +86,4 @@
 - [Sculta 3D tool](reference-sculta-3d-tool.md) — headless Rust 3D modeler; rechecked 23 Dec 2026, adds no realism to sekitar films; revisit only for exact CAD geometry
 - [HyperFrames](reference-hyperframes.md) — audited 18 Dec 2026, clean; test CLI in Animasi\hyperframes-test, telemetry off, no plugin/login; vs animate + Manim verdict
 - [Channel US story](project-channel-us-story.md) — planned 18 Dec 2026: English animated story series (Part 1/2/3) for US viewers, separate from @rupanya.gini; plan in Animasi\channel-us\WORKPLAN.md; separate voice key/accounts, YouTube first, no VPN; genre/name/voice undecided
+- [Cinetic](reference-cinetic.md) — launch-film skill, audited + trial install 23 Dec 2026 in Animasi\cinetic-test (not in claude-config); 13 s Montra promo test with invented data; no voiceover, does not replace sekitar; his verdict pending
