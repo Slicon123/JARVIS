@@ -27,6 +27,8 @@ emotion-*` bundle on every render, still and look board, and never deleted it (2
 
 **3 films a day from 16 Dec 2026 (Bryan approved the 15 Dec audit plan, applied the same day):** slots 07.00/13.00/19.00 (a guess, not measured); 1–2 myth-reversal films on first aid, safety or home health with a Kemenkes/PMI/WHO/journal source, 1 variety film, product films max 1 a day, one batch a day. 3 films = 6 Gemini requests, 4 spare for a redo. Written into `jadwal.md` and the `sekitar` and `riset-sekitar` skills (skills are untracked local config). The 23 Dec 2026 audit judges it. See [[project-sosmed-audit]].
 
+**Queue helper `antre.sh` (23 Dec 2026):** `sekitar/antre.sh voice <cmd>` and `antre.sh berat <cmd>` (stills, render, cover) let one process per lock run across all film chats. First used that day with 5 chats at once: no quota race, no overheat, 5 finished films in about 1 h 35 min (17.45 to 19.20). It is not in the `sekitar` skill, so each brief must name it. Not first-come-first-served, so never put a short timeout around it. One 429 still came at the 10th request, so 5 films leave no spare take.
+
 **Why:** the stock of ideas and production hours were already known limits; the voice quota is the hard daily cap, and an unplanned 429 mid-film wastes the take budget of the whole day.
 **How to apply:** at session start on a film day, check the clock against the 15.00 anchor and the guard file `~/.claude/sekitar-gemini-usage.json`; start the voice batch only for finished scripts; fill the table in `jadwal.md` ("Permintaan Gemini terpakai") as films finish. Related: [[feedback-say-time-before-long-steps]].
 
