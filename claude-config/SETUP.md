@@ -15,6 +15,25 @@ On this machine `~/.claude/output-styles`, `~/.claude/commands` and `~/.claude/s
 **directory junctions** pointing here, the same trick [memory/](../memory/) uses — so edits land straight
 in git. `statusline.ps1` needs no link; `settings.json` points at it by absolute path.
 
+## Private skills and their backup
+
+The skills and commands listed in the repo's `.gitignore` are not in this public repo. They are
+backed up to the private GitHub repo `Slicon123/JARVIS-skills` (`synced/` and `agent-reach/`
+are not; their own tools reinstall them). After changing one, from the repo root in Git Bash:
+
+```bash
+bash claude-config/backup-skills.sh "what changed"
+```
+
+It reads the list from `.gitignore`, refuses to push if the backup repo isn't private, and keeps
+its git history in `~/.claude/skills-backup.git`. To restore on a new device, copy the clone's
+`commands/` and `skills/` over `claude-config/`:
+
+```bash
+git clone https://github.com/Slicon123/JARVIS-skills.git ~/JARVIS-skills
+cp -r ~/JARVIS-skills/commands ~/JARVIS-skills/skills claude-config/
+```
+
 ## Setting up a new device
 
 Clone the repo, then link the three directories and set two values in `~/.claude/settings.json`.
