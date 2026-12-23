@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-Web work runs in a subagent with `model: "sonnet"` (Sonnet 5.5), never on the main session's model. That covers WebSearch, WebFetch, page reading, Claude in Chrome (Shopee affiliate links, uploads, sosmed-audit reads), Agent Reach / Tokopedia prices, and yt-dlp title lists. Brief the subagent with exactly what to find or do, and have it return only the facts, URLs and dates. Claude itself still judges and writes the result: idea blocks, scripts, reports.
+Web work runs in a subagent with `model: "sonnet"`, never on the main session's model. That covers WebSearch, WebFetch, page reading, Claude in Chrome (Shopee affiliate links, uploads, sosmed-audit reads), Agent Reach / Tokopedia prices, and yt-dlp title lists. Brief the subagent with exactly what to find or do, and have it return only the facts, URLs and dates. Claude itself still judges and writes the result: idea blocks, scripts, reports.
 
 **Why:** Bryan said on 20 Nov 2026 that opening web pages on the top model burns his usage too fast. He wants this in every session, including film chats started from riset-sekitar.
 

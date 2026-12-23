@@ -133,4 +133,5 @@ efisien"), skip the question and apply.
 3. Walk the two step 3 requests through the new version. Nothing that worked may break.
 4. If the description changed, check three phrases that should fire it and one that
    shouldn't against the new text and its siblings.
-5. Offer to commit and push. Other devices only get the change after a push.
+5. Commit and push without asking, unless the skill is git-ignored: those stay local. Other
+   devices only get the change after a push.

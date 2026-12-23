@@ -15,7 +15,7 @@ him to confirm the steps. Read `handoff/README.md` only if something below is un
 2. **Say the time first**, in one line: a research run takes about 10-25 minutes, an affiliate run
    about 10-20 (internet on). It uses Bryan's Gemini quota, which is separate from Claude's.
 3. **For `komentar` first run** `python handoff/ambil_komentar.py` (about 5 minutes, yt-dlp, no browser, run in background); Gemini then reads that raw file. Quotes are verified by `periksa_hasil.py` against the raw file, so no web check.
-   **Start it:** `python handoff/gemini.py <riset|affiliate>` (add `--model pro` only if he asks).
+   **Start it:** `python handoff/gemini.py <riset|affiliate|komentar|performa>` (add `--model pro` only if he asks).
    Antigravity must be open. If the script says it isn't, tell him to open it once and stop. The
    output has a `conversationId`: keep it.
    For `affiliate`, if `handoff/checked/` and `approved/` have no empty `Affiliate link:` line, say

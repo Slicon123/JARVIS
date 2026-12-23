@@ -5,23 +5,25 @@ Guidance for Claude Code (claude.ai/code) working in this repository.
 ## What this repo is
 
 JARVIS — Bryan's personal Claude Code workspace. Its purpose is the persistent memory
-store in [memory/](memory/), which syncs across his devices via git. No package manager,
-build step, or test tooling.
+store in [memory/](memory/), which syncs across his devices via git. The memory store
+needs no build step; the apps under `apps/` have their own npm tooling and tests.
 
 [claude-config/](claude-config/) holds the assistant's own configuration — the JARVIS output
 style, the `/diagnostics`, `/protocol`, `/briefing`, `/ide5`, `/gemini`, `/cek-inbox` and `/build-approved` commands, the `agent-reach`, `animate`, `file-audit`, `hook-shorts`, `humanizer`, `impeccable`, `kom`, `rea`, `riset-produk`, `riset-sekitar`, `sekitar`, `skill-audit`, `sosmed-audit`, `ui-ux` and `autopost` skills, the `/link` mod,
 and the status line script.
-It syncs by the same junction trick as `memory/`; see
+It is linked by the same junction trick as `memory/`, but only files tracked in git reach other
+devices. The skills and commands listed in `.gitignore` stay on this machine. See
 [claude-config/SETUP.md](claude-config/SETUP.md) before editing anything in it, especially
 the status line, which fails blank rather than loudly.
 
 [apps/dompet-bryan/](apps/dompet-bryan/) is the source and tests of Bryan's expense-tracker artifact; its
 README says how to test and republish it. His financial records live in the artifact, never in this repo.
+[apps/dompet-bryan-app/](apps/dompet-bryan-app/) is the Android version (Montra); start with its `NATIVE.md`.
 
 [handoff/](handoff/) is where Gemini (in Google Antigravity) drops film ideas for Claude to check:
-its README, template and the two Gemini prompts are tracked; the work folders (`inbox`, `checked`,
-`approved`, `done`, `rejected`) are git-ignored because they hold unreleased ideas and affiliate
-links. Claude's side is the `/cek-inbox` and `/build-approved` commands in `claude-config/commands/`.
+its README, template, Gemini prompts and scripts are tracked; the work folders and private notes
+listed in `.gitignore` are not, because they hold unreleased ideas, affiliate links and personal
+details. Claude's side is the `/gemini`, `/cek-inbox` and `/build-approved` commands in `claude-config/commands/`.
 
 `retro-shooter.html` is an unrelated standalone browser game from an earlier session.
 Open it in a browser to run it; it needs no documentation here.

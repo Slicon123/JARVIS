@@ -85,13 +85,9 @@ period, and put the PNGs in `schedule.images`.
 - Report in short Indonesian: what comes from the TOR, your own choices (titles, splits, site
   name), what is empty and why, and the TOR contradictions. Then update the project memory.
 
-## What slowed the first build (26 Oct 2026), now handled
+## Process
 
-- Working out the base deck's XML by hand: `inspect` and the role detection do it now.
-- Fitting text by trial: cards size from real Calibri metrics, `check` measures in PowerPoint.
-- Bugs now fixed in code: numbering restarted after sub-bullets; "10." touched its text;
-  "3150 kVA" broke across lines; footers split into per-word runs defeated string replace;
-  removed slides left orphan images that make PowerPoint call the file corrupt.
-- Process: chain build and check with `&&`, because a `;` once let a stale file pass validation.
-  Write helper scripts with Write, not heredocs, because a `\1` inside a heredoc turned into a
-  control character. Check that the target isn't open in PowerPoint before you swap it in.
+- Chain build and check with `&&`, not `;`, so a failed build can't leave a stale file to pass
+  the check.
+- Write helper scripts with Write, not heredocs: a `\1` in a heredoc can become a control character.
+- Check that the target isn't open in PowerPoint before you swap it in.

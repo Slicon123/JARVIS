@@ -13,7 +13,7 @@ Every time a new conversation starts, check whether Bryan's most recent schedule
 **Why:** Bryan wants to build a record of his class materials in Claude but will forget to do it unprompted. He explicitly asked to be reminded "every time I open Claude" after a class ends — this is per-session behavior tied to opening a conversation, not a background/push notification (a cloud cron routine was considered and rejected as the wrong fit since it can't tell "did he already give me the materials").
 
 **How to apply:**
-- Compare current WIB time against the class schedule in [[project-uksw-digital-business]] (Selasa/Rabu/Kamis/Jumat blocks) to figure out which class, if any, just ended.
+- Compare current WIB time against the class schedule in [[project-uksw-digital-business]] to figure out which class, if any, just ended. Use the semester that file lists as running today. Between semesters there is no class, so no reminder.
 - Once he supplies materials for a given class in a session, stop reminding for that class — only remind again after the *next* class ends.
 - Keep the reminder to one short line; don't block on it if he's clearly asking about something unrelated.
 

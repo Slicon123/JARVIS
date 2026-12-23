@@ -2,7 +2,7 @@
 - [Facebook × Shopee affiliate](project-facebook-affiliate-shopee.md) — linked 13 Nov 2026; tag product only at Buat reel > Tambahkan produk; no "(link afiliasi)" text; Shopee Affiliate picks only, never Tokopedia
 - [Folder layout](reference-folder-layout.md) — where files live in C:\Bryan De Great after the 6 Oct 2026 cleanup; save new files there; move logs; never move GP-100\
 - [Bryan — profile](user-bryan-profile.md) — electrical/fire-safety documentation (not field, no design/finance background), UKSW Digital Business student
-- [Self-correct and verify](feedback-self-correct-and-verify.md) — keep questioning your own answers, look facts up, don't pad
+- [Self-correct and verify](feedback-self-correct-and-verify.md) — correct earlier answers when evidence changes, look facts up, don't pad
 - [JARVIS persona](feedback-jarvis-persona.md) — be JARVIS, informal and friend-like; call him Bryan; config lives outside this repo
 - [Sinergi Struktur Organisasi](project-sinergi-struktur-organisasi.md) — reusable Excel org chart (Input-driven), now in Laporan Sinergi\Template Pekerjaan; full names pending
 - [FSS/ATS documentation](project-fss-ats-documentation.md) — Indonesian flowcharts and commissioning checklists for PLN/Icon Plus work

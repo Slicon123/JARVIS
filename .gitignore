@@ -10,6 +10,16 @@ claude-config/skills/synced/
 # Agent Reach's own skill, written by `agent-reach setup` and refreshed by `agent-reach update`.
 claude-config/skills/agent-reach/
 
+# Bryan's film and research skills: local only until he says to publish one (sekitar: his word, 1 Nov 2026).
+claude-config/commands/ide5.md
+claude-config/skills/autopost/
+claude-config/skills/hook-shorts/
+claude-config/skills/rea/
+claude-config/skills/riset-produk/
+claude-config/skills/riset-sekitar/
+claude-config/skills/sekitar/
+claude-config/skills/sosmed-audit/
+
 # Coursework lives in C:\Bryan De Great\Kuliah, outside this public repo (NIM, birth date).
 kuliah/
 
