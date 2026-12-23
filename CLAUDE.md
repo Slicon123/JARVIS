@@ -9,7 +9,7 @@ store in [memory/](memory/), which syncs across his devices via git. The memory 
 needs no build step; the apps under `apps/` have their own npm tooling and tests.
 
 [claude-config/](claude-config/) holds the assistant's own configuration — the JARVIS output
-style, the `/diagnostics`, `/protocol`, `/briefing`, `/ide5`, `/gemini`, `/cek-inbox` and `/build-approved` commands, the `agent-reach`, `animate`, `file-audit`, `hook-shorts`, `humanizer`, `impeccable`, `kom`, `rea`, `riset-produk`, `riset-sekitar`, `sekitar`, `skill-audit`, `sosmed-audit`, `ui-ux` and `autopost` skills, the `/link` mod,
+style, the `/diagnostics`, `/protocol`, `/briefing`, `/ide5`, `/gemini`, `/cek-inbox` and `/build-approved` commands, the `agent-reach`, `animate`, `cinetic-studio`, `file-audit`, `hook-shorts`, `humanizer`, `impeccable`, `kom`, `rea`, `riset-produk`, `riset-sekitar`, `sekitar`, `skill-audit`, `sosmed-audit`, `ui-ux` and `autopost` skills, the `/link` mod,
 and the status line script.
 It is linked by the same junction trick as `memory/`, but only files tracked in git reach other
 devices. The skills and commands listed in `.gitignore` stay on this machine. See
