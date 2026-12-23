@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-/** Handles the Setujui and Tolak buttons of the approval notification. */
+/** Handles the Catat and Abaikan buttons of the approval notification. */
 public class ActionReceiver extends BroadcastReceiver {
 
     private static final String TAG = "DompetAction";

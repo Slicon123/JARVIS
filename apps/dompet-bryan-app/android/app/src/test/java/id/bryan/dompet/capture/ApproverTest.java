@@ -87,11 +87,27 @@ public class ApproverTest {
     @Test
     public void notificationText() throws Exception {
         JSONObject c = capture("out", "gopay", "Kopi Kenangan", null);
-        assertEquals("−Rp25.000 · GoPay", Approver.title(cfg, c));
-        assertEquals("Kopi Kenangan → Makan & Minum", Approver.body(cfg, c));
-        JSONObject t = capture("topup", "gopay", null, "bca");
-        assertEquals("⇄Rp25.000 · BCA → GoPay", Approver.title(cfg, t));
-        assertEquals("+Rp25.000 · BCA", Approver.title(cfg, capture("in", "bca", "Andi", null)));
+        assertRow(c, "Kopi Kenangan", "Makan & Minum", "Rp25.000", "GoPay");
+        assertRow(capture("topup", "gopay", null, "bca"), "Top up GoPay", "Dari BCA", "Rp25.000", "Transfer");
+        assertRow(capture("in", "bca", "Andi", null), "Andi", "lainnya-in", "+Rp25.000", "BCA");
+        cfg.put("wallets", new JSONObject());
+        assertRow(c, "Kopi Kenangan", "Pilih dompet lewat Ubah", "Rp25.000", "GoPay");
+    }
+
+    private void assertRow(JSONObject c, String name, String sub, String amount, String wallet) {
+        Approver.Row r = Approver.row(cfg, c);
+        assertEquals(name, r.name);
+        assertEquals(sub, r.sub);
+        assertEquals(amount, r.amount);
+        assertEquals(wallet, r.wallet);
+    }
+
+    @Test
+    public void categoryIcon() throws Exception {
+        cfg.put("catIcons", new JSONObject().put("makan", "utensils"));
+        assertEquals("utensils", ConfigStore.catIcon(cfg, "makan"));
+        assertEquals("dots", ConfigStore.catIcon(cfg, "unknown"));
+        assertEquals("dots", ConfigStore.catIcon(new JSONObject(), "makan"));
     }
 
     @Test

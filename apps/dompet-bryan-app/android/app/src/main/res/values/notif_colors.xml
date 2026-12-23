@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notif_ink">#111114</color>
+    <color name="notif_ink2">#55585F</color>
+    <color name="notif_tile">#ECEDF0</color>
+</resources>

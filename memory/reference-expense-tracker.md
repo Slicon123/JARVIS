@@ -117,3 +117,8 @@ Related: [[feedback-self-correct-and-verify]]
 - `npm test` runs 4 parallel parts; `node test/run.js <words>` runs only tests whose name matches.
 
 Detail moved from the index (23 Dec 2026): expense-tracker artifact + Montra Android app (apps/dompet-bryan-app, Supabase sync, phone is source of truth); never sync demo data with his real keys (16 Dec 2026 incident); Samsung adb: USB debugging + Auto Blocker; how to read spending; Montra→artifact mirror: run tools/mirror.js --since meta/mirror.through before answering spending (17 Dec 2026); Montra category glyphs are its own duotone set; UI tidy-up 19 Dec 2026 = commits "Montra rapi 1–7", scale.css must be regenerated after a size change; bill model + persona fixes shipped as OTA 2026.12.22.1 (22 Dec), six approved ideas as 2026.12.22.2
+
+**Montra notification (23 December 2026).** Bryan found the approval notification untidy and "AI banget": texts joined with `−`, `·`, `→`.
+- From three pictures (sentence, Riwayat row, big amount) he picked the Riwayat row: category icon, shop over category, amount over wallet.
+- Buttons are now Catat / Ubah / Abaikan. The review card inside the app still says Setujui / Tolak / Isi sendiri.
+- It is native code, so it needs the APK over USB (`adb install -r`). Built and tested 23 December, not yet installed or seen on his phone: check there that nothing is cut off, in light and dark.

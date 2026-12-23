@@ -40,7 +40,7 @@ public final class ConfigStore {
 
     /**
      * Used until the web side calls setConfig: watch GoPay, ShopeePay and BCA apps plus SMS from a bank,
-     * no wallets mapped (so the notification offers only Isi sendiri and Tolak).
+     * no wallets mapped (so the notification offers only Ubah and Abaikan).
      */
     public static JSONObject defaults() {
         JSONObject c = new JSONObject();
@@ -62,6 +62,7 @@ public final class ConfigStore {
             c.put("defaultIn", "lainnya-in");
             c.put("walletNames", new JSONObject());
             c.put("catNames", new JSONObject());
+            c.put("catIcons", new JSONObject());
         } catch (Exception ignored) {
             // put() on fresh objects with non-null keys cannot fail
         }
@@ -114,6 +115,13 @@ public final class ConfigStore {
         JSONObject n = cfg == null ? null : cfg.optJSONObject("catNames");
         String s = n == null ? "" : n.optString(catId, "");
         return s.isEmpty() ? catId : s;
+    }
+
+    /** Icon name of a category (as stored on the web side), "dots" when unknown. */
+    public static String catIcon(JSONObject cfg, String catId) {
+        JSONObject n = cfg == null || catId == null ? null : cfg.optJSONObject("catIcons");
+        String s = n == null ? "" : n.optString(catId, "");
+        return s.isEmpty() ? "dots" : s;
     }
 
     /**

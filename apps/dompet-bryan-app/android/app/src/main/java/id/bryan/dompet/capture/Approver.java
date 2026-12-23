@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.util.Log;
+import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -21,8 +22,8 @@ import java.util.TimeZone;
 import org.json.JSONObject;
 
 /**
- * Posts the approval notification (Setujui / Tolak / Isi sendiri) and applies the decisions.
- * {@link #buildTx}, {@link #title} and {@link #body} are pure and unit-tested.
+ * Posts the approval notification (Catat / Ubah / Abaikan) and applies the decisions.
+ * {@link #buildTx} and {@link #row} are pure and unit-tested.
  */
 public final class Approver {
 
@@ -44,7 +45,7 @@ public final class Approver {
         return captureId == null ? 0 : (captureId.hashCode() & 0x7fffffff);
     }
 
-    /** Unique per capture and action (0 = body, 1 = Setujui, 2 = Tolak, 3 = Isi sendiri). */
+    /** Unique per capture and action (0 = body, 1 = Catat, 2 = Abaikan, 3 = Ubah). */
     static int requestCode(String captureId, int action) {
         return ((captureId.hashCode() & 0x0fffffff) << 2) | (action & 3);
     }
@@ -70,15 +71,19 @@ public final class Approver {
             ensureChannel(ctx);
             String id = capture.getString("id");
             boolean canApprove = buildTx(cfg, capture) != null;
-            String body = body(cfg, capture);
-            String big = canApprove ? body : body + "\nMontra belum dihubungkan, pilih Isi sendiri.";
+            Row row = row(cfg, capture);
+            RemoteViews view = rowView(ctx, cfg, capture, row);
 
             PendingIntent open = openIntent(ctx, id, 0);
             NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_dompet)
-                    .setContentTitle(title(cfg, capture))
-                    .setContentText(body)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(big))
+                    // plain text for whatever does not draw the row: watch, car, screen reader
+                    .setContentTitle(row.name + ", " + row.amount)
+                    .setContentText(row.sub + ", " + row.wallet)
+                    .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
+                    .setCustomContentView(view)
+                    .setCustomBigContentView(view)
+                    .setCustomHeadsUpContentView(view)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
                     .setWhen(capture.optLong("postedAt", System.currentTimeMillis()))
@@ -87,10 +92,10 @@ public final class Approver {
                     .setAutoCancel(true)
                     .setContentIntent(open);
             if (canApprove) {
-                b.addAction(0, "Setujui", broadcast(ctx, id, ACTION_APPROVE, 1));
+                b.addAction(0, "Catat", broadcast(ctx, id, ACTION_APPROVE, 1));
             }
-            b.addAction(0, "Tolak", broadcast(ctx, id, ACTION_REJECT, 2));
-            b.addAction(0, "Isi sendiri", openIntent(ctx, id, 3));
+            b.addAction(0, "Ubah", openIntent(ctx, id, 3));
+            b.addAction(0, "Abaikan", broadcast(ctx, id, ACTION_REJECT, 2));
 
             NotificationManagerCompat.from(ctx).notify(notificationId(id), b.build());
         } catch (SecurityException se) {
@@ -126,7 +131,7 @@ public final class Approver {
     // ------------------------------------------------------------------ decisions
 
     /**
-     * Setujui: build the tx, mark approved, cancel the notification, then push to Supabase.
+     * Catat: build the tx, mark approved, cancel the notification, then push to Supabase.
      * Blocking (network); call from a background thread.
      * @return the approved capture copy, or null when it was not pending or cannot be approved
      */
@@ -185,7 +190,7 @@ public final class Approver {
         return decide(ctx, id, "rejected", null, null, true);
     }
 
-    /** "Isi sendiri" tapped: the web side opens the add sheet and later calls resolve. */
+    /** "Ubah" tapped: the web side opens the add sheet and later calls resolve. */
     public static JSONObject markManual(Context ctx, String id) {
         return decide(ctx, id, "manual", null, null, true);
     }
@@ -222,7 +227,7 @@ public final class Approver {
 
     /**
      * The tx for an approval, in the shape the web side stores, or null when the needed wallet(s)
-     * are not mapped (then the notification offers only Isi sendiri and Tolak).
+     * are not mapped (then the notification offers only Ubah and Abaikan).
      */
     public static JSONObject buildTx(JSONObject cfg, JSONObject c) {
         String dir = c.optString("dir");
@@ -277,29 +282,81 @@ public final class Approver {
         return f.format(new Date(ms));
     }
 
-    /** "−Rp25.000 · GoPay", "+Rp50.000 · BCA", "⇄Rp100.000 · BCA → GoPay". */
-    public static String title(JSONObject cfg, JSONObject c) {
-        String dir = c.optString("dir");
-        String sign = "in".equals(dir) ? "+" : "topup".equals(dir) ? "⇄" : "−";
-        String where = walletLabel(cfg, c, Pipeline.str(c, "source"));
-        if ("topup".equals(dir)) {
-            String pair = Pipeline.str(c, "pair");
-            if (pair != null) where = walletLabel(cfg, c, pair) + " → " + where;
+    /** The four texts of the notification row, laid out like a row in Riwayat. */
+    static final class Row {
+        final String name, sub, amount, wallet;
+
+        Row(String name, String sub, String amount, String wallet) {
+            this.name = name;
+            this.sub = sub;
+            this.amount = amount;
+            this.wallet = wallet;
         }
-        return sign + Parser.formatRupiah(c.optLong("amount")) + " · " + where;
     }
 
-    /** "Kopi Kenangan → Makan & Minum"; top-ups: "Top up GoPay dari BCA". */
-    public static String body(JSONObject cfg, JSONObject c) {
+    /**
+     * Out: "Kopi Kenangan" / "Makan & Minum", "Rp25.000" / "GoPay". In: the amount gets a "+".
+     * Top-up: "Top up GoPay" / "Dari BCA", "Rp100.000" / "Transfer".
+     * Without a mapped wallet the second line says what to do instead.
+     */
+    static Row row(JSONObject cfg, JSONObject c) {
         String dir = c.optString("dir");
+        String amount = ("in".equals(dir) ? "+" : "") + Parser.formatRupiah(c.optLong("amount"));
+        String wallet = walletLabel(cfg, c, Pipeline.str(c, "source"));
+        boolean ready = buildTx(cfg, c) != null;
         if ("topup".equals(dir)) {
-            String s = "Top up " + walletLabel(cfg, c, Pipeline.str(c, "source"));
-            String pair = Pipeline.str(c, "pair");
-            return pair != null ? s + " dari " + walletLabel(cfg, c, pair) : s;
+            String sub = ready ? "Dari " + walletLabel(cfg, c, Pipeline.str(c, "pair")) : NO_WALLET;
+            return new Row("Top up " + wallet, sub, amount, "Transfer");
         }
         String m = Pipeline.str(c, "merchant");
-        String who = m != null ? m : c.optString("app", "Tanpa nama");
-        return who + " → " + ConfigStore.catName(cfg, ConfigStore.guessCategory(cfg, c));
+        String sub = ready ? ConfigStore.catName(cfg, ConfigStore.guessCategory(cfg, c)) : NO_WALLET;
+        return new Row(m != null ? m : c.optString("app", "Tanpa nama"), sub, amount, wallet);
+    }
+
+    private static final String NO_WALLET = "Pilih dompet lewat Ubah";
+
+    private static RemoteViews rowView(Context ctx, JSONObject cfg, JSONObject c, Row row) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.notif_row);
+        v.setTextViewText(R.id.notif_name, row.name);
+        v.setTextViewText(R.id.notif_sub, row.sub);
+        v.setTextViewText(R.id.notif_amount, row.amount);
+        v.setTextViewText(R.id.notif_wallet, row.wallet);
+        v.setImageViewResource(R.id.notif_icon,
+                icon("topup".equals(c.optString("dir")) ? "wallet"
+                        : ConfigStore.catIcon(cfg, ConfigStore.guessCategory(cfg, c))));
+        return v;
+    }
+
+    /** Icon name stored on a category → its drawable (tools/gen_cat_icons.js makes them). */
+    private static int icon(String name) {
+        switch (name) {
+            case "landmark": return R.drawable.cat_landmark;
+            case "banknote": return R.drawable.cat_banknote;
+            case "utensils": return R.drawable.cat_utensils;
+            case "coffee": return R.drawable.cat_coffee;
+            case "bus": return R.drawable.cat_bus;
+            case "car": return R.drawable.cat_car;
+            case "home": return R.drawable.cat_home;
+            case "zap": return R.drawable.cat_zap;
+            case "wifi": return R.drawable.cat_wifi;
+            case "book": return R.drawable.cat_book;
+            case "bag": return R.drawable.cat_bag;
+            case "shirt": return R.drawable.cat_shirt;
+            case "heart": return R.drawable.cat_heart;
+            case "dumbbell": return R.drawable.cat_dumbbell;
+            case "film": return R.drawable.cat_film;
+            case "receipt": return R.drawable.cat_receipt;
+            case "gift": return R.drawable.cat_gift;
+            case "plane": return R.drawable.cat_plane;
+            case "coins": return R.drawable.cat_coins;
+            case "briefcase": return R.drawable.cat_briefcase;
+            case "laptop": return R.drawable.cat_laptop;
+            case "piggy": return R.drawable.cat_piggy;
+            case "smartphone": return R.drawable.cat_smartphone;
+            case "wallet": return R.drawable.cat_wallet;
+            case "tag": return R.drawable.cat_tag;
+            default: return R.drawable.cat_dots;
+        }
     }
 
     private static String walletLabel(JSONObject cfg, JSONObject c, String source) {

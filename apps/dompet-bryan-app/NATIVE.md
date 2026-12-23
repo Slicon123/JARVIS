@@ -11,7 +11,7 @@ closed lives in Java under `android/app/src/main/java/id/bryan/dompet/capture/`:
 | `CaptureStore` | `captures.json` in `filesDir`, newest first, keeps the last 600. Thread-safe. |
 | `ConfigStore` | `config.json` in `filesDir`, written by the web side through `setConfig`. |
 | `Approver` | Posts the approval notification with three actions; builds the tx on approval. |
-| `ActionReceiver` | `BroadcastReceiver` for the Setujui / Tolak actions. |
+| `ActionReceiver` | `BroadcastReceiver` for the Catat / Abaikan actions. |
 | `SupabasePush` | Upserts one approved tx to Supabase on a background thread. Never throws to callers. |
 | `PayCapturePlugin` | Capacitor plugin `PayCapture`, the bridge the web side calls. |
 
@@ -40,7 +40,7 @@ closed lives in Java under `android/app/src/main/java/id/bryan/dompet/capture/`:
 - `watched`: the app is switched on in config `apps`. Payment-looking notifications from apps that are
   not watched are kept with status `logged` (shown in the app's capture log so Bryan can switch that app on),
   never prompted.
-- `manual`: Bryan tapped "Isi sendiri". The web side opens the add sheet prefilled and, once he saves,
+- `manual`: Bryan tapped "Ubah". The web side opens the add sheet prefilled and, once he saves,
   calls `resolve` with status `approved` and the `txId` it used.
 - `pair`: when a bank debit and an e-wallet top-up of the same amount arrive within 5 minutes, they become
   one capture with `dir: "topup"`, `source` = the e-wallet, and `pair` = the bank capture's source. Its tx is
@@ -57,6 +57,7 @@ closed lives in Java under `android/app/src/main/java/id/bryan/dompet/capture/`:
   "defaultOut": "lainnya-out", "defaultIn": "lainnya-in",
   "walletNames": { "<walletId>": "GoPay" },
   "catNames": { "makan": "Makan & Minum" },
+  "catIcons": { "makan": "utensils" },
   "supabase": { "url": "https://x.supabase.co", "anon": "<anon key>", "key": "<sync secret>" }
 }
 ```
@@ -77,7 +78,7 @@ Same shape the web side stores (see `memory/reference-expense-tracker.md`), plus
 Tx id = `"a" + captureId`, so approving twice, or the web side inserting it again, never makes two.
 `topup` → `type: "transfer"`, `wallet` = bank wallet, `toWallet` = e-wallet wallet, `category: null`.
 When the source has no wallet mapped, approval from the notification is not offered: the notification shows
-only "Isi sendiri" and "Tolak".
+only "Ubah" and "Abaikan".
 
 ## Supabase row
 
@@ -96,18 +97,20 @@ On failure leave `pushed: false`; the web side pushes it on the next open.
 | `setConfig({ config })` | `{}` |
 | `getCaptures({ since? })` | `{ captures: [...] }`, newest first |
 | `resolve({ id, status, txId?, tx? })` | `{}`; also cancels that capture's notification |
-| `takeLaunchCapture()` | `{ id }` or `{ id: null }`: the capture whose "Isi sendiri" opened the app, consumed once |
+| `takeLaunchCapture()` | `{ id }` or `{ id: null }`: the capture whose "Ubah" opened the app, consumed once |
 | `simulate({ pkg, title, text })` | `{ capture }` or `{ capture: null }`: runs the pipeline as if it was posted |
 
 Events (`addListener`): `capture` `{ capture }` whenever a capture is added or changes while the app runs;
-`openCapture` `{ id }` when "Isi sendiri" is tapped while the app is already open.
+`openCapture` `{ id }` when "Ubah" is tapped while the app is already open.
 
 ## Approval notification
 
 Channel `konfirmasi` ("Konfirmasi pengeluaran"), high importance. One notification per capture, id derived
-from the capture id. Title: `−Rp25.000 · GoPay` (`+` for in, `⇄` for top-up). Text:
-`Kopi Kenangan → Makan & Minum` (category is the guess from rules). Actions in this order:
-**Setujui**, **Tolak**, **Isi sendiri**. Tapping the body = Isi sendiri.
+from the capture id. Laid out like a Riwayat row (`layout/notif_row.xml`, chosen by Bryan 23 Dec 2026): category
+icon, shop over category, amount over wallet; no `−`, `·` or `→` joining the texts (income keeps a `+`). The
+icon comes from `catIcons`; after changing `CAT_GLYPH`, run `node tools/gen_cat_icons.js`, and list a new name in
+`Approver.icon`. Actions in this order: **Catat** (approve), **Ubah** (opens the form), **Abaikan** (reject).
+Tapping the body = Ubah.
 
 ## Implementation notes (native side, 16 Dec 2026)
 
@@ -129,14 +132,13 @@ Details the contract above left open, as the Java code does them:
   capture was `logged` and the later one is watched, the earlier one becomes watched and `pending`.
   Earlier captures that are `rejected` never absorb a new one; `approved`/`manual` ones do (new one `dup`).
 - **Approval offered** only when the wallet(s) are mapped: `out`/`in` need `wallets[source]`, `topup` needs
-  both `wallets[pair]` and `wallets[source]`. Setujui acts only on `pending` captures.
+  both `wallets[pair]` and `wallets[source]`. Catat acts only on `pending` captures.
 - **Tx extras:** `note` = merchant, else the app label; top-ups `note: "Top up GoPay"`. `createdAt` = `postedAt`.
-- **Notification text:** top-up title `⇄Rp100.000 · BCA → GoPay` when `pair` is known, body
-  `Top up GoPay dari BCA`. Wallet names come from `walletNames`, else the source label. When approval is not
-  offered, the expanded text adds "Dompet belum dihubungkan, pilih Isi sendiri."
-- **Isi sendiri:** opens `MainActivity` with extra `id.bryan.dompet.CAPTURE_ID`; the capture becomes `manual`
+- **Notification text:** top-up row `Top up GoPay` / `Dari BCA`, `Rp100.000` / `Transfer`. Wallet names come from
+  `walletNames`, else the source label. When approval is not offered, the second line says "Pilih dompet lewat Ubah".
+- **Ubah:** opens `MainActivity` with extra `id.bryan.dompet.CAPTURE_ID`; the capture becomes `manual`
   (with `decidedAt`) and its notification is cancelled. If the web side has an `openCapture` listener it gets
-  the event, otherwise the id waits for `takeLaunchCapture` (never both). Tolak still works on a `manual` one.
+  the event, otherwise the id waits for `takeLaunchCapture` (never both). Abaikan still works on a `manual` one.
 - **`getCaptures({ since })`:** captures with `postedAt >= since` or `decidedAt >= since`.
 
 ## Over-the-air web updates (17 Dec 2026)
