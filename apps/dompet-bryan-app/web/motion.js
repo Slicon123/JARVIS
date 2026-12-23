@@ -332,7 +332,7 @@
   function lift(id) { // the card starts to move; it may still be settling from the last time
     if (card && card.id === id) return card;
     if (card) drop();
-    card = { id: id, el: null, n: [0, 0, D.S.flip === id ? -1 : 1], to: null, w: [0, 0, 0], up: 0, held: false, t: 0 }; // to: where n is going; w: its speed
+    card = { id: id, el: null, n: [0, 0, D.S.flip === id ? -1 : 1], to: null, w: [0, 0, 0], up: 0, dip: 0, held: false, t: 0 }; // to: where n is going; w: its speed
     if (!RM && canAnimate) requestAnimationFrame(frame);
     return card;
   }
@@ -341,6 +341,7 @@
     for (var q = 0; q < 4; q++) for (var i = 0; i <= n; i++) { var a = (q + i / n) * Math.PI / 2; p.push([(q === 0 || q === 3 ? w : -w) + r * Math.cos(a), (q < 2 ? h : -h) + r * Math.sin(a)]); }
     return p;
   }
+  var SOFT = 72, GRAIN = 1 / 6; // room around the card for its shadow, in px; the shadow is drawn this small and stretched: it is only blur
   function solid(c, ax, ay, a, k, lift) { // the outline of the whole body on the screen, with the same turn and perspective as the face
     var cs = Math.cos(a), sn = Math.sin(a), pts = [];
     c.rims.forEach(function (rim, back) {
@@ -366,8 +367,21 @@
     var draw = function (before) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', 'w-edge'); s.appendChild(p); c.el.insertBefore(s, before); c.extra.push(s); return p; };
     c.rest = add('w-rest', c.el, c.body); c.edge = draw(c.body); c.dusk = draw(null); c.dusk.parentNode.style.opacity = c.dim = 0;
     c.gloss = add('w-gloss', c.body, c.sides[0]); c.shine = add('w-shine', c.gloss); c.shade = add('w-shade', c.gloss);
-    c.shadow = add('w-shadow', c.el.parentNode, c.el); c.shadow.style.zIndex = c.el.style.zIndex; c.shadow.style.top = c.el.offsetTop + 'px';
+    c.shadow = document.createElement('canvas'); c.shadow.className = 'w-shadow'; c.el.parentNode.insertBefore(c.shadow, c.el);
+    c.shadow.width = Math.ceil((w + 2 * SOFT) * GRAIN); c.shadow.height = Math.ceil((h + 2 * SOFT) * GRAIN);
+    c.shadow.style.cssText = 'z-index:' + c.el.style.zIndex + ';left:' + -SOFT + 'px;top:' + (c.el.offsetTop - SOFT) + 'px;width:' + c.shadow.width / GRAIN + 'px;height:' + c.shadow.height / GRAIN + 'px';
+    c.ink = typeof Path2D === 'function' && c.shadow.getContext('2d');
     c.extra.push(c.gloss, c.shadow, c.rest);
+  }
+  // The shadow is the card's own outline on the screen, blurred after it is turned. (A flat blurred box turned in 3D squeezed its blur
+  // along with it: near edge-on that was a hard dark line, and it jumped when the sides swapped.) far: 0 lying down, 1 fully off the stack.
+  function cast(c, d, far) {
+    var g = c.ink; if (!g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.shadow.width, c.shadow.height);
+    if (far < 0.01) return;
+    g.filter = 'blur(' + ((5 + 11 * far) * GRAIN).toFixed(2) + 'px)'; g.fillStyle = 'rgba(0,0,0,' + (0.42 * far).toFixed(3) + ')';
+    g.setTransform(GRAIN, 0, 0, GRAIN, SOFT * GRAIN, (SOFT + 12 * c.up + 18 * far) * GRAIN); g.fill(new Path2D(d));
+    g.filter = 'none';
   }
   function drop() {
     var c = card; card = null; if (!c || !c.el) return;
@@ -396,17 +410,18 @@
     var back = c.n[2] < 0, mx = back ? -c.n[0] : c.n[0], my = back ? -c.n[1] : c.n[1], h = Math.hypot(mx, my), s = Math.atan2(h, Math.abs(c.n[2])) * 180 / Math.PI;
     var axis = h > 1e-6 ? (-my / h).toFixed(4) + ',' + (mx / h).toFixed(4) : '0,1', high = c.up * Math.max(0, Math.cos(s * Math.PI / 180) - 0.05); // the print sinks into the face as the card turns edge-on
     side(c.el, back);
+    var k = 1 + 0.04 * c.up + (c.dip = near(c.dip, 0, dt, 0.07));
     var dim = Math.max(0, Math.min(1, (s - 81) / 7)); // the last degrees: face and print take the colour of the edge, so edge-on it is one plain line, not a stack of tones
     c.sides[+back].style.transform = dim === 1 ? 'translateZ(-.5px) scaleZ(.01)' : 'translateZ(.5px) scaleZ(' + Math.max(0.01, high).toFixed(2) + ')';
     if (back !== c.b) { c.b = back; c.sides[+!back].style.transform = 'translateZ(-.5px) scaleZ(.01)'; }
-    c.body.style.transform = 'translateY(' + (-12 * c.up).toFixed(1) + 'px) perspective(1800px) translateZ(' + -THICK / 2 + 'px) rotate3d(' + axis + ',0,' + Math.min(s, 89.4).toFixed(2) + 'deg) scale(' + (1 + 0.04 * c.up).toFixed(4) + ')';
+    c.body.style.transform = 'translateY(' + (-12 * c.up).toFixed(1) + 'px) perspective(1800px) translateZ(' + -THICK / 2 + 'px) rotate3d(' + axis + ',0,' + Math.min(s, 89.4).toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
     c.shine.style.transform = 'translateX(' + ((mx + my) * 75).toFixed(1) + '%)'; c.shine.style.opacity = Math.min(1, s / 28 + 0.25 * c.up).toFixed(2);
     c.shade.style.opacity = (0.5 * (1 - Math.cos(s * Math.PI / 180))).toFixed(2);
-    var d = solid(c, h > 1e-6 ? -my / h : 0, h > 1e-6 ? mx / h : 1, Math.min(s, 89.4) * Math.PI / 180, 1 + 0.04 * c.up, -12 * c.up);
+    var d = solid(c, h > 1e-6 ? -my / h : 0, h > 1e-6 ? mx / h : 1, Math.min(s, 89.4) * Math.PI / 180, k, -12 * c.up);
     c.edge.setAttribute('d', d); if (dim) c.dusk.setAttribute('d', d);
     if (dim !== c.dim) { c.dim = dim; c.dusk.parentNode.style.opacity = dim.toFixed(2); }
-    c.rest.style.opacity = (1 - c.up).toFixed(2);
-    c.shadow.style.transform = 'translateY(' + (20 * c.up).toFixed(1) + 'px) perspective(1800px) rotate3d(' + axis + ',0,' + Math.min(s, 82).toFixed(2) + 'deg)'; c.shadow.style.opacity = c.up.toFixed(2);
+    var far = 1 - (1 - c.up) * (1 - Math.min(1, 1.6 * Math.sin(s * Math.PI / 180))); // a card still turning is not lying down yet, even when the finger is gone
+    c.rest.style.opacity = (1 - far).toFixed(2); cast(c, d, far);
     requestAnimationFrame(frame);
   }
   function settle(c, back) {
@@ -420,7 +435,11 @@
     settle(c, back);
   };
   function take() { // from here on the finger has the card
-    var c = lift(press.card); press.on = true; endTilt();
+    var fresh = !card || card.id !== press.card, c = lift(press.card), lean = fresh && tilt && window.DOMMatrix ? new DOMMatrix(getComputedStyle(tilt.el).transform) : null;
+    if (lean) { // the press already leaned the card: go on from there instead of snapping flat first
+      var l = Math.hypot(lean.m31, lean.m32, lean.m33) || 1, f = c.n[2]; c.n = [lean.m31 / l * f, lean.m32 / l * f, lean.m33 / l * f]; c.dip = Math.hypot(lean.m11, lean.m12, lean.m13) - 1;
+    }
+    press.on = true; endTilt();
     c.held = true; c.w = [0, 0, 0]; c.to = c.n; press.from = c.n[2] < 0 ? -1 : 1; // caught in mid-turn it stops right there
   }
   function letGo(e) {

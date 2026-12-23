@@ -81,19 +81,18 @@ input, select, textarea { font: inherit; color: inherit; }
    are never on screen together (Bryan, 22 Dec 2026). The page fades as one piece, its blocks only glide up. */
 #view.in1 { animation: pageIn1 .2s ease-out .09s backwards; } #view.in2 { animation: pageIn2 .2s ease-out .09s backwards; }
 @keyframes pageIn1 { from { opacity: 0; } } @keyframes pageIn2 { from { opacity: 0; } } /* two names, used in turn: the same name would not play again */
-#view.enter > * { animation: lift .36s var(--spring) backwards; }
+/* every block starts and stops at the same moment, and the card stack moves as one block: each one that ended on its own made
+   the phone draw the page again in the middle of the glide (Bryan saw it stutter from Riwayat to Dompet, 23 Dec 2026) */
+#view.enter > * { animation: lift .36s var(--spring) .09s backwards; }
 @keyframes lift { from { transform: translateY(12px); } }
 #view.enter > .ph { animation: none; } /* the title and its buttons stay put */
 #view.enter > *:nth-child(n+9) { animation: none; } /* below the fold: nobody sees it arrive */
-#view.enter > .wstack { animation: none; } /* its cards deal themselves */
-#view.enter > *:nth-child(2) { animation-delay: .09s; } #view.enter > *:nth-child(3) { animation-delay: .105s; } #view.enter > *:nth-child(4) { animation-delay: .12s; }
-#view.enter > *:nth-child(5) { animation-delay: .135s; } #view.enter > *:nth-child(n+6) { animation-delay: .15s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { #view.in1, #view.in2, #view.enter > * { animation: none; } }
 
 .ph { display: flex; align-items: center; gap: 10px; min-height: 64px; margin: 4px 0 18px; }
 .ph-title { display: inline-flex; align-items: center; gap: 8px; font-size: 38px; font-weight: 800; letter-spacing: -.035em; line-height: 1; padding: 6px 2px; min-height: 48px; }
-.ph-title .ic { width: 22px; height: 22px; stroke-width: 2.6; color: var(--ink-2); margin-top: 6px; }
+.ph-title .ic { width: 22px; height: 22px; stroke-width: 2.6; color: var(--ink-2); }
 .ph-title.plain { pointer-events: none; }
 @media (max-width: 420px) {
   .ph { gap: 8px; }
@@ -238,10 +237,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .w-rest { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 -2px 10px rgba(0, 0, 0, .32), 0 6px 16px rgba(0, 0, 0, .16); }
 .w-gloss { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .w-shade { position: absolute; inset: 0; background: #000; opacity: 0; will-change: opacity; }
-.w-shadow { position: absolute; left: 14px; right: 14px; height: calc(var(--cw) / 1.586); border-radius: var(--r-card); background: rgba(0, 0, 0, .34); box-shadow: 0 0 34px 8px rgba(0, 0, 0, .34); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.w-shadow { position: absolute; pointer-events: none; will-change: transform; } /* a small canvas, drawn by cast() in motion.js */
 .w-shine { position: absolute; inset: 0 -30%; z-index: 2; pointer-events: none; will-change: transform, opacity; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .26) 50%, transparent 62%); }
-#view.enter .wcard:not(.add) { animation: deal .46s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 25ms + 90ms); }
-@keyframes deal { from { transform: translateY(28px); } }
 .w-front { position: absolute; inset: 0; }
 .wcard .w-top { position: absolute; left: 20px; right: 20px; top: 0; height: var(--peek); display: flex; align-items: center; gap: 12px; z-index: 1; }
 .wcard .w-name { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
