@@ -73,6 +73,8 @@ public final class Approver {
             boolean canApprove = buildTx(cfg, capture) != null;
             Row row = row(cfg, capture);
             RemoteViews view = rowView(ctx, cfg, capture, row);
+            RemoteViews big = rowView(ctx, cfg, capture, row);
+            big.setInt(R.id.notif_name, "setMaxLines", 2); // opened: room for a long shop name
 
             PendingIntent open = openIntent(ctx, id, 0);
             NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
@@ -82,7 +84,7 @@ public final class Approver {
                     .setContentText(row.sub + ", " + row.wallet)
                     .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                     .setCustomContentView(view)
-                    .setCustomBigContentView(view)
+                    .setCustomBigContentView(big)
                     .setCustomHeadsUpContentView(view)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -117,6 +117,21 @@ public final class ConfigStore {
         return s.isEmpty() ? catId : s;
     }
 
+    /** Well-known shops ({@code config.known}, from KNOWN_SHOPS in web/core.js), whole words only. */
+    private static String known(JSONObject cfg, String hay) {
+        JSONArray known = cfg == null ? null : cfg.optJSONArray("known");
+        if (known == null) return null;
+        String words = " " + hay.replaceAll("[^a-z0-9]+", " ") + " ";
+        for (int i = 0; i < known.length(); i++) {
+            JSONArray k = known.optJSONArray(i); // ["makan", "gofood,go food,…"]
+            if (k == null) continue;
+            for (String m : k.optString(1, "").split(",")) {
+                if (!m.isEmpty() && words.contains(" " + m + " ")) return k.optString(0, null);
+            }
+        }
+        return null;
+    }
+
     /** Icon name of a category (as stored on the web side), "dots" when unknown. */
     public static String catIcon(JSONObject cfg, String catId) {
         JSONObject n = cfg == null || catId == null ? null : cfg.optJSONObject("catIcons");
@@ -126,7 +141,7 @@ public final class ConfigStore {
 
     /**
      * Category guess: first rule whose {@code m} is contained in the lower-cased merchant
-     * (or, without a merchant, the text); otherwise defaultOut / defaultIn. Null for top-ups.
+     * (or, without a merchant, the text); then, for spending, the well-known shops; otherwise defaultOut / defaultIn. Null for top-ups.
      */
     public static String guessCategory(JSONObject cfg, JSONObject capture) {
         String dir = capture.optString("dir", "out");
@@ -145,6 +160,10 @@ public final class ConfigStore {
                 String c = r.optString("c", "");
                 if (!m.isEmpty() && !c.isEmpty() && hay.contains(m)) return c;
             }
+        }
+        if ("out".equals(dir)) {
+            String k = known(cfg, hay);
+            if (k != null) return k;
         }
         if ("in".equals(dir)) return cfg == null ? "lainnya-in" : cfg.optString("defaultIn", "lainnya-in");
         return cfg == null ? "lainnya-out" : cfg.optString("defaultOut", "lainnya-out");

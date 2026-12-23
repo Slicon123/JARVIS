@@ -253,6 +253,21 @@ test('"Isi sendiri" opens a prefilled sheet; saving learns the merchant rule', a
   assert.deepStrictEqual(t.errors, []);
 });
 
+test('a well-known shop gets its category without a learned rule; his own rule wins', async () => {
+  const t = boot();
+  await freshWithWallets(t);
+  const g = (merchant, dir) => t.DB.guessCat({ merchant, dir: dir || 'out' });
+  assert.strictEqual(g('KOPI KENANGAN - Salatiga'), 'makan');
+  assert.strictEqual(g('GoFood by Gojek'), 'makan');
+  assert.strictEqual(g('Gojek'), 'transport');
+  assert.strictEqual(g('Indomaret'), 'belanja');
+  assert.strictEqual(g('Pakaian Jaya'), 'lainnya-out');
+  assert.strictEqual(g('Kopi Kenangan', 'in'), 'lainnya-in');
+  t.DB.saveAuto({ rules: [{ m: 'kopi kenangan', c: 'hiburan' }] });
+  assert.strictEqual(g('Kopi Kenangan'), 'hiburan');
+  assert.deepStrictEqual(t.errors, []);
+});
+
 test('an approval made from the notification while the app was closed is imported on refresh', async () => {
   const t = boot();
   await freshWithWallets(t);

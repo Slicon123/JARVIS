@@ -4,6 +4,7 @@
   "description": "Dompet Bryan as an Android app: Worthful-style UI, auto-capture from payment notifications, Supabase sync",
   "scripts": {
     "test": "node test/run.js",
+    "test:personas": "node tools/persona_test.js",
     "sync": "npx cap sync android",
     "apk": "npx cap sync android && cd android && gradlew.bat assembleDebug"
   },

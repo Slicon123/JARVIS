@@ -1,0 +1,345 @@
+# Ten people, their payments, and the category each one should get. Made-up data, used only by
+# tools/persona_test.js on the laptop; nothing here ships in the app.
+# Line: category | shop as the notification writes it | amount.  "tune" lines were used to improve the shop list,
+# "exam" lines were kept aside and scored afterwards. "final" lines came
+# last, after the list was finished. "?" = nobody could tell from the name: Lainnya is right.
+## Mahasiswa kos di Salatiga | gopay
+tune
+makan | Kopi Kenangan - Salatiga | 25000
+makan | WARUNG BU TINI | 13000
+makan | AYAM GEPREK MAS BRO | 15000
+kuliah | FOTOCOPY BAROKAH | 6500
+transport | Gojek | 12000
+belanja | INDOMARET DIPONEGORO | 32500
+pulsa | Telkomsel | 50000
+makan | GoFood | 28000
+kost | PLN Prabayar | 52500
+makan | Es Teh Indonesia | 8000
+kost | KOST PUTRA PAK HADI | 850000
+? | Dimas Prasetyo | 40000
+kuliah | GRAMEDIA SALATIGA | 89000
+makan | BURJO ANDESKA | 14000
+hiburan | Mobile Legends | 48000
+exam
+makan | Soto Rumput Salatiga | 16000
+makan | WARMINDO PAK DHE | 11000
+kuliah | PRINT CENTER KAMPUS | 9000
+belanja | ALFAMART KEMIRI | 21700
+transport | PARKIR UKSW | 2000
+makan | Mie Gacoan Salatiga | 23000
+kost | LAUNDRY KILOAN BERSIH | 24000
+pulsa | by.U | 40000
+? | SINAR JAYA | 17000
+## Karyawan kantoran Jakarta | bca
+tune
+makan | STARBUCKS SUDIRMAN | 62000
+transport | MRT JAKARTA | 14000
+transport | Bluebird | 78000
+makan | HOKBEN PLAZA SEMANGGI | 71000
+belanja | UNIQLO GRAND INDONESIA | 399000
+hiburan | NETFLIX.COM | 120000
+kesehatan | GUARDIAN PACIFIC PLACE | 86000
+makan | Janji Jiwa Benhil | 22000
+transport | TRANSJAKARTA | 3500
+gym | FITNESS FIRST | 650000
+kost | PDAM TIRTA | 143000
+belanja | Tokopedia | 215000
+transport | GRAB* A-7XK2 | 41000
+makan | FAMILYMART SCBD FRIED CHICKEN | 27000
+? | Rina Marlina | 150000
+exam
+makan | TOMORO COFFEE KUNINGAN | 24000
+transport | KAI COMMUTER | 5000
+makan | SUSHI TEI | 312000
+belanja | ZARA PLAZA INDONESIA | 899000
+hiburan | CGV GRAND INDONESIA | 100000
+kesehatan | SILOAM HOSPITALS | 450000
+transport | JASA MARGA TOL DALAM KOTA | 11000
+makan | PEPPER LUNCH | 88000
+pulsa | FIRST MEDIA | 385000
+## Ibu rumah tangga | bri
+tune
+belanja | SUPERINDO DAGO | 287000
+belanja | PASAR MODERN BSD | 124000
+kost | TOKEN LISTRIK PLN | 202500
+kesehatan | APOTEK K-24 | 54000
+belanja | TOKO SEMBAKO MAKMUR | 98000
+belanja | HYPERMART CIREBON | 412000
+makan | MARTABAK PECENONGAN | 65000
+kesehatan | KLINIK ANAK SEHAT | 175000
+kost | PGN GAS | 87000
+belanja | TK SAYUR BU YATI | 43000
+kesehatan | BPJS KESEHATAN | 150000
+belanja | MOTHERCARE | 239000
+kuliah | SPP SD HARAPAN | 450000
+makan | HOLLAND BAKERY | 73000
+? | Sri Wahyuni | 200000
+exam
+belanja | TRANSMART CARREFOUR | 356000
+belanja | TOKO BUAH SEGAR | 67000
+belanja | Lottemart Wholesale | 510000
+makan | RM PADANG SEDERHANA | 112000
+kesehatan | RSIA BUNDA | 320000
+kost | PERUMDA AIR MINUM | 96000
+belanja | BABY SHOP CERIA | 155000
+kesehatan | KIMIA FARMA 123 | 47000
+belanja | PASAR GEDE LAPAK 12 | 38000
+## Pengemudi ojol | dana
+tune
+transport | SPBU 44.507.12 | 30000
+transport | PERTAMINA RETAIL | 25000
+transport | BENGKEL MOTOR JAYA | 85000
+makan | WARTEG BAHARI | 14000
+pulsa | XL Axiata | 60000
+transport | AHASS HONDA MOTOR | 210000
+makan | NASI PADANG MURAH | 17000
+transport | TAMBAL BAN PAK JO | 15000
+belanja | ALFAMIDI | 18500
+makan | ANGKRINGAN LEK MAN | 11000
+transport | CUCI MOTOR KILAT | 15000
+makan | BAKSO SOLO SAMRAT | 18000
+transport | SHELL SOEKARNO HATTA | 40000
+pulsa | Paket Data Tri | 35000
+? | Agus Salim | 50000
+exam
+transport | PLANET BAN | 185000
+transport | BP AKR | 35000
+makan | PECEL LELE CAK NO | 19000
+transport | OLI & SPAREPART MAJU | 62000
+makan | KETOPRAK CIREBON | 13000
+pulsa | TELKOMSEL DATA | 55000
+transport | VIVO SPBU | 28000
+makan | Es Kelapa Muda | 10000
+? | SUMBER REJEKI | 20000
+## Gamer dan penggemar hiburan | shopeepay
+tune
+hiburan | Steam | 135000
+hiburan | Codashop | 79000
+hiburan | Spotify | 54990
+hiburan | Disney+ Hotstar | 65000
+hiburan | Google Play | 49000
+hiburan | XXI PARAGON | 50000
+makan | PIZZA HUT DELIVERY | 145000
+hiburan | TIMEZONE | 100000
+hiburan | Garena Free Fire | 20000
+makan | Chatime | 31000
+hiburan | WARNET GALAXY | 15000
+hiburan | VIDIO.COM | 39000
+belanja | Shopee | 178000
+hiburan | PlayStation Network | 299000
+makan | RICHEESE FACTORY | 58000
+exam
+hiburan | UniPin | 50000
+hiburan | Genshin Impact | 79000
+hiburan | KARAOKE INUL VIZTA | 180000
+hiburan | Tiket Konser LOKET.COM | 450000
+makan | Burger Bangor | 42000
+hiburan | Nintendo eShop | 389000
+hiburan | WeTV | 29000
+makan | XIBOBA | 27000
+hiburan | RENTAL PS PAK EKO | 20000
+## Penggemar olahraga dan hidup sehat | mandiri
+tune
+gym | GOLDS GYM | 550000
+gym | GOR BADMINTON CAKRA | 60000
+gym | LAPANGAN FUTSAL ARENA | 120000
+kesehatan | WATSONS | 97000
+belanja | DECATHLON | 349000
+makan | SALADSTOP | 85000
+gym | KOLAM RENANG TIRTA | 25000
+kesehatan | HALODOC | 45000
+gym | YOGA STUDIO | 135000
+kesehatan | OPTIK MELAWAI | 675000
+makan | Greenly | 49000
+gym | MINI SOCCER BINTARO | 90000
+kesehatan | PRODIA | 390000
+gym | ANYTIME FITNESS | 499000
+? | Bayu Nugroho | 60000
+exam
+gym | PILATES HOUSE | 200000
+gym | CELEBRITY FITNESS | 580000
+gym | PADEL CLUB | 175000
+kesehatan | FISIOTERAPI SEHAT | 220000
+makan | JUS BUAH SEGAR | 18000
+kesehatan | DOKTER GIGI ANITA | 350000
+gym | SEWA LAPANGAN BASKET | 100000
+kesehatan | PIJAT REFLEKSI | 90000
+gym | FTL GYM | 299000
+## Pekerja lepas digital | jago
+tune
+hiburan | YouTube Premium | 69000
+belanja | JAKARTA NOTEBOOK | 189000
+makan | FORE COFFEE | 33000
+pulsa | INDIHOME | 335000
+makan | KOPI TUKU | 22000
+pulsa | BIZNET | 375000
+? | CANVA | 95000
+? | GOOGLE CLOUD | 162000
+transport | GRABBIKE | 14000
+makan | GrabFood | 52000
+belanja | ERAFONE | 2499000
+makan | UPNORMAL | 47000
+kost | SEWA KOS BULANAN | 1200000
+? | ADOBE | 158000
+belanja | JNE EXPRESS | 18000
+exam
+makan | ANOMALI CAFE | 48000
+pulsa | MYREPUBLIC | 319000
+belanja | IBOX | 1299000
+makan | SHOPEEFOOD | 36000
+? | NIAGAHOSTER | 140000
+transport | MAXIM | 13000
+belanja | J&T EXPRESS | 22000
+kost | LISTRIK PASCABAYAR | 410000
+makan | FILOSOFI KOPI | 39000
+## Traveler | bni
+tune
+transport | TRAVELOKA | 780000
+transport | TIKET.COM | 455000
+transport | KAI ACCESS | 260000
+transport | GARUDA INDONESIA | 1450000
+transport | LION AIR | 730000
+transport | DAMRI BANDARA | 80000
+makan | BEBEK TEPI SAWAH | 137000
+transport | HOTEL IBIS MALIOBORO | 465000
+transport | AGODA | 512000
+belanja | KRISNA OLEH OLEH | 243000
+transport | REDDOORZ | 189000
+hiburan | TIKET MASUK PRAMBANAN | 50000
+transport | ASDP FERRY | 72000
+makan | SEAFOOD JIMBARAN | 260000
+transport | SEWA MOTOR BALI | 75000
+exam
+transport | CITILINK | 690000
+transport | AIRBNB | 640000
+hiburan | TAMAN SAFARI | 230000
+transport | PO ROSALIA INDAH | 195000
+transport | OYO ROOMS | 150000
+transport | WHOOSH KCIC | 250000
+makan | GUDEG YU DJUM | 45000
+transport | PELNI | 340000
+transport | RENTAL MOBIL JOGJA | 350000
+## Penggemar fashion dan kecantikan | shopeepay
+tune
+belanja | ZALORA | 325000
+belanja | H&M | 279000
+kesehatan | SOCIOLLA | 188000
+kesehatan | SALON CANTIK | 150000
+belanja | MATAHARI DEPT STORE | 259000
+belanja | MINISO | 59000
+belanja | LAZADA | 134000
+makan | MIXUE | 16000
+kesehatan | BARBERSHOP GENTLEMAN | 40000
+belanja | SEPATU BATA | 299000
+kesehatan | SKINTIFIC OFFICIAL | 129000
+belanja | BUTIK ANGGUN | 210000
+belanja | TikTok Shop | 87000
+belanja | EIGER ADVENTURE | 319000
+? | Putri Ayu Lestari | 75000
+exam
+kesehatan | ERHA CLINIC | 480000
+belanja | ERIGO STORE | 145000
+belanja | BATIK KERIS | 350000
+belanja | THRIFT BAJU MURAH | 60000
+kesehatan | WARDAH BEAUTY HOUSE | 112000
+belanja | MR.DIY | 45000
+makan | GULU GULU | 28000
+belanja | DISTRO URBAN | 120000
+kesehatan | NAIL ART STUDIO | 130000
+## Pensiunan yang rajin beribadah | seabank
+tune
+? | GEREJA KRISTEN JAWA | 100000
+? | BAZNAS | 50000
+kesehatan | RS ISLAM SULTAN AGUNG | 275000
+belanja | PASAR PAGI | 56000
+makan | RAWON SETAN | 38000
+kesehatan | LAB CITO | 190000
+kost | PBB KOTA SEMARANG | 312000
+belanja | TOKO BANGUNAN ABADI | 145000
+transport | BUS SUMBER ALAM | 85000
+kesehatan | APOTIK SARI | 62000
+makan | SATE KAMBING PAK MANTO | 55000
+belanja | ACE HARDWARE | 174000
+pulsa | TELKOM INDONESIA | 110000
+? | MASJID AGUNG | 50000
+? | Hartono Wijaya | 300000
+exam
+? | DOMPET DHUAFA | 100000
+makan | GADO GADO BU SUM | 18000
+kesehatan | PUSKESMAS SIDOREJO | 15000
+belanja | TANAMAN HIAS ASRI | 45000
+makan | LUMPIA GANG LOMBOK | 60000
+kost | IURAN RT 05 | 50000
+kesehatan | ALAT KESEHATAN JAYA | 135000
+? | KITABISA | 50000
+transport | BECAK PAK MIN | 20000
+## Transfer ke teman, nama orang | bca
+names
+? | Tri Wahyuni | 20000
+? | BUDI SANTOSO | 21000
+? | Siti Aminah | 22000
+? | ANDI SAPUTRA | 23000
+? | Dewi Lestari | 24000
+? | EKO PRASETYO | 25000
+? | Fitri Handayani | 26000
+? | JOKO SUSILO | 27000
+? | Intan Permata | 28000
+? | RIZKY RAMADHAN | 29000
+? | Bagas Tri Laksono | 30000
+? | MATAHARI PUTRI | 31000
+? | Yohanes Kristanto | 32000
+? | MARIA GORETTI | 33000
+? | Kevin Tanoto | 34000
+? | LESTARI BUANA | 35000
+? | Ratna Sari | 36000
+? | TEGUH SANTOSA | 37000
+? | Nur Hidayah | 38000
+? | MICHAEL WIJAYA | 39000
+? | Putu Gede Arya | 40000
+? | NI MADE AYU | 41000
+? | Asep Hidayat | 42000
+? | CAHYO NUGROHO | 43000
+? | Bella Safira | 44000
+? | GITA MELATI | 45000
+? | Indah Permatasari | 46000
+? | YUSUF TAMAN | 47000
+? | Stella Angelina | 48000
+? | BUNGA CITRA | 49000
+## Campuran baru | gopay
+final
+makan | WARUNG SOTO PAK SLAMET | 15000
+makan | Kopi Nako | 32000
+makan | LOTTERIA | 54000
+makan | Nasi Goreng Kebon Sirih | 38000
+makan | TEH POCI STAND 4 | 6000
+makan | Ayam Bakar Wong Solo | 41000
+makan | KEDAI MAMAK ALI | 26000
+makan | BASO TITOTI | 36000
+transport | SPBU PERTAMINA 51 | 45000
+transport | SRIWIJAYA AIR | 820000
+transport | LRT JABODEBEK | 10000
+transport | PARKIR SECURE | 5000
+transport | SERVICE AC MOBIL DINGIN | 250000
+transport | TRAVEL CITITRANS | 135000
+pulsa | INDOSAT OOREDOO | 45000
+pulsa | WIFI ID | 5000
+kost | PLN POSTPAID | 350000
+kost | LAUNDRY EXPRESS | 28000
+kesehatan | APOTEK ROXY | 72000
+kesehatan | KLINIK KULIT NATASHA | 230000
+kesehatan | RS HERMINA | 300000
+hiburan | PRIME VIDEO | 59000
+hiburan | CINEPOLIS JAVA MALL | 45000
+hiburan | ROBLOX | 75000
+gym | EMPIRE FIT CLUB | 300000
+gym | SEWA GOR BULUTANGKIS | 50000
+kuliah | TOKO BUKU TOGAMAS | 78000
+kuliah | FOTOKOPI & JILID MAJU | 12000
+belanja | ALFA EXPRESS | 24000
+belanja | TOSERBA LARIS | 67000
+belanja | BLIBLI.COM | 230000
+belanja | TOKO KAIN MAYESTIK | 160000
+belanja | SAMSUNG STORE | 1999000
+belanja | SHOPEE INDONESIA | 88000
+? | CV MITRA ABADI | 100000
+? | SENTOSA | 45000

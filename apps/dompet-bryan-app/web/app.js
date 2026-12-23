@@ -954,7 +954,8 @@
   function guessCat(c) {
     var rules = autoCfg().rules || [], hay = String(c.merchant || c.text || '').toLowerCase();
     for (var i = 0; i < rules.length; i++) if (rules[i].m && hay.indexOf(rules[i].m) >= 0 && S.meta.categories[rules[i].c]) return rules[i].c;
-    return c.dir === 'in' ? 'lainnya-in' : 'lainnya-out';
+    if (c.dir === 'in') return 'lainnya-in';
+    return C.knownCat(c.merchant || c.text, S.meta.categories) || 'lainnya-out';
   }
   function capTx(c) {
     var date = C.dateKey(new Date(c.postedAt || Date.now()));

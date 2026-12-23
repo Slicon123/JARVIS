@@ -54,6 +54,7 @@ closed lives in Java under `android/app/src/main/java/id/bryan/dompet/capture/`:
   "apps": { "com.gojek.app": { "on": true, "source": "gopay" } },
   "wallets": { "gopay": "<walletId>", "bca": "<walletId>" },
   "rules": [ { "m": "kopi kenangan", "c": "makan" } ],
+  "known": [ ["makan", "gofood,kopi"] ],
   "defaultOut": "lainnya-out", "defaultIn": "lainnya-in",
   "walletNames": { "<walletId>": "GoPay" },
   "catNames": { "makan": "Makan & Minum" },
@@ -63,6 +64,7 @@ closed lives in Java under `android/app/src/main/java/id/bryan/dompet/capture/`:
 ```
 
 `rules` match when the lower-cased merchant (or, without a merchant, the text) contains `m`; first match wins.
+`known` (from `KNOWN_SHOPS` in `web/core.js`) is tried next, for spending only and on whole words; both sides guess the same.
 
 ## Transaction built natively on approval
 
@@ -151,7 +153,8 @@ The web layer (`web/`) can reach the phone without a cable. Lainnya → Pengatur
   exactly. It was audited before installing. Used in manual mode only: `capacitor.config.json` blanks
   `statsUrl`, `updateUrl` and `channelUrl` and sets `autoUpdate: false`, so it never contacts Capgo's servers.
 - **Rollback:** `notifyAppReady()` runs on start. A bundle that doesn't call it within 10 s is rolled back.
-  `resetWhenUpdate` returns to the built-in bundle whenever a new APK is installed.
+  `resetWhenUpdate` returns to the built-in bundle when an APK with a **higher `versionCode`** is installed. Raise it for
+  every APK, otherwise the last downloaded bundle keeps running and new native code gets an old web side.
 - **Keys:** the zip never carries `config.local.js`. On its first run, the APK copies its built-in Supabase
   config into localStorage (`dompet:ui:cloud`), and downloaded bundles read it from there.
 - **Release:** run `python tools/release_web.py`, then commit and push `web/version.js` and `release/manifest.json`.

@@ -614,7 +614,7 @@
       if (wallets.bca && !wallets.sms) wallets.sms = wallets.bca;
       var walletNames = {}; D.walletsList(true).forEach(function (w) { walletNames[w.id] = w.name; });
       var catNames = {}, catIcons = {}; Object.keys(S.meta.categories).forEach(function (id) { catNames[id] = D.catName(id); catIcons[id] = S.meta.categories[id].icon || ''; });
-      var config = { enabled: true, apps: apps, wallets: wallets, rules: (D.autoCfg().rules || []).filter(function (r) { return S.meta.categories[r.c]; }),
+      var config = { enabled: true, apps: apps, wallets: wallets, rules: (D.autoCfg().rules || []).filter(function (r) { return S.meta.categories[r.c]; }), known: C.knownConfig(S.meta.categories),
         defaultOut: S.meta.categories['lainnya-out'] ? 'lainnya-out' : '', defaultIn: S.meta.categories['lainnya-in'] ? 'lainnya-in' : '', walletNames: walletNames, catNames: catNames, catIcons: catIcons, supabase: store.cfg };
       PC.setConfig({ config: config }).catch(function () { /* plugin missing in an old build */ });
     }, 300);

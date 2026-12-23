@@ -103,6 +103,17 @@ public class ApproverTest {
     }
 
     @Test
+    public void knownShops() throws Exception {
+        cfg.put("known", new JSONArray().put(new JSONArray().put("transport").put("krl,kai"))
+                .put(new JSONArray().put("belanja").put("kopi")));
+        assertEquals("transport", ConfigStore.guessCategory(cfg, capture("out", "gopay", "PT KAI-Access", null)));
+        assertEquals("lainnya-out", ConfigStore.guessCategory(cfg, capture("out", "gopay", "Toko Pakaian", null)));
+        // a shop he filed himself wins; income is never guessed from a shop
+        assertEquals("makan", ConfigStore.guessCategory(cfg, capture("out", "gopay", "Kopi Kenangan", null)));
+        assertEquals("lainnya-in", ConfigStore.guessCategory(cfg, capture("in", "gopay", "KAI", null)));
+    }
+
+    @Test
     public void categoryIcon() throws Exception {
         cfg.put("catIcons", new JSONObject().put("makan", "utensils"));
         assertEquals("utensils", ConfigStore.catIcon(cfg, "makan"));

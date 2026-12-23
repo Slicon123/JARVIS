@@ -452,7 +452,38 @@
     };
   }
 
+  // ---------- shops everyone knows ----------
+  // First guess for a payment from a shop Bryan has not filed yet; the shops he filed himself always win.
+  // Whole words only ("kai" is not in "pakaian"), first match wins, so gofood sits above gojek. Keys are category ids.
+  // Leave out words that are also people's names (tri). Check every change with: node tools/persona_test.js
+  var KNOWN_SHOPS = [
+    ['makan', 'gofood,lotteria,baso,go food,grabfood,grab food,shopeefood,shopee food,kopi,coffee,kafe,cafe,starbucks,kenangan,janji jiwa,fore,tomoro,point coffee,excelso,mixue,chatime,haus,teguk,es teh,teh,boba,jus,mcdonald,mcdonalds,mcdonald s,mcd,kfc,burger,burger king,pizza,hokben,hoka hoka bento,solaria,yoshinoya,richeese,wingstop,subway,marugame,sushi,ramen,gacoan,mie,bakmi,bakso,soto,sate,ayam,bebek,geprek,nasi,padang,penyet,seafood,martabak,roti,bakery,breadtalk,j co,jco,dunkin,donat,holland bakery,resto,restoran,restaurant,rumah makan,warung makan,warteg,warmindo,angkringan,kantin,kuliner,food,dapur,chicken,burjo,rawon,gudeg,pecel,lalapan,penyetan,salad,saladstop,greenly,upnormal,sarapan,catering,steak,grill,bbq,seblak,dimsum,siomay,batagor,cireng,gorengan,ketoprak,gado gado,lontong,bubur,rendang,sop,sup,tahu,tempe,ikan bakar,es krim,ice cream,gelato,kue,cake,cakes,snack,minuman,juice,milk tea,matcha,lunch,dinner,es kelapa,kelapa muda,xiboba,gulu gulu,lumpia,tea,jajan,jajanan'],
+    ['transport', 'gojek,goride,gocar,grab,grabbike,grabcar,maxim,indrive,bluebird,blue bird,taksi,taxi,transjakarta,trans jateng,mrt,lrt,krl,kai,kereta,damri,bus,travel,tiket com,traveloka,pertamina,spbu,shell,bensin,parkir,parking,tol,e toll,bengkel,motor,mobil,ahass,honda,yamaha,tambal ban,ban,oli,sparepart,garuda,garuda indonesia,lion air,sriwijaya air,batik air,citilink,airasia,super air jet,pelita air,hotel,homestay,guest house,villa,penginapan,agoda,airbnb,booking com,reddoorz,oyo,ferry,asdp,pelni,pelabuhan,bandara,airport,stasiun,terminal,shuttle,rental mobil,rental motor,ojek,becak,angkot,bp akr,po,whoosh,kcic,kereta cepat'],
+    ['pulsa', 'pulsa,paket data,telkomsel,indosat,im3,xl,axis,smartfren,by u,indihome,biznet,first media,internet,telkom,myrepublic,wifi,kuota,iconnet'],
+    ['kost', 'pln,token listrik,listrik,pdam,kost,kos,pgn,pbb,pam,air minum,iuran,laundry,kontrakan,sewa rumah,sewa kamar,ipl'],
+    ['kesehatan', 'apotek,apotik,apotek k 24,kimia farma,century,guardian,watsons,klinik,rumah sakit,rs,dokter,halodoc,alodokter,optik,barbershop,barber,bpjs,prodia,lab,laboratorium,puskesmas,hospital,hospitals,rsud,rsia,bidan,gigi,vitamin,sociolla,skincare,skintific,wardah,kosmetik,kecantikan,beauty,clinic,salon,spa,pijat,massage,cukur,pangkas rambut,fisioterapi,alat kesehatan,kesehatan,nail,nails'],
+    ['hiburan', 'netflix,prime video,roblox,spotify,disney,vidio,wetv,viu,youtube,steam,riot,garena,playstation,nintendo,cgv,xxi,cinepolis,bioskop,karaoke,timezone,mobile legends,free fire,codashop,unipin,google play,app store,warnet,tiket masuk,konser,museum,wisata,kebun binatang,game,games,voucher game,billiard,bowling,genshin,genshin impact,rental ps,taman safari,taman mini,taman hiburan'],
+    ['gym', 'gym,fit club,fitness,futsal,badminton,kolam renang,yoga,pilates,soccer,mini soccer,padel,tenis,basket,lapangan,gor,renang,zumba'],
+    ['kuliah', 'uksw,universitas,fotokopi,fotocopy,photocopy,gramedia,percetakan,spp,sekolah,kampus,kursus,bimbel,buku,print,alat tulis,atk'],
+    ['belanja', 'indomaret,alfamart,alfamidi,superindo,super indo,hypermart,transmart,lotte mart,lawson,familymart,family mart,circle k,minimarket,supermarket,swalayan,toserba,tokopedia,shopee,lazada,blibli,bukalapak,tiktok shop,zalora,uniqlo,matahari dept,matahari department,alfa express,miniso,mr diy,ace hardware,ikea,toko,pasar,sayur,buah,sembako,daging,mothercare,baby shop,decathlon,notebook,komputer,erafone,ibox,elektronik,electronic,jne,j t,jnt,sicepat,anteraja,ninja xpress,pos indonesia,oleh oleh,souvenir,h m,sepatu,sandal,tas,butik,distro,fashion,batik,baju,kaos,hijab,thrift,eiger,erigo,zara,pull bear,cotton on,mart,store,plaza elektronik,bangunan,mebel,furniture,tanaman,wholesale,grosir'],
+    ['makan', 'warung,depot,kedai'] // last: only when nothing more telling is in the name
+  ];
+  // word -> its places in the list, so a guess looks up the few words of a name instead of walking all of them
+  var KNOWN_AT = {};
+  KNOWN_SHOPS.forEach(function (k, i) { k[1].split(',').forEach(function (w) { (KNOWN_AT['$' + w] = KNOWN_AT['$' + w] || []).push(i); }); });
+  // ['makan', 'gofood,lotteria,baso,go food,...'] for the categories that exist; this is also what the Android side gets
+  function knownConfig(cats) { return KNOWN_SHOPS.filter(function (k) { return cats[k[0]] && !cats[k[0]].archived; }); }
+  // same rule as ConfigStore.known on the Android side: anything but a letter or digit separates words
+  function knownCat(text, cats) {
+    var w = String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), best = KNOWN_SHOPS.length;
+    for (var i = 0; i < w.length; i++) for (var n = 1; n <= 3 && i + n <= w.length; n++) {
+      (KNOWN_AT['$' + w.slice(i, i + n).join(' ')] || []).forEach(function (at) { var c = cats[KNOWN_SHOPS[at][0]]; if (at < best && c && !c.archived) best = at; });
+    }
+    return best < KNOWN_SHOPS.length ? KNOWN_SHOPS[best][0] : '';
+  }
+
   var api = {
+    knownConfig: knownConfig, knownCat: knownCat,
     NAMES: NAMES, setLang: setLang, lang: lang, T: T, pad: pad, dayName: dayName, weekHeads: weekHeads, decimal: decimal,
     dateKey: dateKey, todayKey: todayKey, parseKey: parseKey, ymOf: ymOf, addMonths: addMonths, daysInMonth: daysInMonth,
     addDays: addDays, daysBetween: daysBetween, monthLabel: monthLabel, monthName: monthName, dayLabel: dayLabel, dayLong: dayLong, weekdayMon: weekdayMon,
