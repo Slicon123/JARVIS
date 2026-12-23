@@ -13,6 +13,10 @@ Milestone 1 (`v0.1.0`) and Milestone 2 (`v0.2.0`: logger, rest timer, routines, 
 on his phone on 23 Dec 2026. Open: he still has to try saving a backup to a folder; the Hevy history import (CSV) comes
 next but he deferred it, and he must export the file from Hevy himself.
 
+v0.3.0 (24 Dec 2026, branch `feat/workout-redesign`): workout section redesigned after his Hevy screenshots, with own moving
+figures and muscle maps. On GitHub only. He said: install on the phone only when he asks; after that check, merge and tag.
+Until then test it myself in the web preview at phone size.
+
 His decisions, 23 Dec 2026: all app text in English; Montra colours with Hevy-green finished sets; on silent with the
 screen off the rest timer stays quiet.
 
