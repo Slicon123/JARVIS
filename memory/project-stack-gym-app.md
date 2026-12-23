@@ -9,10 +9,15 @@ Stack (renamed from IronLog by Bryan, 23 Dec 2026) is his personal gym log: Andr
 features. Code is in `C:\Users\p\.gemini\antigravity\scratch\ironlog`, private GitHub repo `ironlog` (folder and
 repo keep the old name). Its `HANDOVER.md` is the source of truth and is shared with Antigravity.
 
-Milestone 1 finished and checked on his phone 23 Dec 2026 (tag `v0.1.0`). Next is Milestone 2: workout logger plus a
-simple backup, moved forward from Milestone 5 because the app has no cloud copy of any kind.
+Milestone 1 (`v0.1.0`) and Milestone 2 (`v0.2.0`: logger, rest timer, routines, backup) were both finished and checked
+on his phone on 23 Dec 2026. Open: he still has to try saving a backup to a folder; the Hevy history import (CSV) comes
+next but he deferred it, and he must export the file from Hevy himself.
+
+His decisions, 23 Dec 2026: all app text in English; Montra colours with Hevy-green finished sets; on silent with the
+screen off the rest timer stays quiet.
 
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
-Actions (about 20 min) and installed over USB. He wants to be told when the USB cable can be unplugged.
+Actions (about 20 min) and installed over USB. He wants to be told when the USB cable can be
+unplugged, and wants Stack closed on his phone when testing is done.
 Related: [[project-gym-hypertrophy]], [[reference-expense-tracker]].
