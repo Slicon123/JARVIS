@@ -19,6 +19,7 @@
 - [Gym — hypertrophy](project-gym-hypertrophy.md) — 4-day upper/lower split around class times
 - [Gym — bulking nutrition](project-gym-nutrition-bulking.md) — 54 kg at 172 cm; 2,800 kcal target, kost catering, which steps he committed to
 - [Catering tracker](reference-catering-tracker.md) — Rp 450.000 = 48 menu, Minggu libur; claude.ai page counting menus per payment, data in its db
+- [Trip Bali tracker](reference-trip-bali-tracker.md) — family trip expense page (Dec 2026), data in its db, WhatsApp recap button; he updates it until 26 Dec 2026; ask before counting doubtful or double receipts
 - [Dompet Bryan](reference-expense-tracker.md) — expense artifact + Montra Android app (Supabase, phone is source of truth); never sync demo data with real keys; run tools/mirror.js before answering spending
 - [Plain language](feedback-plain-language-explanations.md) — short sentences, no unexplained jargon; he won't ask what a term means
 - [Claude account context](user-claude-account-context.md) — Pro plan; desktop app Code tab now (no @browser needed), earlier VS Code (no status line); phone runs Claude Code too; home internet laggy, sometimes down
