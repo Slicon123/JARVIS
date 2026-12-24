@@ -19,6 +19,12 @@ v0.4.0 (24 Dec 2026, branch `feat/custom-exercises`) is on GitHub only: his own 
 from a 12-persona critique he asked for (`docs/PERSONA_REVIEW.md` in that repo ranks what Stack lacks against Hevy). He says
 when to install; after the phone check, merge and tag. Until then test it myself in the web preview at phone size.
 
+v0.5.0 (branch `feat/hevy-gaps`, paused 24 Dec 2026 to move to a new session): all the Hevy-gap features are coded and tested
+(history editing, stats, Hevy CSV import, body measurements, and more). The body and exercise pictures are being redrawn as our
+own 3D figure in Hevy's style, not wired into the app yet; the to-do list is `HANDOVER.md` section 0. He wants them as close to
+Hevy's style as possible, the right muscles lit, natural and not stiff movement, and animation only if it stays light. Never copy
+or trace Hevy's images. No APK built yet; install only when he says "pasang".
+
 He rejected the old text sizes: weak hierarchy and "PREVIOUS" cut to dots. Text must have clear size steps and column heads
 must never be cut; use the roles in `src/ui/type.ts`, never one-off sizes.
 
