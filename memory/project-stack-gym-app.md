@@ -13,9 +13,14 @@ Milestone 1 (`v0.1.0`) and Milestone 2 (`v0.2.0`: logger, rest timer, routines, 
 on his phone on 23 Dec 2026. Open: he still has to try saving a backup to a folder; the Hevy history import (CSV) comes
 next but he deferred it, and he must export the file from Hevy himself.
 
-v0.3.0 (24 Dec 2026, branch `feat/workout-redesign`): workout section redesigned after his Hevy screenshots, with own moving
-figures and muscle maps. On GitHub only. He said: install on the phone only when he asks; after that check, merge and tag.
-Until then test it myself in the web preview at phone size.
+v0.3.0 (workout redesign after his Hevy screenshots) was installed, checked on his phone, merged and tagged on 24 Dec 2026.
+
+v0.4.0 (24 Dec 2026, branch `feat/custom-exercises`) is on GitHub only: his own custom exercises, a new type scale, and fixes
+from a 12-persona critique he asked for (`docs/PERSONA_REVIEW.md` in that repo ranks what Stack lacks against Hevy). He says
+when to install; after the phone check, merge and tag. Until then test it myself in the web preview at phone size.
+
+He rejected the old text sizes: weak hierarchy and "PREVIOUS" cut to dots. Text must have clear size steps and column heads
+must never be cut; use the roles in `src/ui/type.ts`, never one-off sizes.
 
 His decisions, 23 Dec 2026: all app text in English; Montra colours with Hevy-green finished sets; on silent with the
 screen off the rest timer stays quiet.
