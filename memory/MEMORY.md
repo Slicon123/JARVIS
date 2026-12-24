@@ -14,7 +14,7 @@
 - [Content clipping automation](project-content-clipping-automation.md) — automated Shorts/TikTok clipping pipeline, Indonesian finance podcasts first
 - [Electronics course](project-electronics-course.md) — first-principles electronics in Bahasa Indonesia, currently on ground symbols
 - [Valeton GP-100 presets](project-guitar-presets-gp100.md) — tone matching with real block names; open Power LD noise issue; preset/installer paths; uninstall registry fix pending (admin)
-- [Freqtrade TurtleSwing bot](project-freqtrade-turtle-swing.md) — crypto swing bot in Trading\freqtrade, Gate.io only; 1% and 2% dry-runs live since 16 Nov 2026; compare ~16 Dec
+- [Freqtrade TurtleSwing bot](project-freqtrade-turtle-swing.md) — dry-runs deleted 24 Dec 2026 (0 trades), don't restart unless he asks; strategies + backtests still in Trading\freqtrade
 - [Investing approach](user-investing-approach.md) — global, fundamentals-driven, tiered portfolios with bear cases
 - [Gym — hypertrophy](project-gym-hypertrophy.md) — 4-day upper/lower split around class times
 - [Gym — bulking nutrition](project-gym-nutrition-bulking.md) — 54 kg at 172 cm; 2,800 kcal target, kost catering, which steps he committed to
