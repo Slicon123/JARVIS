@@ -1,11 +1,11 @@
 ---
 name: project-freqtrade-turtle-swing
-description: "Bryan's Freqtrade TurtleSwing crypto bot — both dry-runs deleted 24 Dec 2026 at his request; strategies, backtests and install still in Trading\\freqtrade"
+description: "Bryan's Freqtrade TurtleSwing crypto bot — dry-runs and the whole install deleted 24 Dec 2026 at his request; rule card and backtest results kept here"
 metadata:
   node_type: memory
   type: project
   originSessionId: 8e56acde-2208-46ab-a2c9-e24cdef9a43f
-  modified: 2026-12-24T16:40:33.989Z
+  modified: 2026-12-24T16:40:47.101Z
 ---
 
 **Status (24 Dec 2026):** Bryan asked for the trading dry-run to be deleted. Both bots stopped; the
