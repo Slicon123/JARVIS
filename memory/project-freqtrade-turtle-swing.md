@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 8e56acde-2208-46ab-a2c9-e24cdef9a43f
-  modified: 2026-12-24T16:39:11.114Z
+  modified: 2026-12-24T16:40:33.989Z
 ---
 
 **Status (24 Dec 2026):** Bryan asked for the trading dry-run to be deleted. Both bots stopped; the
@@ -13,9 +13,9 @@ Startup shortcut, `Mulai dry-run.bat`, both dry-run databases, logs and Telegram
 Recycle Bin. 0 trades in either robot over the whole run (16 Nov–24 Dec 2026). Do not restart it
 unless he asks. The two Telegram bots themselves ("Turtle Swing", "Turtle Swing 2") were not deleted.
 
-**What is left** in `C:\Bryan De Great\Trading\freqtrade\` (outside any git repo): `.venv` (Freqtrade
-2026.10, native Windows, Python 3.14), `config.json` (dry_run true), `user_data\strategies\TurtleSwing.py`
-+ `TurtleSwing2pct.py` (subclass, `risk_per_trade = 0.02`), price data and backtest results.
+**Whole folder removed too (24 Dec 2026, at his request):** `C:\Bryan De Great\Trading\freqtrade\`
+(Freqtrade 2026.10 `.venv`, `config.json`, `TurtleSwing.py` + `TurtleSwing2pct.py`, price data,
+backtest results, 570 MB) is in the Recycle Bin. Once the bin is emptied only this note remains.
 
 **Rule card** (Turtle System 1, crypto spot, long only, daily candles, BTC/USDT + ETH/USDT):
 close above SMA200 filter; buy on close > previous 20-day high; sell on close < previous 10-day low;
