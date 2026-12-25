@@ -19,10 +19,11 @@ v0.4.0 (24 Dec 2026, branch `feat/custom-exercises`) is on GitHub only: his own 
 from a 12-persona critique he asked for (`docs/PERSONA_REVIEW.md` in that repo ranks what Stack lacks against Hevy). He says
 when to install; after the phone check, merge and tag. Until then test it myself in the web preview at phone size.
 
-v0.5.0 (branch `feat/hevy-gaps`, paused 25 Dec 2026 about 01:10 because his usage was running out): all Hevy-gap features done;
-our own 3D body and exercise pictures are wired in and checked on localhost. Left: pack the real exercise videos once the render
-is done, the on-screen stress test he asked for ("stress test semaksimal mungkin"), regression tests, final push that builds the
-APK. The data stress test is done and its 11 problems are fixed. Ordered to-do list: `HANDOVER.md` section 0, "Yang tersisa".
+v0.5.0 (branch `feat/hevy-gaps`): all work finished 25 Dec 2026. Hevy-gap features, own 3D body and 59 exercise videos, data and
+on-screen stress tests, all found bugs fixed with regression tests, pushed so GitHub builds the APK. Not installed, merged or
+tagged; he has not yet seen the final pictures. The phone checklist is in `HANDOVER.md` section 0, "Yang tersisa".
+Lesson: typecheck and tests passed while every screen change was dead (router functions saved too early); only the localhost
+preview showed it, so always click through the preview before calling a build ready.
 He wants natural human movement, a torso that bends with the load, truly upright standing, machines shaped like real ones, the
 right muscles lit, and animation only if it stays light. Never copy or trace Hevy's images. Install only when he says "pasang".
 
