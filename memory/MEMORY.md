@@ -89,3 +89,4 @@
 - [Channel US story](project-channel-us-story.md) — planned 18 Dec 2026: English animated story series (Part 1/2/3) for US viewers, separate from @rupanya.gini; plan in Animasi\channel-us\WORKPLAN.md; separate voice key/accounts, YouTube first, no VPN; genre/name/voice undecided
 - [Cinetic](reference-cinetic.md) — permanent `cinetic-studio` skill since 23 Dec 2026 for app/product promo films (not sekitar, no voiceover); films in Animasi\cinetic\<slug>, worked example in Animasi\cinetic-test; never his real money data
 - [Stack gym app](project-stack-gym-app.md) — private offline Android gym tracker (was IronLog), Expo + GitHub Actions APK; v0.5.0 build #8 on his phone since 25 Dec 2026; build #9 (two small fixes) still to install, check, merge and tag; read its HANDOVER.md section 0 first
+- [Boredom games](reference-boredom-games.md) — Nyamuk night (survival, apps/nyamuk) + Monkey guitar game, both 25 Dec 2026; check before making another
