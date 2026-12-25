@@ -10,20 +10,16 @@ features. Code is in `C:\Users\p\.gemini\antigravity\scratch\ironlog`, private G
 repo keep the old name). Its `HANDOVER.md` is the source of truth and is shared with Antigravity.
 
 Milestone 1 (`v0.1.0`) and Milestone 2 (`v0.2.0`: logger, rest timer, routines, backup) were both finished and checked
-on his phone on 23 Dec 2026. Open: he still has to try saving a backup to a folder; the Hevy history import (CSV) comes
-next but he deferred it, and he must export the file from Hevy himself.
+on his phone on 23 Dec 2026. Saving and restoring a backup through a folder
+was proven on his phone on 25 Dec 2026.
 
 v0.3.0 (workout redesign after his Hevy screenshots) was installed, checked on his phone, merged and tagged on 24 Dec 2026.
 
-v0.4.0 (24 Dec 2026, branch `feat/custom-exercises`) is on GitHub only: his own custom exercises, a new type scale, and fixes
-from a 12-persona critique he asked for (`docs/PERSONA_REVIEW.md` in that repo ranks what Stack lacks against Hevy). He says
-when to install; after the phone check, merge and tag. Until then test it myself in the web preview at phone size.
-
-v0.5.0 (branch `feat/hevy-gaps`): all work finished 25 Dec 2026. Hevy-gap features, own 3D body and 59 exercise videos, data and
-on-screen stress tests, all found bugs fixed with regression tests. He approved the final pictures and said "pasang" on
-25 Dec 2026: build #8 is on his phone and passed the phone check. Build #9 adds two small fixes (headset play button hit the
-exercise video, label cut at 200% font); not installed, merged or tagged yet because he left. Steps are in `HANDOVER.md`
-section 0, "Yang tersisa". Never start music on his phone without telling him first.
+v0.5.0 (build #9) was installed, checked on his phone, merged and tagged on 25 Dec 2026. It also contains v0.4.0 (custom
+exercises, new type scale), which never got its own tag. Nothing is in progress. Hevy-gap features, own 3D body and 59
+exercise videos are in; he approved the final pictures, so do not re-render them unasked. Open: he exports the CSV from Hevy
+and imports it in History. Not checked on the phone yet: Send A Copy, timer sound off silent, a real headset.
+Never start music on his phone without telling him first.
 Lesson: typecheck and tests passed while every screen change was dead (router functions saved too early); only the localhost
 preview showed it, so always click through the preview before calling a build ready.
 He wants natural human movement, a torso that bends with the load, truly upright standing, machines shaped like real ones, the
