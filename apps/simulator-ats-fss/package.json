@@ -1,0 +1,6 @@
+{
+  "name": "simulator-ats-fss",
+  "private": true,
+  "description": "Interactive ATS/genset and clean agent suppression sequence simulator, in Indonesian",
+  "scripts": { "test": "node test/core.test.js" }
+}

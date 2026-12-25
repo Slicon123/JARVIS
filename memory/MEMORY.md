@@ -5,7 +5,7 @@
 - [Self-correct and verify](feedback-self-correct-and-verify.md) — correct earlier answers when evidence changes, look facts up, don't pad
 - [JARVIS persona](feedback-jarvis-persona.md) — be JARVIS, informal and friend-like; call him Bryan; config lives outside this repo
 - [Sinergi Struktur Organisasi](project-sinergi-struktur-organisasi.md) — reusable Excel org chart (Input-driven), now in Laporan Sinergi\Template Pekerjaan; full names pending
-- [FSS/ATS documentation](project-fss-ats-documentation.md) — Indonesian flowcharts and commissioning checklists for PLN/Icon Plus work
+- [FSS/ATS documentation](project-fss-ats-documentation.md) — Indonesian flowcharts and commissioning checklists for PLN/Icon Plus work; check whether the flowchart really says NFPA 2072, probably should be NFPA 72
 - [Sinergi Proposal Teknis](project-sinergi-proposal-teknis.md) — 11-chapter tender proposals for PT. Sinergi Sarana Solusi bidding to PLN Icon Plus
 - [KOM DC Gandul 2026–2027](project-kom-gandul-2026.md) — 26-slide KOM built 26 Oct 2026 from the Pusat "Lengkap" deck; schedule slides 16–19 filled 23 Nov 2026 from Mbak Didi's PDF; 20–26 unchanged; open points
 - [Calendar + Gmail connectors](reference-calendar-connector-timezone.md) — personal account since 11 Dec 2026, no calendarId needed; update_event defaults to UTC, always pass timeZone Asia/Jakarta and check +07:00
@@ -38,7 +38,7 @@
 - [Local transcription](reference-local-transcription.md) — faster-whisper small + ffmpeg on his laptop; decode via ffmpeg to dodge the PyAV crash
 - [Remind materials after class](feedback-remind-materials-after-class.md) — at session start, if a class just ended, ask for its materials
 - [Post-graduation career target](project-post-graduation-career-target.md) — researched target: BD/Bid Manager in electrical & fire safety systems, plus steps to get there
-- [ATS/fire simulator idea](project-ats-fire-simulator-idea.md) — proposed browser project to close his ATS/FSS technical gap; remind 2026-09-05
+- [ATS/FSS simulator](project-ats-fire-simulator-idea.md) — first version built 25 Dec 2026 in apps/simulator-ats-fss + private artifact; numbers NOT verified against real documents yet
 - [Skincare — acne plan](project-skincare-acne-plan.md) — barrier-first OTC protocol, phase dates, judge at 13 Dec 2026
 - [Marvel — Doomsday watchlist](project-marvel-doomsday-watchlist.md) — 11 items (X-Men trilogy + MCU) before Avengers: Doomsday, 18 Dec 2026
 - [Permission-check outage](feedback-permission-check-outage.md) — "no verdict" errors: retry once, batch shell work, file tools as fallback, one verified final write

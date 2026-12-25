@@ -24,4 +24,9 @@ Files live in `C:\Bryan De Great\Laporan Sinergi\` ([[reference-folder-layout]])
 
 Bryan produces these documents but does not do the field work behind them and does not hold the deep technical knowledge (see [[user-bryan-profile]]). He is not a check on your accuracy — whatever you assert, he will likely submit. Look up every clause number, agent concentration, and panel spec, and flag explicitly where a real engineer needs to confirm a value before the document goes out.
 
-Related: [[user-bryan-profile]]
+**To check (25 Dec 2026):** the line above says the FSS flowchart cites NFPA 2072 (file itself not opened). A search found no standard with that number; the
+closest is NFPA 1072 (hazmat responder qualifications, now in NFPA 470), which has nothing to do with fire suppression. The
+fire alarm code is NFPA 72, so 2072 is probably a typo for 72. Not confirmed on nfpa.org. Also, 3M stopped making Novec 1230
+at the end of 2025; the generic name is FK-5-1-12, so check the brand name in new documents.
+
+Related: [[user-bryan-profile]], [[project-ats-fire-simulator-idea]]
