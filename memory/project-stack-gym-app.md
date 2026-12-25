@@ -20,8 +20,10 @@ from a 12-persona critique he asked for (`docs/PERSONA_REVIEW.md` in that repo r
 when to install; after the phone check, merge and tag. Until then test it myself in the web preview at phone size.
 
 v0.5.0 (branch `feat/hevy-gaps`): all work finished 25 Dec 2026. Hevy-gap features, own 3D body and 59 exercise videos, data and
-on-screen stress tests, all found bugs fixed with regression tests, pushed so GitHub builds the APK. Not installed, merged or
-tagged; he saw and approved the final pictures on 25 Dec 2026. The phone checklist is in `HANDOVER.md` section 0, "Yang tersisa".
+on-screen stress tests, all found bugs fixed with regression tests. He approved the final pictures and said "pasang" on
+25 Dec 2026: build #8 is on his phone and passed the phone check. Build #9 adds two small fixes (headset play button hit the
+exercise video, label cut at 200% font); not installed, merged or tagged yet because he left. Steps are in `HANDOVER.md`
+section 0, "Yang tersisa". Never start music on his phone without telling him first.
 Lesson: typecheck and tests passed while every screen change was dead (router functions saved too early); only the localhost
 preview showed it, so always click through the preview before calling a build ready.
 He wants natural human movement, a torso that bends with the load, truly upright standing, machines shaped like real ones, the
