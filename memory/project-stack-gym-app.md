@@ -25,10 +25,10 @@ preview showed it, so always click through the preview before calling a build re
 He wants natural human movement, a torso that bends with the load, truly upright standing, machines shaped like real ones, the
 right muscles lit, and animation only if it stays light. Never copy or trace Hevy's images. Install only when he says "pasang".
 
-On 26 Dec 2026 he asked for one-tap updates like Montra. v0.6.0 (branch `feat/update-button`) adds Workout Settings > App >
-Check For Updates; the app now has internet permission, used only by that button. Still open: his yes to a public repo
-`stack-updates` for the compiled files, the v0.6.0 APK over USB, and a first real update on the phone. Android-side changes
-still need USB. Steps are in `HANDOVER.md` section 0a.
+On 26 Dec 2026 he asked for one-tap updates like Montra. Done and proven on his phone the same day (v0.6.1, merged and tagged):
+Workout Settings > App > Check For Updates. Ship later changes with `node tools/update.mjs --push` (compiled files go to the
+public repo `stack-updates`, which he approved), then tell him to tap after 5 minutes, since an earlier tap caches the old answer.
+Only Android-side changes still need an APK over USB. Steps are in `HANDOVER.md` section 0a.
 
 He rejected the old text sizes: weak hierarchy and "PREVIOUS" cut to dots. Text must have clear size steps and column heads
 must never be cut; use the roles in `src/ui/type.ts`, never one-off sizes.
@@ -38,6 +38,6 @@ screen off the rest timer stays quiet.
 
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
-Actions (about 20 min) and installed over USB. He wants to be told when the USB cable can be
+Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
 unplugged, and wants Stack closed on his phone when testing is done.
 Related: [[project-gym-hypertrophy]], [[reference-expense-tracker]].
