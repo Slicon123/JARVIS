@@ -1,6 +1,6 @@
 ---
 name: project-stack-gym-app
-description: Stack, Bryan's private offline Android gym tracker (Expo, formerly IronLog); repo location, status, and rules that would be costly to break
+description: Stack, Bryan's private Android gym tracker, offline except its update button (Expo, formerly IronLog); repo location, status, and rules that would be costly to break
 metadata:
   type: project
 ---
@@ -16,7 +16,7 @@ was proven on his phone on 25 Dec 2026.
 v0.3.0 (workout redesign after his Hevy screenshots) was installed, checked on his phone, merged and tagged on 24 Dec 2026.
 
 v0.5.0 (build #9) was installed, checked on his phone, merged and tagged on 25 Dec 2026. It also contains v0.4.0 (custom
-exercises, new type scale), which never got its own tag. Nothing is in progress. Hevy-gap features, own 3D body and 59
+exercises, new type scale), which never got its own tag. Hevy-gap features, own 3D body and 59
 exercise videos are in; he approved the final pictures, so do not re-render them unasked. Open: he exports the CSV from Hevy
 and imports it in History. Not checked on the phone yet: Send A Copy, timer sound off silent, a real headset.
 Never start music on his phone without telling him first.
@@ -24,6 +24,11 @@ Lesson: typecheck and tests passed while every screen change was dead (router fu
 preview showed it, so always click through the preview before calling a build ready.
 He wants natural human movement, a torso that bends with the load, truly upright standing, machines shaped like real ones, the
 right muscles lit, and animation only if it stays light. Never copy or trace Hevy's images. Install only when he says "pasang".
+
+On 26 Dec 2026 he asked for one-tap updates like Montra. v0.6.0 (branch `feat/update-button`) adds Workout Settings > App >
+Check For Updates; the app now has internet permission, used only by that button. Still open: his yes to a public repo
+`stack-updates` for the compiled files, the v0.6.0 APK over USB, and a first real update on the phone. Android-side changes
+still need USB. Steps are in `HANDOVER.md` section 0a.
 
 He rejected the old text sizes: weak hierarchy and "PREVIOUS" cut to dots. Text must have clear size steps and column heads
 must never be cut; use the roles in `src/ui/type.ts`, never one-off sizes.
