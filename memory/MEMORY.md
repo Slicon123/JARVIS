@@ -85,6 +85,7 @@
 - [Upload script (Python)](project-upload-script-python.md) — unggah-otomatis\ scripts per platform, YouTube via official API; never disguise automation; bantu.py <slug>; IG + FB via Claude in Chrome since 29 Dec 2026 (third Meta lockout 25 Dec), steps in the note
 - [Gemini handoff](project-gemini-handoff.md) — Gemini researches into JARVIS/handoff, /cek-inbox checks, /build-approved builds; stock 5 product + 5 non-product (handoff/stok.py)
 - [Sculta 3D tool](reference-sculta-3d-tool.md) — headless Rust 3D modeler; rechecked 23 Dec 2026, adds no realism to sekitar films; revisit only for exact CAD geometry
+- [Colab render test](reference-colab-render.md) — official Colab CLI works on his Windows; T4 4.4x slower than the laptop and corrupt frames (29 Dec 2026); keep rendering on the laptop
 - [HyperFrames](reference-hyperframes.md) — audited 18 Dec 2026, clean; test CLI in Animasi\hyperframes-test, telemetry off, no plugin/login; vs animate + Manim verdict
 - [Channel US story](project-channel-us-story.md) — planned 18 Dec 2026: English animated story series (Part 1/2/3) for US viewers, separate from @rupanya.gini; plan in Animasi\channel-us\WORKPLAN.md; separate voice key/accounts, YouTube first, no VPN; genre/name/voice undecided
 - [Cinetic](reference-cinetic.md) — permanent `cinetic-studio` skill since 23 Dec 2026 for app/product promo films (not sekitar, no voiceover); films in Animasi\cinetic\<slug>, worked example in Animasi\cinetic-test; never his real money data
