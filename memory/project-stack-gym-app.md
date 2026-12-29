@@ -36,6 +36,15 @@ must never be cut; use the roles in `src/ui/type.ts`, never one-off sizes.
 His decisions, 23 Dec 2026: all app text in English; Montra colours with Hevy-green finished sets; on silent with the
 screen off the rest timer stays quiet.
 
+29 Dec 2026: the home, running-workout bar and bottom tabs were polished to feel like Montra on branch `feat/home-polish`
+(pushed, not merged, not on his phone: wait for his yes, then `tools/update.mjs --push`). Undo point: tag
+`sebelum-desain-29des`. The bottom tabs take only the animation of marketplace.rielcode.com (box slides 240 ms, icon grows);
+he corrected me when I also took its look. The big design brief (60-30-10, new palette) is on hold because the later task
+forbids changing shared defaults.
+Same day, 10 professional personas reviewed it: `docs/PERSONA_REVIEW_2.md`, rerun with `tools/persona.js` and the
+`uji-persona` skill. Top finding: a new weight in set 1 does not carry to the next sets when a workout starts from a routine.
+Nothing from that list is fixed yet; he decides.
+
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
