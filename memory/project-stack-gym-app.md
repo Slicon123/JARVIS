@@ -37,7 +37,7 @@ His decisions, 23 Dec 2026: all app text in English; Montra colours with Hevy-gr
 screen off the rest timer stays quiet.
 
 29 Dec 2026: the home, running-workout bar and bottom tabs were polished to feel like Montra on branch `feat/home-polish`
-(pushed, not merged, not on his phone: wait for his yes, then `tools/update.mjs --push`). Undo point: tag
+(sent as v0.7.0 by the update button on 29 Dec 2026; merge to main and tag only after he says it is fine on his phone). Undo point: tag
 `sebelum-desain-29des`. The bottom tabs take only the animation of marketplace.rielcode.com (box slides 240 ms, icon grows);
 he corrected me when I also took its look. The big design brief (60-30-10, new palette) is on hold because the later task
 forbids changing shared defaults.
