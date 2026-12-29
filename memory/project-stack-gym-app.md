@@ -45,6 +45,11 @@ Same day, 10 professional personas reviewed it: `docs/PERSONA_REVIEW_2.md`, reru
 `uji-persona` skill. Finding 1 (a new weight in set 1 did not carry to the next sets
 when a workout starts from a routine) is fixed on the same branch; findings 2 to 13 are open, he decides.
 
+v0.7.1 (sent 29 Dec 2026, 23:40, same branch): bottom tabs can be dragged with a finger and switch screens live; the workout grows
+out of the pressed button and collapses into the in-progress bar; "Kg" on the running workout's Volume only (other screens still
+"kg", he was asked). Merge and tag only after his phone check. Lesson: Reanimated pauses while React mounts a screen, so never
+switch screens in the fast part of an animation.
+
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
