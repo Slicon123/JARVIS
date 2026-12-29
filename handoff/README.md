@@ -19,7 +19,7 @@ File lain:
 - `GEMINI_KOMENTAR.md`: prompt tambang komentar (Gemini membaca file mentah itu, bukan browser; maks 10 bibit, hasil di `komentar/`). Bibitnya belum ide: `GEMINI_RESEARCH.md` memakainya sebagai titik mulai.
 - `GEMINI_PERFORMA.md`: prompt pelacak performa (angka Studio film berumur 1 dan 7 hari ke `performa/data.csv`; angka publik sudah dikerjakan skrip `sosmed-audit`). Butuh browser Antigravity yang sudah login oleh Bryan.
 - `aturan/`: aturan kecil yang dibaca per langkah (`browser`, `sumber`, `kanal`, `produk`), supaya Gemini tidak memuat semuanya sekaligus. Prompt `GEMINI_*.md` tinggal langkah dan menunjuk file mana dibaca kapan.
-- `global-skill/rupanya-gini/`: skill penunjuk jalan yang disalin ke `~/.gemini/skills/rupanya-gini` (skill global Antigravity, jalan di chat tanpa workspace). Sumbernya di sini; ubah di sini lalu salin ulang.
+- `global-skill/rupanya-gini/`: skill penunjuk jalan yang disalin ke `~/.gemini/skills/rupanya-gini` dan `~/.gemini/config/skills/rupanya-gini` (yang kedua dibaca T3 Code) (skill global Antigravity, jalan di chat tanpa workspace). Sumbernya di sini; ubah di sini lalu salin ulang ke dua tempat itu.
 - `periksa_hasil.py`: cek bentuk keluaran dua tugas itu tanpa internet.
 - `GEMINI.md`: aturan tetap yang Antigravity muat sendiri saat folder ini dibuka sebagai workspace.
 - `.agents/skills/riset-ide`, `buat-affiliate`, `tambang-komentar` dan `lacak-performa`: empat skill Antigravity yang menunjuk ke prompt masing-masing (satu sumber kebenaran, tidak ada salinan).
