@@ -42,8 +42,8 @@ screen off the rest timer stays quiet.
 he corrected me when I also took its look. The big design brief (60-30-10, new palette) is on hold because the later task
 forbids changing shared defaults.
 Same day, 10 professional personas reviewed it: `docs/PERSONA_REVIEW_2.md`, rerun with `tools/persona.js` and the
-`uji-persona` skill. Top finding: a new weight in set 1 does not carry to the next sets when a workout starts from a routine.
-Nothing from that list is fixed yet; he decides.
+`uji-persona` skill. Finding 1 (a new weight in set 1 did not carry to the next sets
+when a workout starts from a routine) is fixed on the same branch; findings 2 to 13 are open, he decides.
 
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
