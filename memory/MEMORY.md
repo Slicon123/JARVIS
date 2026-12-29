@@ -82,7 +82,7 @@
 - [Web work on Sonnet](feedback-web-work-cheaper-model.md) — search, page reads, Chrome, Agent Reach, Shopee links: subagent with model sonnet, never the main model (20 Nov 2026)
 - [IG + FB one caption](feedback-ig-fb-one-caption.md) — film without a product: one "## Instagram & Facebook" section; only product films keep a separate Facebook block with the Shopee link (20 Nov 2026)
 - [No toxicology in sekitar ideas](feedback-sekitar-no-toxicology-detail.md) — chemical topics: physics angle + one safety line; poisoning/body-harm detail got the kapur-barus chat paused by the [bio] safeguard (30 Nov 2026); flagged chat = clean block + fresh chat
-- [Upload script (Python)](project-upload-script-python.md) — unggah-otomatis\ scripts per platform, YouTube via official API; never disguise automation; bantu.py <slug>
+- [Upload script (Python)](project-upload-script-python.md) — unggah-otomatis\ scripts per platform, YouTube via official API; never disguise automation; bantu.py <slug>; IG + FB via Claude in Chrome since 29 Dec 2026 (third Meta lockout 25 Dec), steps in the note
 - [Gemini handoff](project-gemini-handoff.md) — Gemini researches into JARVIS/handoff, /cek-inbox checks, /build-approved builds; stock 5 product + 5 non-product (handoff/stok.py)
 - [Sculta 3D tool](reference-sculta-3d-tool.md) — headless Rust 3D modeler; rechecked 23 Dec 2026, adds no realism to sekitar films; revisit only for exact CAD geometry
 - [HyperFrames](reference-hyperframes.md) — audited 18 Dec 2026, clean; test CLI in Animasi\hyperframes-test, telemetry off, no plugin/login; vs animate + Manim verdict
