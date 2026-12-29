@@ -53,6 +53,9 @@ switch screens in the fast part of an animation.
 v0.7.2 (30 Dec 2026): he reported the bottom tabs getting stuck on fast taps; a tap whose finger slid a few px was read as a drag.
 Test any gesture with fast taps that slip 9 to 24 px, not only with perfectly still taps.
 
+v0.7.3 (30 Dec 2026): in 0.7.2 the main screen waited until fast tapping stopped, and he rejected that: the screen must follow
+every tap. All three tabs now stay mounted and the touch itself switches them; navigation catches up after.
+
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
