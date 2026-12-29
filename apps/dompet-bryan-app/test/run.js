@@ -21,6 +21,7 @@ function boot(opts = {}) {
   if (opts.storage) for (const k in opts.storage) w.localStorage.setItem(k, opts.storage[k]);
   if (opts.config) { w.DOMPET_CONFIG = opts.config; w.Capacitor = { isNativePlatform: function () { return true; } }; }
   if (opts.fetch) w.fetch = opts.fetch;
+  if (opts.animate) w.Element.prototype.animate = function () { return { cancel() {} }; }; // jsdom has none, and without it motion.js stays off
   // a clock the test can move: t.day('2026-11-02') makes that the app's today (09.00)
   w.eval('(function(){var R=Date;window.__off=0;function D(){var a=[].slice.call(arguments);if(!(this instanceof D))return new R(R.now()+__off).toString();return a.length?new (Function.prototype.bind.apply(R,[null].concat(a)))():new R(R.now()+__off);}D.prototype=R.prototype;D.now=function(){return R.now()+__off;};D.UTC=R.UTC;D.parse=R.parse;window.Date=D;})()');
   const day = (ymd) => { w.__off = new Date(ymd + 'T09:00:00').getTime() - Date.now(); if (w.DB) { w.DB.S.hist.ym = w.DB.S.bills.ym = ymd.slice(0, 7); w.DB.rebuild(); w.DB.render(); } };
@@ -344,6 +345,38 @@ test('sync pushes the outbox, pulls rows from another device, and keeps the newe
   await sleep(20);
   assert.strictEqual(a.DB.S.txIndex[id].note, 'dari HP kedua');
   assert.deepStrictEqual(a.errors.concat(b.errors), []);
+});
+
+test('saving an entry draws the page once, not again when its sync starts and ends', async () => {
+  const sb = fakeSupabase(), slow = async (u, i) => { await sleep(60); return sb.fetch(u, i); };
+  const t = boot({ fetch: slow, animate: true, config: { supabase: { url: 'https://x.supabase.co', anon: 'anon', key: 'secret' } } });
+  await sleep(400);
+  await freshWithWallets(t);
+  const synced = async () => { for (let i = 0; i < 60 && (t.DB.store.pendingCount() || t.DB.store.state.syncing); i++) await sleep(50); assert.strictEqual(t.DB.store.pendingCount(), 0); };
+  await synced();
+  let draws = 0, pills = 0;
+  new t.w.MutationObserver((l) => { draws += l.filter((m) => m.addedNodes.length).length; if (t.$('.syncp')) pills++; }).observe(t.$('#view'), { childList: true });
+  for (const page of ['wallet', 'hist']) for (const type of ['out', 'in']) {
+    t.DB.go(page); await sleep(5); draws = 0;
+    t.DBX.openTx({ type }); await sleep(5);
+    for (const k of ['9', '000']) t.click('.key[data-v="' + k + '"]');
+    t.$('input[name="cat-' + type + '"]').checked = true;
+    t.submit(); await sleep(20);
+    assert.ok(t.DB.store.pendingCount() > 0, 'not sent yet');
+    assert.ok(t.$('.tx.flash'), 'the new row lights up');
+    await synced(); await sleep(20);
+    assert.strictEqual(draws + ' draws, ' + pills + ' pills', '1 draws, 0 pills', page + ' ' + type);
+  }
+  assert.deepStrictEqual(t.errors, []);
+});
+
+test('a figure that rolled in does not roll again when the page is redrawn with the same figure', async () => {
+  const t = boot({ animate: true });
+  await freshWithWallets(t); t.DB.go('wallet');
+  t.DB.saveTx('x1', Object.assign({}, TX, { date: t.DB.today(), amount: 9000, wallet: wid(t, 'BCA') }));
+  assert.ok(t.$('.rl'), 'the balance rolls after a new entry');
+  t.DB.S.sumOpen = !t.DB.S.sumOpen; t.DB.render();
+  assert.strictEqual(t.$$('.rl').length, 0, 'the same figures stay still');
 });
 
 test('a wrong sync key reports an error and keeps the outbox', async () => {

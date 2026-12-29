@@ -60,7 +60,8 @@
     Array.prototype.forEach.call(view.querySelectorAll(ROLL), function (el) {
       var host = el.closest('.wcard'), k = (host ? 'w:' + host.dataset.id : 'v') + '|' + el.className + '|' + el.tagName;
       seen[k] = (seen[k] || 0) + 1;
-      out[k + '#' + seen[k]] = { el: el, text: lastText(el) };
+      var t = lastText(el);
+      out[k + '#' + seen[k]] = { el: el, text: t, was: el._rolled || (t ? t.nodeValue : '') };
     });
     return out;
   }
@@ -69,7 +70,7 @@
     (function walk(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3 && /\d/.test(c.nodeValue)) t = c; else if (c.nodeType === 1 && c.tagName !== 'SMALL') walk(c); } })(el);
     return t;
   }
-  function rollIn(node, oldText) {
+  function rollIn(node, oldText, el) {
     var nu = node.nodeValue, old = oldText || '';
     if (nu === old) return;
     var frag = document.createDocumentFragment(), changed = 0;
@@ -81,7 +82,7 @@
       s.style.animationDelay = (fromRight * 22) + 'ms';
       frag.appendChild(s); changed++;
     }
-    if (changed) node.parentNode.replaceChild(frag, node);
+    if (changed) { el._rolled = nu; node.parentNode.replaceChild(frag, node); } // rolled digits sit in pieces: keep the whole figure for the next comparison
   }
 
   // A bill or the summary closes the way it opened: its details stay drawn while the lower edge comes up, together with the cards below it.
@@ -179,7 +180,7 @@
       var nr = rolls(view);
       Object.keys(nr).forEach(function (k) {
         var o = mo.rolls[k], n = nr[k];
-        if (o && o.text && n.text && o.text.nodeValue !== n.text.nodeValue) rollIn(n.text, o.text.nodeValue);
+        if (o && o.text && n.text && o.was !== n.was) rollIn(n.text, o.was, n.el);
       });
     }
   };

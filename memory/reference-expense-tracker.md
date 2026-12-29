@@ -124,3 +124,5 @@ Detail moved from the index (23 Dec 2026): expense-tracker artifact + Montra And
 - Installed over USB and seen on his phone the same day, dark and light. Samsung puts the app icon left of the row, so space is tight: long shop names are cut until the notification is opened.
 - Raise `versionCode` for every APK, or the phone keeps running the last downloaded web bundle.
 - Category guess: shops he filed himself win, then a built-in word list (`KNOWN_SHOPS` in `web/core.js`, 3.6 KB). He asked for a stress test with 10 personas: `npm run test:personas` runs 306 payments through the real Java code. First score on unseen names was 77 of 90, then 29 of 36, every miss landing in Other; all pass after adding the misses. Leave out words that are also people's names.
+
+**Montra "refresh twice" after saving (29 December 2026).** The "Menyimpan ke cloud…" line came and went with each sync and pushed the whole page down and up. A sync that works must show nothing on the page; only offline, failed or full storage may. One save = one redraw of the page (there is a test for it).

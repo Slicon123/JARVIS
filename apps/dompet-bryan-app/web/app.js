@@ -273,8 +273,10 @@
     else html = viewWallet();
     html = syncPill() + html;
     // nothing on this page changed (a sync that brought no news, a second save event): leave the page alone
-    if (lastPage === S.page && html === lastHtml) { S.enter = false; S.flashId = null; renderDock(); return; }
-    lastHtml = html;
+    // the highlight on a just-saved row does not count: its sync a second later would redraw everything only to drop it
+    var same = html.replace(/<button class="tx flash"/g, '<button class="tx"');
+    if (lastPage === S.page && same === lastHtml) { S.enter = false; S.flashId = null; renderDock(); return; }
+    lastHtml = same;
     var entering = lastPage !== S.page || S.enter;
     var mo = window.Motion ? window.Motion.before(view, lastPage !== S.page && lastPage !== null) : null;
     if (lastPage !== S.page) pageTurn = 3 - pageTurn;
@@ -306,7 +308,7 @@
     if (store.state.full) return '<div class="syncp"><span class="out-t">' + icon('alert', 'sm') + L('Penyimpanan penuh, catatan terakhir belum tersimpan', 'Storage is full, the last change is not saved') + '</span></div>';
     if (!store.canSync()) return '';
     var n = store.pendingCount();
-    if (store.state.syncing && n) return '<div class="syncp"><span><i class="spin"></i>' + L('Menyimpan ke cloud…', 'Saving to the cloud…') + '</span></div>';
+    // a sync that simply works says nothing: a line that comes and goes pushed the whole page down and up after every entry
     if (n && store.state.offline) return '<div class="syncp"><span>' + icon('cloud', 'sm') + L(n + ' perubahan menunggu sinyal', n + ' changes waiting for signal') + '</span></div>';
     if (store.state.error) return '<div class="syncp"><span class="out-t">' + icon('alert', 'sm') + L('Sync gagal. Cek Pengaturan.', 'Sync failed. Check Settings.') + '</span></div>';
     return '';
