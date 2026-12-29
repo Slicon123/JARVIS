@@ -16,6 +16,9 @@ When he sends a new receipt or a new WhatsApp export: compare amount + time + re
 already there, count a QRIS proof and its paper receipt once, and ask him when anything is doubtful
 (his rule, 24 December 2026). Then add it with `db_write`.
 
+Trip ended 26 December 2026. On 29 December the final chat export came without photos, so the hotel prices and the
+receipts sent after 24 December evening were still `amount: null`; ask for an export with media ("Attach media") or the photos.
+
 The family reads the recap as pasted WhatsApp text, since a shared link needs a signed-in Claude account.
 
 Related: [[reference-expense-tracker]], [[reference-catering-tracker]]
