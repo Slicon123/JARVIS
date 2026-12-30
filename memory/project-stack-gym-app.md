@@ -84,6 +84,8 @@ equipment, in the same model and style.
 
 30 Dec 2026: v0.10.0 (batch 2, 40 more videos) checked on his phone, merged to `main` and tagged `v0.10.0`.
 
-30 Dec 2026, v0.11.0 sent 23:02 (branch `feat/exercise-videos`): batch 3, 40 more videos. 179 of 451 have their own, 107 borrow, 165 show
-only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 4, 40 per batch, on the
-laptop (about 20 minutes of rendering, no Pro limit). Assets are 17.5 MB, test cap is 20 MB; raise it on purpose in batch 4.
+30 Dec 2026: v0.11.0 (batch 3, 40 more videos) checked on his phone, merged to `main` and tagged `v0.11.0`.
+
+31 Dec 2026, v0.12.0 sent 00:21 (branch `feat/exercise-videos`): batch 4, 40 more videos. 219 of 451 have their own, 111 borrow, 121 show
+only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 5, 40 per batch, on the
+laptop (about 20 minutes of rendering, no Pro limit). Assets are 21.5 MB, test cap is 25 MB; raise it on purpose in batch 5.
