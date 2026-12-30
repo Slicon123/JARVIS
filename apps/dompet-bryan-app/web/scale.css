@@ -69,6 +69,8 @@ body { font-size: 16px; }
 .heat-cell { border-radius: calc(var(--hc, 17px) * .28); }
 .heat-days { font-size: 12px; }
 .heat-days span { font-size: 12px; }
+.donut-cov::before { border-radius: 0 999px 999px 0; }
+.donut-cov.l::before { border-radius: 999px 0 0 999px; }
 .donut-mid > span { font-size: 18px; }
 .donut-mid b { font-size: 28px; }
 .donut-mid.long b { font-size: 22px; }

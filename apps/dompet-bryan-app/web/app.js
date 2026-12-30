@@ -686,10 +686,10 @@
       var sw = small.indexOf(it) >= 0 ? minSw : spare * it.v / bigV;
       var on = sel === it.id, act = it.id === '_rest' ? 'data-act="hrest"' : 'data-act="hcat" data-v="' + esc(it.id) + '"';
       if (n === 1) {
-        segs += '<circle pathLength="1" style="--i:0" class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '"/>';
+        segs += '<circle class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '"/>';
       } else {
         var cap = (SW / 2) / R, a0 = a + cap, a1 = a + sw - cap, large = a1 - a0 > Math.PI ? 1 : 0;
-        segs += '<path pathLength="1" style="--i:' + i + '" class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' d="M' + (cx + R * Math.cos(a0)).toFixed(1) + ' ' + (cy + R * Math.sin(a0)).toFixed(1) + ' A' + R + ' ' + R + ' 0 ' + large + ' 1 ' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '" stroke-linecap="round"/>';
+        segs += '<path class="donut-seg' + (on ? ' on' : '') + '" ' + act + ' d="M' + (cx + R * Math.cos(a0)).toFixed(1) + ' ' + (cy + R * Math.sin(a0)).toFixed(1) + ' A' + R + ' ' + R + ' 0 ' + large + ' 1 ' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="' + it.col + '" stroke-width="' + SW + '" stroke-linecap="round"/>';
       }
       var pct = Math.round(it.v / total * 100), name = it.id === '_rest' ? (S.hist.rest ? L('Ringkas', 'Show less') : L(it.n + ' lainnya', it.n + ' more')) : catName(it.id, it.c);
       pills += '<button class="dlabel' + (on ? ' on' : '') + '" style="--i:' + i + ';--c:' + it.col + '" ' + act + '><i></i><span>' + esc(name) + '</span><b>' + (pct < 1 ? '<1' : pct) + '%</b></button>';
@@ -700,7 +700,7 @@
       var p = Math.round(byCat[id] / total * 100);
       pills += '<button class="dlabel' + (sel === id ? ' on' : '') + '" style="--c:' + SLOT_HEX[0] + '" data-act="hcat" data-v="' + esc(id) + '"><i></i><span>' + esc(catName(id)) + '</span><b>' + (p < 1 ? '<1' : p) + '%</b></button>';
     });
-    return '<div class="donut-wrap' + (sel && byCat[sel] ? ' has-sel' : '') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + L('Diagram per kategori', 'Chart by category') + '">' + segs + '</svg>' +
+    return '<div class="donut-wrap' + (sel && byCat[sel] ? ' has-sel' : '') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + L('Diagram per kategori', 'Chart by category') + '">' + segs + '</svg><i class="donut-cov"></i><i class="donut-cov l"></i>' +
       '<div class="donut-mid' + (rp(total).length > 13 ? ' xl' : rp(total).length > 9 ? ' long' : '') + '"><span>Total</span><b>' + M(total) + '</b></div></div>' +
       '<div class="dlegend' + (sel && byCat[sel] ? ' has-sel' : '') + '">' + pills + '</div>';
   }
