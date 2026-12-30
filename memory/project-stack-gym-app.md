@@ -61,6 +61,11 @@ unfocused tabs with display none, which the web preview does not do. Reproduced 
 counting black frames from a screen recording (138 of 210 before, 0 after). Lesson: for Stack visuals, check real pixels and
 read the Android code path; a web pass alone is not proof. Waiting for his phone check, then merge and tag.
 
+30 Dec 2026: his 3 Hevy routines (17 exercises) are in Stack on his phone. Hevy's CSV holds only workouts, so they were read from the Hevy
+screens over adb and added through a Stack backup file and Restore, no app change; script in `local-data/hevy-rutin/susun.ts`.
+8 custom exercises keep the exact Hevy name so a later CSV import matches them. When he imports the CSV, do not let it create
+the routines again. The workout history itself is still not imported.
+
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
