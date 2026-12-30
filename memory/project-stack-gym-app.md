@@ -78,6 +78,10 @@ Actions (about 20 min) and installed over USB, only for Android-side changes. He
 unplugged, and wants Stack closed on his phone when testing is done.
 Related: [[project-gym-hypertrophy]], [[reference-expense-tracker]].
 
-30 Dec 2026, v0.9.0 sent (branch `feat/exercise-videos`, on top of v0.8.0): the 40 most common catalog exercises got their own
-3D pictures and videos, same model; 99 of 451 now have their own, 263 still show the muscle map. Render on the laptop, about
-22 minutes for 40 videos; it uses no Pro limit. The rest only if he asks. Merge and tag after his phone check.
+30 Dec 2026: he checked v0.9.0 on his phone and said it is fine, so v0.7.0 to v0.9.0 are merged to `main` and tagged `v0.9.0`
+(older "waiting for his phone check" lines above are settled). He wants every exercise to have its own video, drawn with its
+equipment, in the same model and style.
+
+30 Dec 2026, v0.10.0 sent 22:17 (branch `feat/exercise-videos`): batch 2, 40 more videos. 139 of 451 have their own, 100 borrow, 212 show
+only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: 40 per batch, on the
+laptop (about 19 minutes of rendering, no Pro limit). Batch 3 passes the 16 MB asset cap in the tests; raise it on purpose.
