@@ -82,6 +82,8 @@ Related: [[project-gym-hypertrophy]], [[reference-expense-tracker]].
 (older "waiting for his phone check" lines above are settled). He wants every exercise to have its own video, drawn with its
 equipment, in the same model and style.
 
-30 Dec 2026, v0.10.0 sent 22:17 (branch `feat/exercise-videos`): batch 2, 40 more videos. 139 of 451 have their own, 100 borrow, 212 show
-only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: 40 per batch, on the
-laptop (about 19 minutes of rendering, no Pro limit). Batch 3 passes the 16 MB asset cap in the tests; raise it on purpose.
+30 Dec 2026: v0.10.0 (batch 2, 40 more videos) checked on his phone, merged to `main` and tagged `v0.10.0`.
+
+30 Dec 2026, v0.11.0 sent 23:02 (branch `feat/exercise-videos`): batch 3, 40 more videos. 179 of 451 have their own, 107 borrow, 165 show
+only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 4, 40 per batch, on the
+laptop (about 20 minutes of rendering, no Pro limit). Assets are 17.5 MB, test cap is 20 MB; raise it on purpose in batch 4.
