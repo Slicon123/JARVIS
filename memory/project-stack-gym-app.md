@@ -77,3 +77,7 @@ Merge and tag after his phone check. Details: `HANDOVER.md` section 0c.
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
 unplugged, and wants Stack closed on his phone when testing is done.
 Related: [[project-gym-hypertrophy]], [[reference-expense-tracker]].
+
+30 Dec 2026, v0.9.0 sent (branch `feat/exercise-videos`, on top of v0.8.0): the 40 most common catalog exercises got their own
+3D pictures and videos, same model; 99 of 451 now have their own, 263 still show the muscle map. Render on the laptop, about
+22 minutes for 40 videos; it uses no Pro limit. The rest only if he asks. Merge and tag after his phone check.
