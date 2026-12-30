@@ -184,6 +184,63 @@
       });
     }
   };
+  // ================= Riwayat: each piece of the ring draws its own line =================
+  // Growing a stroke makes the phone paint the ring again every frame, and it stuttered (Bryan, 30 Dec 2026). So nothing is redrawn:
+  // each piece is a finished arc that turns out from behind a fixed window which begins where the piece begins; a dot rounds that end.
+  // A long piece is cut into windows of at most 2 radians, or its hidden tail would come round into its own window.
+  // The real ring waits underneath, unseen but tappable, and takes over at the end. One sweep of the whole ring was smooth but rejected.
+  var SPRING = [0, .0241, .0847, .1674, .2614, .3589, .4544, .5441, .6259, .6985, .7617, .8155, .8605, .8975, .9273, .9509, .9692, .9831, .9933, 1.0006, 1.0055, 1.0086, 1.0103, 1.011, 1.011, 1.0105, 1.0097, 1.0087, 1.0076, 1.0065, 1.0055, 1.0046, 1.0037, 1.003, 1.0023, 1.0018, 1]; // --spring, as numbers
+  Motion.ring = function (view) {
+    var wrap = view.querySelector('.donut-wrap'); if (!wrap || RM || !canAnimate) return;
+    var svg = wrap.querySelector('svg'), segs = svg.querySelectorAll('.donut-seg'), R = 112, SW = 30, CAP = SW / 2 / R, DUR = 600;
+    function pt(a, r) { return [200 + r * Math.cos(a), 160 + r * Math.sin(a)]; }
+    function draw(inner) { return '<svg viewBox="0 0 400 320">' + inner + '</svg>'; }
+    function windowOf(from, to) { // a ring sector as a polygon, a little wider than the line
+      var n = Math.ceil((to - from) / .25), out = [], back = [];
+      for (var i = 0; i <= n; i++) {
+        var a = from + (to - from) * i / n, o = pt(a, R + SW / 2 + 5), q = pt(a, R - SW / 2 - 4);
+        out.push(o[0] / 4 + '% ' + o[1] / 3.2 + '%'); back.unshift(q[0] / 4 + '% ' + q[1] / 3.2 + '%');
+      }
+      return 'polygon(' + out.concat(back).join(',') + ')';
+    }
+    // the spring from 0 to len, held at lo and hi; the exact moment it passes either one is a keyframe too, or two windows drift apart there
+    // all lines run on one clock (the wait before a line is part of its keyframes): each one that started or ended on its own cost a redraw
+    var ALL = 110 + segs.length * 30 + DUR;
+    function turn(len, lo, hi, end, delay) {
+      var kf = [], N = SPRING.length - 1;
+      function add(at, v) { kf.push({ offset: Math.max(0, Math.min(1, (delay + at / N * DUR) / ALL)), transform: 'rotate(' + (Math.max(lo, Math.min(hi, v)) - end).toFixed(4) + 'rad)' }); }
+      add(-delay / DUR * N, 0);
+      SPRING.forEach(function (y, i) {
+        if (i) { var u = SPRING[i - 1] * len, v = y * len; [lo, hi].forEach(function (b) { if ((u - b) * (v - b) < 0) add(i - 1 + (b - u) / (v - u), b); }); }
+        add(i, y * len);
+      });
+      add(N * ALL / DUR, len);
+      return kf;
+    }
+    var box = document.createElement('div'), moves = [];
+    box.className = 'donut-in'; box.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(segs, function (seg, i) {
+      var a0 = +seg.dataset.a, len = +seg.dataset.l, col = seg.getAttribute('stroke'), whole = seg.tagName === 'circle', n = Math.max(1, Math.ceil(len / 2)), w = len / n;
+      var delay = 110 + i * 30, dim = getComputedStyle(seg).opacity, piece = document.createElement('div'), d0 = pt(a0, R);
+      piece.innerHTML = draw('<circle cx="' + d0[0] + '" cy="' + d0[1] + '" r="' + SW / 2 + '" fill="' + col + '"/>');
+      piece.style.opacity = dim;
+      moves.push([piece, [{ opacity: 0 }, { opacity: 0, offset: delay / ALL }, { opacity: dim, offset: (delay + 90) / ALL }, { opacity: dim }], { duration: ALL }]);
+      for (var k = 0; k < n; k++) {
+        var last = k === n - 1, end = (k + 1) * w + (last ? 0 : .03), p0 = pt(a0 + end - w - .05, R), p1 = pt(a0 + end, R), win = document.createElement('div');
+        win.style.clipPath = windowOf(a0 + k * w, a0 + (last ? len + (whole ? 0 : CAP + .06) : end - .01));
+        win.innerHTML = draw('<path d="M' + p0 + ' A' + R + ' ' + R + ' 0 0 1 ' + p1 + '" fill="none" stroke="' + col + '" stroke-width="' + SW + '" stroke-linecap="round"/>');
+        piece.appendChild(win);
+        var lo = k ? k * w - CAP - .02 : 0, hi = last ? Infinity : end;
+        moves.push([win.firstChild, turn(len, lo, hi, end, delay), { duration: ALL }]);
+      }
+      box.appendChild(piece);
+    });
+    svg.after(box);
+    moves.forEach(function (m) { anim(m[0], m[1], m[2]); });
+    var hold = anim(svg, [{ opacity: 0 }, { opacity: 0 }], { duration: ALL });
+    if (hold) hold.onfinish = function () { box.remove(); }; else box.remove();
+  };
+
   // ================= Overview: picking a month on the bar chart =================
   // before(): where the amount label and the selected bar were; after(): the label glides to the new bar,
   // the new bar springs up, the old one dims, and the month's lists below rise in one after another.

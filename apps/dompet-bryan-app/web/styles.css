@@ -300,17 +300,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .donut-wrap { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 400 / 320; }
 .donut-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .donut-seg { cursor: pointer; transition: opacity .35s ease, stroke-width .45s var(--bounce); }
-/* the ring appears in one clockwise sweep. The ring itself never changes: two half discs in the page's colour turn off it, each inside
-   its own half, so the phone only moves finished pictures. (Before, every piece drew its own line, repainted each frame: it stuttered
-   and looked broken up, Bryan 30 Dec 2026.) The two halves are one curve, cubic-bezier(.4, 0, .2, 1), cut where it is half way: at 35%. */
-.donut-cov { display: none; position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; overflow: hidden; pointer-events: none; }
-.donut-cov.l { left: 0; }
-#view.enter .donut-cov { display: block; }
-.donut-cov::before { content: ''; position: absolute; left: 0; top: 50%; width: 76%; aspect-ratio: 1 / 2; margin-top: -76%; background: var(--bg);
-  border-radius: 0 999px 999px 0; transform-origin: 0 50%; visibility: hidden; animation: sweepR .75s .11s backwards; }
-.donut-cov.l::before { left: auto; right: 0; border-radius: 999px 0 0 999px; transform-origin: 100% 50%; animation-name: sweepL; }
-@keyframes sweepR { 0% { visibility: visible; transform: rotate(0deg); animation-timing-function: cubic-bezier(.5714, 0, .7143, .5); } 35%, 100% { visibility: visible; transform: rotate(180deg); } }
-@keyframes sweepL { 0%, 35% { visibility: visible; transform: rotate(0deg); animation-timing-function: cubic-bezier(.1538, .5, .3846, 1); } 100% { visibility: visible; transform: rotate(180deg); } }
+/* the ring's entrance, one line per piece: built and removed by Motion.ring */
+.donut-in, .donut-in div { position: absolute; inset: 0; pointer-events: none; }
+.donut-wrap .donut-in svg { overflow: visible; }
 #view.enter .dlabel { animation: rise .4s var(--spring) backwards; animation-delay: .2s; }
 .donut-wrap.has-sel .donut-seg:not(.on) { opacity: .28; }
 .donut-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
