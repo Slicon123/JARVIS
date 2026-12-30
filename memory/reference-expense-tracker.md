@@ -126,3 +126,5 @@ Detail moved from the index (23 Dec 2026): expense-tracker artifact + Montra And
 - Category guess: shops he filed himself win, then a built-in word list (`KNOWN_SHOPS` in `web/core.js`, 3.6 KB). He asked for a stress test with 10 personas: `npm run test:personas` runs 306 payments through the real Java code. First score on unseen names was 77 of 90, then 29 of 36, every miss landing in Other; all pass after adding the misses. Leave out words that are also people's names.
 
 **Montra "refresh twice" after saving (29 December 2026).** The "Menyimpan ke cloud…" line came and went with each sync and pushed the whole page down and up. A sync that works must show nothing on the page; only offline, failed or full storage may. One save = one redraw of the page (there is a test for it).
+
+**Montra donut entrance (30 December 2026).** Bryan saw the Riwayat ring "patah-patah" when he opened the page: every piece drew itself separately and was repainted each frame. Now two page-coloured half discs turn off a finished ring in one clockwise sweep (`.donut-cov`). For entrance animations, move finished pictures (transform, opacity); never animate `stroke-dashoffset`.
