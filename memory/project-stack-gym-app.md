@@ -66,6 +66,12 @@ screens over adb and added through a Stack backup file and Restore, no app chang
 8 custom exercises keep the exact Hevy name so a later CSV import matches them. When he imports the CSV, do not let it create
 the routines again. The workout history itself is still not imported.
 
+30 Dec 2026, v0.8.0 (branch `feat/hevy-exercises`, sent by the update button): 451 exercises with exactly Hevy's names, because he asked for
+the same list; the old 59 were renamed to match. His 8 custom exercises are merged into the built-in ones and keep their routines.
+The 59 old pictures and videos are unchanged; 75 new exercises borrow the closest one, 317 show only the muscle map. He asked
+that models and videos stay "the same as before"; whether the 317 should get their own videos in that style is still his to answer.
+Merge and tag after his phone check. Details: `HANDOVER.md` section 0c.
+
 **Why:** he will log real workouts in it, so losing data is the main risk.
 **How to apply:** read `HANDOVER.md` first. Never change the app id or the signing key; the APK is built by GitHub
 Actions (about 20 min) and installed over USB, only for Android-side changes. He wants to be told when the USB cable can be
