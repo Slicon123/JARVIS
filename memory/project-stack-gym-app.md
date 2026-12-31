@@ -100,3 +100,8 @@ Lesson: test the "file is broken" case too; it exposed an endless re-download lo
 ("Lanjut ke batch berikutnya"). 259 of 451 have their own, 114 borrow, 78 show only the muscle map. v0.12.0, v0.13.0 and v0.14.0 were
 approved by him on 31 Dec, merged to `main` and tagged. Open question: his "behind the back" curl, cable (exists) or barbell (would need a new biceps exercise).
 Next: batch 6 (v0.15.0), then the rest; non-movements such as Yoga or HIIT last, ask him first. Details: repo `HANDOVER.md` section 0g.
+
+31 Dec 2026, v0.15.0 sent 19:31 (branch `feat/batch-6`): batch 6, 40 more videos. 299 of 451 have their own, 117 borrow, 35 show only the muscle map.
+Waiting for his phone check; merge to `main` and tag only after he says it is fine. Next: batch 7 (v0.16.0), the 23 real movements left.
+Open question to him: what to draw for the 12 entries that are not one movement (Aerobics, Boxing, Climbing, HIIT, Skating, Skiing,
+Snowboarding, Swimming, Stretching, Warm Up, Yoga, Pilates). Details: repo `HANDOVER.md` section 0h.
