@@ -89,3 +89,5 @@ equipment, in the same model and style.
 31 Dec 2026, v0.12.0 sent 00:21 (branch `feat/exercise-videos`): batch 4, 40 more videos. 219 of 451 have their own, 111 borrow, 121 show
 only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 5, 40 per batch, on the
 laptop (about 20 minutes of rendering, no Pro limit). Assets are 21.5 MB, test cap is 25 MB; raise it on purpose in batch 5.
+
+**31 Dec 2026, next task (before batch 5):** Bryan wants a lighter app: no exercise video loaded when the app opens; a video is downloaded or played only when its exercise is opened. Handed to a new T3 thread; facts and plan in the repo HANDOVER.md section 0f. Target v0.13.0 on `feat/video-on-demand`; batch 5 becomes v0.14.0. Batch 4 still awaits his phone check.
