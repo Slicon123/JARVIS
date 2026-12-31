@@ -90,4 +90,9 @@ equipment, in the same model and style.
 only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 5, 40 per batch, on the
 laptop (about 20 minutes of rendering, no Pro limit). Assets are 21.5 MB, test cap is 25 MB; raise it on purpose in batch 5.
 
-**31 Dec 2026, next task (before batch 5):** Bryan wants a lighter app: no exercise video loaded when the app opens; a video is downloaded or played only when its exercise is opened. Handed to a new T3 thread; facts and plan in the repo HANDOVER.md section 0f. Target v0.13.0 on `feat/video-on-demand`; batch 5 becomes v0.14.0. Batch 4 still awaits his phone check.
+31 Dec 2026, v0.13.0 sent 12:38 (branch `feat/video-on-demand`, on top of batch 4): Bryan wanted a lighter app, so exercise videos are no longer
+part of the app or its updates. Each one downloads the first time its How To tab is opened (needs internet once), then stays on the phone.
+Update package went from 751 files / 27.2 MB to 532 / 8.8 MB; new batches add only still pictures. Only proven in the web preview and tests:
+real download, storage and offline playback on the phone are his to check. v0.12.0 and v0.13.0 both wait for his OK: do not merge and do not
+start batch 5 (v0.14.0) before it. Details: repo `HANDOVER.md` section 0f.
+Lesson: test the "file is broken" case too; it exposed an endless re-download loop that typecheck and tests had passed.
