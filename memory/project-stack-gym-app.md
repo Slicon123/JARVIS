@@ -87,16 +87,16 @@ equipment, in the same model and style.
 30 Dec 2026: v0.11.0 (batch 3, 40 more videos) checked on his phone, merged to `main` and tagged `v0.11.0`.
 
 31 Dec 2026, v0.12.0 sent 00:21 (branch `feat/exercise-videos`): batch 4, 40 more videos. 219 of 451 have their own, 111 borrow, 121 show
-only the muscle map; list in `docs/VIDEO_SISA.md`. Not checked on his phone yet, so do not merge. Next: batch 5, 40 per batch, on the
+only the muscle map; list in `docs/VIDEO_SISA.md`. Next: batch 5, 40 per batch, on the
 laptop (about 20 minutes of rendering, no Pro limit). Assets are 21.5 MB, test cap is 25 MB; raise it on purpose in batch 5.
 
 31 Dec 2026, v0.13.0 sent 12:38 (branch `feat/video-on-demand`, on top of batch 4): Bryan wanted a lighter app, so exercise videos are no longer
 part of the app or its updates. Each one downloads the first time its How To tab is opened (needs internet once), then stays on the phone.
 Update package went from 751 files / 27.2 MB to 532 / 8.8 MB; new batches add only still pictures. Only proven in the web preview and tests:
-real download, storage and offline playback on the phone are his to check. v0.12.0 and v0.13.0 both wait for his OK: do not merge before it. Details: repo `HANDOVER.md` section 0f.
+real download, storage and offline playback on the phone are his to check. Merged 31 Dec, see below. Details: repo `HANDOVER.md` section 0f.
 Lesson: test the "file is broken" case too; it exposed an endless re-download loop that typecheck and tests had passed.
 
 31 Dec 2026, v0.14.0 sent 18:17 (branch `feat/batch-5`, on top of v0.13.0): batch 5, 40 more videos, started because he asked to continue
-("Lanjut ke batch berikutnya"). 259 of 451 have their own, 114 borrow, 78 show only the muscle map. v0.12.0, v0.13.0 and v0.14.0 all wait
-for his phone OK before merge. Open question: his "behind the back" curl, cable (exists) or barbell (would need a new biceps exercise).
+("Lanjut ke batch berikutnya"). 259 of 451 have their own, 114 borrow, 78 show only the muscle map. v0.12.0, v0.13.0 and v0.14.0 were
+approved by him on 31 Dec, merged to `main` and tagged. Open question: his "behind the back" curl, cable (exists) or barbell (would need a new biceps exercise).
 Next: batch 6 (v0.15.0), then the rest; non-movements such as Yoga or HIIT last, ask him first. Details: repo `HANDOVER.md` section 0g.
