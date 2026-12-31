@@ -102,6 +102,8 @@ approved by him on 31 Dec, merged to `main` and tagged. Open question: his "behi
 Next: batch 6 (v0.15.0), then the rest; non-movements such as Yoga or HIIT last, ask him first. Details: repo `HANDOVER.md` section 0g.
 
 31 Dec 2026, v0.15.0 sent 19:31 (branch `feat/batch-6`): batch 6, 40 more videos. 299 of 451 have their own, 117 borrow, 35 show only the muscle map.
-Waiting for his phone check; merge to `main` and tag only after he says it is fine. Next: batch 7 (v0.16.0), the 23 real movements left.
+Waiting for his phone check; merge to `main` and tag only after he says it is fine. 
+31 Dec 2026, v0.16.0 sent 23:48 (branch `feat/batch-7`, on top of batch 6): the last 23 real movements. 322 of 451 have their own video, 117 borrow, 12 show only the muscle map.
+Waiting for his phone check of both batches. The 12 left are not one movement (Yoga, HIIT, Swimming and so on): drawings were proposed on 31 Dec, he has not answered. After that, the 117 that borrow. Details: `HANDOVER.md` section 0i.
 Open question to him: what to draw for the 12 entries that are not one movement (Aerobics, Boxing, Climbing, HIIT, Skating, Skiing,
 Snowboarding, Swimming, Stretching, Warm Up, Yoga, Pilates). Details: repo `HANDOVER.md` section 0h.
