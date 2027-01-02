@@ -112,3 +112,8 @@ Snowboarding, Swimming, Stretching, Warm Up, Yoga, Pilates). Details: repo `HAND
 (branch `feat/batch-8`): the 12 entries that are not one movement, drawn as I proposed (yoga = warrior pose, swimming = front crawl, and so on).
 334 of 451 have their own video, 117 borrow a similar one, none show only the muscle map. Merged and tagged v0.17.0 on 2 Jan after his "lanjut"; he does not want the generic how-to text of those 12 rewritten.
 Next: the 117 borrowers, then his Hevy CSV import. Details: repo `HANDOVER.md` section 0j.
+
+3 Jan 2027, v0.18.0 sent 00:25 (branch `feat/batch-9`): the last 117 borrowers got their own video, so all 451 exercises have one. Same update: softer,
+more colourful log, calendar, stats and bouncing buttons with far fewer words (he asked for it on 2 Jan; a second agent built it). His Hevy history import worked on his phone on 2 Jan.
+Waiting for his phone check: do not merge or tag before he says it is fine. To confirm: calendar days stay round when changing months, and whether he likes one colour per muscle group.
+Details: repo `HANDOVER.md` section 0k.
