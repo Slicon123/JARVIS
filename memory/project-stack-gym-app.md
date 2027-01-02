@@ -110,5 +110,5 @@ Snowboarding, Swimming, Stretching, Warm Up, Yoga, Pilates). Details: repo `HAND
 
 2 Jan 2027: batches 6 and 7 approved on his phone ("udh oke lanjut"), merged to `main` and tagged v0.15.0 and v0.16.0. Then v0.17.0 sent 21:12
 (branch `feat/batch-8`): the 12 entries that are not one movement, drawn as I proposed (yoga = warrior pose, swimming = front crawl, and so on).
-334 of 451 have their own video, 117 borrow a similar one, none show only the muscle map. Not merged until he says it is fine on the phone.
+334 of 451 have their own video, 117 borrow a similar one, none show only the muscle map. Merged and tagged v0.17.0 on 2 Jan after his "lanjut"; he does not want the generic how-to text of those 12 rewritten.
 Next: the 117 borrowers, then his Hevy CSV import. Details: repo `HANDOVER.md` section 0j.
